@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["crates/compositor", "crates/input"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+rust-version = "1.85"
+
+[workspace.dependencies]
+calm-input = { path = "crates/input" }
+tracing = "0.1.41"
+tracing-subscriber = { version = "0.3.19", features = ["env-filter"] }
+
+# Smithay 0.7.0 is the latest release (June 2025). It pins calloop 0.14,
+# wayland-server 0.31 and winit 0.30 internally; we use them via
+# `smithay::reexports` so the versions can never drift apart.
+[workspace.dependencies.smithay]
+version = "=0.7.0"
+default-features = false
+features = ["backend_winit", "renderer_gl", "wayland_frontend", "desktop"]
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+
+[profile.release]
+lto = "thin"

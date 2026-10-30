@@ -1,0 +1,20 @@
+[package]
+name = "calm-compositor"
+description = "Calm OS Wayland compositor"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "calm"
+path = "src/main.rs"
+
+[dependencies]
+calm-input.workspace = true
+smithay.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true
