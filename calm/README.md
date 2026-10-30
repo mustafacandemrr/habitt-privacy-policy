@@ -3,32 +3,72 @@
 Calm is a minimalist, keyboard-first Linux desktop built on its own Wayland
 compositor written in Rust with [Smithay](https://github.com/Smithay/smithay).
 
-This is **phase 1 (MVP)**: a real Wayland server that runs nested inside an
-existing desktop session.
+Status: **phase 2 — window management**. Calm is a real Wayland server that
+runs nested inside an existing desktop session and tiles, floats and
+fullscreens xdg-shell windows across 9 workspaces.
 
 ## What works today
 
-- Real Wayland display on an auto-picked socket (`wayland-1`, `wayland-2`, …).
-- Globals: `wl_compositor`, `wl_subcompositor`, `wl_shm`, `xdg_wm_base`,
+### Shortcuts
+
+| Shortcut | Action | Status |
+|---|---|---|
+| `Super+Enter` | Open a terminal (`$CALM_TERMINAL`, else the first of foot / alacritty / kitty / weston-terminal in `$PATH`) | works |
+| `Super+Q` | Close the focused window (`xdg_toplevel.close`) | works |
+| `Super+J` / `Super+K` | Focus next / previous window | works |
+| `Super+1…9` | Switch workspace | works |
+| `Super+Shift+1…9` | Move the focused window to a workspace | works |
+| `Super+F` | Toggle fullscreen | works |
+| `Super+Space` | Toggle floating / tiling | works |
+| `Super+D` | Run `$CALM_LAUNCHER` | **Calm's own launcher does not exist yet.** Without `CALM_LAUNCHER`, this only logs a warning |
+| `Esc` | Quit Calm | works (temporary, see below) |
+
+Shortcuts are matched on the keysym the layout produces, falling back to the
+unshifted keysym, so `Super+Shift+1` works even though xkb reports `!`.
+
+### Window management
+
+- **Horizontal tiling**: windows split the output into equal columns with an
+  8 px gap, in the order they were opened.
+- **Floating**: a floating window sits above the tiles, centered at ⅔ of the
+  output size and cascaded. The most recently focused floating window is on top.
+- **Fullscreen** covers the whole output with no gaps and hides the other
+  windows of that workspace. Client requests (`set_fullscreen`) also work.
+- **9 workspaces**. Windows on hidden workspaces are unmapped from the render
+  space, so they cost nothing to render.
+- **Focus** follows the newest window, Super+J/K and clicks. Closing a window
+  or moving it away focuses the previously focused one.
+- **xdg lifecycle**: the initial configure already carries the tile size.
+  Size, activated, tiled-edge and fullscreen states are sent with configure,
+  and the ack/commit cycle is honored. Smithay applies the acked state on
+  commit. Map (first buffer), unmap (null buffer, then a new initial
+  configure) and destroy are all handled.
+
+### Compositor basics (phase 1)
+
+- Wayland globals: `wl_compositor`, `wl_subcompositor`, `wl_shm`, `xdg_wm_base`,
   `wl_seat` (keyboard + pointer), `wl_output`, `zxdg_output_manager_v1`,
   `wl_data_device_manager`.
-- Nested winit window, rendered with Smithay's OpenGL ES renderer, black background.
-- Client connect/disconnect, surface commits, initial XDG configure, frame
-  callbacks, toplevel destroy.
-- SHM clients are drawn (all at the top-left corner, newest on top) and the
-  newest window gets keyboard focus. Click-to-focus works.
-- Keyboard input goes through xkb; **`Esc` quits Calm cleanly** (socket removed,
-  clients disconnected). Every other key goes to the focused client.
-- Redraws happen only when something changed. Frames with no damage skip the
-  buffer swap. An idle compositor uses ~0 CPU.
+- Nested winit window, rendered by Smithay's GLES renderer on a black
+  background with damage tracking. Calm only redraws when something changed,
+  and an idle compositor uses ~0 CPU.
+- Clients started by Calm are reaped, so they don't linger as zombies.
 
 ### Not done yet
 
-- Window management (tiling, floating, workspaces, Super shortcuts). That is phase 2.
-- GPU (dmabuf / EGL) clients. Only `wl_shm` buffers work right now.
-- Client-provided cursors, popup grabs, HiDPI scale, touch, DRM/KMS (TTY) backend.
-- Because `Esc` is reserved for quitting, clients never receive `Esc`.
-  It will move to a Super-based shortcut once the window manager exists.
+- **Launcher, panel, settings apps**: none exist yet.
+- **Animations, rounded corners, blur**: none yet.
+- **Configuration**: there is no config file. Bindings are compiled in, and
+  only `CALM_TERMINAL` and `CALM_LAUNCHER` can be changed.
+- **Floating windows**: they cannot be moved or resized with the mouse yet,
+  because there are no move/resize grabs.
+- **Unmapped windows**: a window that unmaps itself keeps its tile slot
+  (shown empty) until it maps again.
+- **Clients**: GPU clients (dmabuf/EGL) are not supported yet, only
+  `wl_shm`. Also missing: client cursors, popup grabs and popup
+  unconstraining, HiDPI, touch, multi-monitor, and a DRM/KMS (TTY) backend.
+- **`Esc`**: it quits Calm and is never forwarded to clients. It should move
+  to something like `Super+Shift+E`; that is the next small change.
 
 ## Layout
 
@@ -36,14 +76,16 @@ existing desktop session.
 calm/
 ├── Cargo.toml            workspace, pinned versions
 ├── crates/
-│   ├── compositor/       `calm` binary: Smithay, event loop, protocols, rendering
-│   └── input/            backend-independent shortcut model (no Smithay)
-├── scripts/smoke-test.sh headless end-to-end test (Xvfb)
+│   ├── compositor/       `calm` binary: Smithay, event loop, protocols, rendering,
+│   │                     shell.rs = glue between Smithay windows and the scene model
+│   ├── scene-model/      windows, workspaces, tiling/floating/fullscreen, focus (no Smithay)
+│   └── input/            shortcut → action table (no Smithay)
+├── scripts/smoke-test.sh phase 1 headless end-to-end test (Xvfb)
+├── scripts/wm-test.sh    phase 2 window-management end-to-end test (Xvfb)
 └── docs/architecture.md  design notes, what came from smallvil
 ```
 
-The other crates in the plan (`scene-model`, `renderer`, `output`, `config`,
-`ipc`, `apps/*`) will be created when they get real code, not as empty stubs.
+The other crates in the plan (`renderer`, `output`, `config`, `ipc`, `apps/*`) will be created when they get real code, not as empty stubs.
 
 ## Dependencies
 
@@ -102,7 +144,12 @@ WAYLAND_DISPLAY=wayland-1 weston-simple-shm   # animated SHM client
 WAYLAND_DISPLAY=wayland-1 weston-terminal
 ```
 
-Click the Calm window and press `Esc` to quit. Closing the window also quits.
+Click the Calm window to give it keyboard focus, then use the shortcuts
+above. Pressing `Esc` or closing the window quits Calm.
+
+> Tip: in nested mode the host desktop may grab `Super` combinations itself.
+> If that happens, run Calm inside a host session that doesn't, or use
+> `Xephyr`/`Xvfb` as shown in the test scripts.
 
 Logging uses `RUST_LOG`, for example `RUST_LOG=calm=debug` to see every key event.
 
@@ -116,9 +163,25 @@ cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings
 cargo test
 ./scripts/smoke-test.sh     # needs Xvfb, xdotool, xwd, imagemagick, wayland-utils, weston
+./scripts/wm-test.sh
 ```
 
-The smoke test does the following:
+`cargo test` runs 32 unit tests: 25 in `calm-scene-model` (layout, gaps,
+focus cycling, workspaces, floating, fullscreen, map/unmap) and 7 in
+`calm-input` (default bindings, exact modifier matching, shifted-digit fallback).
+
+`wm-test.sh` opens two `weston-terminal`s through `Super+Enter`. It then
+drives every shortcut with real XTEST key presses and checks each step
+against calm's log and the screenshots in `target/wm/`:
+
+- tile gap and placement
+- fullscreen without decorations
+- moving to and switching workspaces
+- `Super+Q` closing windows
+- `Super+D` not pretending a launcher exists
+- clean exit
+
+`smoke-test.sh` does the following:
 
 1. Starts Xvfb and runs `calm` inside it.
 2. Checks the globals with `wayland-info`.

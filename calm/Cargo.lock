@@ -180,6 +180,7 @@ name = "calm-compositor"
 version = "0.1.0"
 dependencies = [
  "calm-input",
+ "calm-scene-model",
  "smithay",
  "tracing",
  "tracing-subscriber",
@@ -187,6 +188,10 @@ dependencies = [
 
 [[package]]
 name = "calm-input"
+version = "0.1.0"
+
+[[package]]
+name = "calm-scene-model"
 version = "0.1.0"
 
 [[package]]

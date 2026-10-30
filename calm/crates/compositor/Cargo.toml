@@ -12,6 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 calm-input.workspace = true
+calm-scene-model.workspace = true
 smithay.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

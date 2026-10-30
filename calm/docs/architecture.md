@@ -6,11 +6,43 @@
 |---|---|---|
 | `calm-compositor` (`calm` binary) | yes | Wayland server, calloop event loop, protocol handlers, backend, rendering |
 | `calm-input` | **no** | Key combos → `Action` table. Pure logic, unit tested |
+| `calm-scene-model` | **no** | Windows, workspaces, tiling/floating/fullscreen, focus history → `Layout`. Pure logic, unit tested |
 
-Rule: protocol/backend code stays in `compositor`. Policy (which key does what,
-and later window layout, focus order and workspaces) lives in crates that don't
-depend on Smithay, so it can be tested without a display. Phase 2 adds
-`scene-model` under the same rule.
+Rule: protocol/backend code stays in `compositor`. Policy (which key does
+what, window layout, focus order and workspaces) lives in crates that don't
+depend on Smithay, so it can be tested without a display.
+
+### Window management data flow
+
+```
+xdg_shell / input event
+        │
+        ▼
+compositor/shell.rs ── mutates ──► Scene (scene-model)
+        │                              │
+        │◄──────── Scene::layout() ────┘   visible: [(id, rect, Tiled|Floating|Fullscreen)] bottom→top
+        ▼                                  hidden:  [id]
+apply_layout():
+  hidden  → Space::unmap_elem
+  visible → with_pending_state(size, activated, tiled edges, fullscreen)
+            → send_pending_configure (only after the initial configure)
+            → Space::map_element(rect.loc) if the window has a buffer
+  focused → KeyboardHandle::set_focus (only when it changed)
+```
+
+`CalmState.windows: Vec<ManagedWindow>` maps a `WindowId` to its Smithay
+`Window` and holds a `mapped` flag. `Space` only contains what is drawn
+right now.
+
+Toplevel lifecycle in `shell.rs::toplevel_commit`:
+
+| Event | Scene visibility | Action |
+|---|---|---|
+| `new_toplevel` | `Pending` (gets a slot and focus) | set the pending size |
+| commit, initial configure not sent | `Pending` | `send_configure` with the layout size |
+| commit with first buffer | `Mapped` | map into `Space` |
+| commit with null buffer | `Unmapped`, then `Pending` once Smithay resets the initial configure | unmap from `Space`, configure again |
+| `toplevel_destroyed` | removed | unmap, relayout, focus falls back |
 
 ## Event loop
 
@@ -58,7 +90,7 @@ These parts are adapted from `smithay/smallvil` (MIT):
 - `state.rs`: setting up the protocol states and seat, registering the
   listening socket and display sources, `surface_under`.
 - `handlers.rs`: the handler and `delegate_*` boilerplate, the root-surface
-  walk on commit, the initial-configure logic.
+  walk on commit, the popup initial-configure logic.
 - `winit.rs`: output creation (including the `Flipped180` transform), and
   `render_output` with `send_frame`.
 - `input.rs`: pointer motion, button and axis forwarding.
@@ -72,19 +104,20 @@ Calm-specific differences:
 - No `unwrap()`. Errors are logged or propagated.
 - Shortcut filter backed by `calm-input`. Keys that trigger a shortcut also
   have their release suppressed.
-- `toplevel_destroyed` unmaps the window and focuses the next one.
-  Focus/activation handling sits in one place (`focus_window`).
-- Clients started with `--command` get `WAYLAND_DISPLAY` through their own
-  environment. The compositor's environment is not modified.
-- Move/resize grabs and popup unconstraining are left out until phase 2.
+- Window placement, focus and activation are not smallvil's. smallvil maps
+  everything at (0, 0). Calm's `shell.rs` and `calm-scene-model` are written
+  from scratch.
+- Spawned clients get `WAYLAND_DISPLAY` through their own environment. The
+  compositor's environment is not modified.
+- Move/resize grabs and popup unconstraining are not implemented yet.
 
-## Phase 2 plan (not implemented)
+## Next steps
 
-1. Add `crates/scene-model`: `WindowId`, `Workspace`, `Layout { Tiling, Floating }`,
-   focus order, horizontal tiling geometry, fullscreen. Pure Rust with unit
-   tests first.
-2. Extend `calm_input::Action` with `Spawn`, `CloseFocused`, `FocusNext`/`Prev`,
-   `SwitchWorkspace(n)`, `MoveToWorkspace(n)`, `ToggleFullscreen`,
-   `ToggleFloating`, `Launcher`, plus default Super bindings.
-3. Have the compositor apply the scene-model geometry with xdg configure/ack
-   instead of the fixed placement at (0, 0).
+1. Replace the temporary `Esc` = quit with `Super+Shift+E`. Then `Esc` can
+   reach clients again.
+2. Move and resize grabs for floating windows. These are the smallvil
+   `grabs/`, writing back with `Scene::set_float_rect`.
+3. Add a `config` crate: bindings, gap, terminal and launcher in a TOML file.
+4. Launcher app (`apps/launcher`) via layer-shell. Then an `ipc` crate for panel state.
+5. DRM/KMS + libinput backend for running on a TTY. Multi-monitor support in `output`.
+6. Renderer work: rounded corners, shadows, open/close animations, and later a controlled blur.

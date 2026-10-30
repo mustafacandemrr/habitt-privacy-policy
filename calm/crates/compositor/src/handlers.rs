@@ -5,13 +5,13 @@ use smithay::{
     backend::renderer::utils::on_commit_buffer_handler,
     delegate_compositor, delegate_data_device, delegate_output, delegate_seat, delegate_shm,
     delegate_xdg_shell,
-    desktop::{PopupKind, Window},
+    desktop::PopupKind,
     input::{Seat, SeatHandler, SeatState, pointer::CursorImageStatus},
     reexports::wayland_server::{
         Client, Resource,
-        protocol::{wl_buffer, wl_seat, wl_surface::WlSurface},
+        protocol::{wl_buffer, wl_output::WlOutput, wl_seat, wl_surface::WlSurface},
     },
-    utils::{SERIAL_COUNTER, Serial},
+    utils::Serial,
     wayland::{
         buffer::BufferHandler,
         compositor::{
@@ -32,7 +32,7 @@ use smithay::{
         shm::{ShmHandler, ShmState},
     },
 };
-use tracing::{debug, info, warn};
+use tracing::warn;
 
 use crate::state::{CalmState, ClientState};
 
@@ -59,29 +59,20 @@ impl CompositorHandler for CalmState {
             while let Some(parent) = get_parent(&root) {
                 root = parent;
             }
-            if let Some(window) = self.window_for_surface(&root) {
-                window.on_commit();
+            if let Some(w) = self.managed_for_surface(&root) {
+                w.window.on_commit();
             }
         }
 
-        self.send_initial_configures(surface);
+        self.toplevel_commit(surface);
+        self.popup_commit(surface);
         self.needs_redraw = true;
     }
 }
 
 impl CalmState {
-    /// xdg_shell requires the compositor to answer the first commit with a configure.
-    fn send_initial_configures(&mut self, surface: &WlSurface) {
-        if let Some(toplevel) = self
-            .window_for_surface(surface)
-            .and_then(|w| w.toplevel().cloned())
-        {
-            if !toplevel.is_initial_configure_sent() {
-                debug!(surface = ?surface.id(), "sending initial toplevel configure");
-                toplevel.send_configure();
-            }
-        }
-
+    /// xdg_shell requires the compositor to answer a popup's first commit with a configure.
+    fn popup_commit(&mut self, surface: &WlSurface) {
         self.popups.commit(surface);
         if let Some(PopupKind::Xdg(popup)) = self.popups.find_popup(surface) {
             if !popup.is_initial_configure_sent() {
@@ -157,22 +148,26 @@ impl XdgShellHandler for CalmState {
     }
 
     fn new_toplevel(&mut self, surface: ToplevelSurface) {
-        info!(surface = ?surface.wl_surface().id(), "new toplevel");
-        let window = Window::new_wayland_window(surface);
-        // MVP placement: every window at the origin, newest on top.
-        // Real layout lives in the upcoming `scene-model` crate.
-        self.space.map_element(window.clone(), (0, 0), true);
-        self.focus_window(Some(window));
+        self.add_toplevel(surface);
     }
 
     fn toplevel_destroyed(&mut self, surface: ToplevelSurface) {
-        info!(surface = ?surface.wl_surface().id(), "toplevel destroyed");
-        if let Some(window) = self.window_for_surface(surface.wl_surface()) {
-            self.space.unmap_elem(&window);
+        self.remove_toplevel(&surface);
+    }
+
+    fn fullscreen_request(&mut self, surface: ToplevelSurface, _output: Option<WlOutput>) {
+        self.set_fullscreen(&surface, true);
+    }
+
+    fn unfullscreen_request(&mut self, surface: ToplevelSurface) {
+        self.set_fullscreen(&surface, false);
+    }
+
+    // Tiling owns the size; answer with the current layout state.
+    fn maximize_request(&mut self, surface: ToplevelSurface) {
+        if surface.is_initial_configure_sent() {
+            surface.send_configure();
         }
-        let next = self.space.elements().last().cloned();
-        self.focus_window(next);
-        self.needs_redraw = true;
     }
 
     fn new_popup(&mut self, surface: PopupSurface, _positioner: PositionerState) {
@@ -199,31 +194,3 @@ impl XdgShellHandler for CalmState {
 }
 
 delegate_xdg_shell!(CalmState);
-
-impl CalmState {
-    /// Raises `window`, marks it activated and gives it keyboard focus.
-    /// `None` clears the focus.
-    pub fn focus_window(&mut self, window: Option<Window>) {
-        let serial = SERIAL_COUNTER.next_serial();
-        if let Some(window) = &window {
-            self.space.raise_element(window, true);
-        }
-        for other in self.space.elements() {
-            if Some(other) != window.as_ref() {
-                other.set_activated(false);
-            }
-            // Before the initial commit the state is sent with the initial configure.
-            if let Some(toplevel) = other.toplevel().filter(|t| t.is_initial_configure_sent()) {
-                toplevel.send_pending_configure();
-            }
-        }
-
-        let surface = window
-            .as_ref()
-            .and_then(|w| w.toplevel())
-            .map(|t| t.wl_surface().clone());
-        if let Some(keyboard) = self.seat.get_keyboard() {
-            keyboard.set_focus(self, surface, serial);
-        }
-    }
-}

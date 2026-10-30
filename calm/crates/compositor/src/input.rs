@@ -60,9 +60,12 @@ impl CalmState {
                         return FilterResult::Forward;
                     }
 
+                    // Shifted keysym first, then the unshifted ones (Super+Shift+1 → `1`).
+                    let candidates = std::iter::once(sym.raw())
+                        .chain(keysym.raw_syms().into_iter().map(|s| s.raw()));
                     match state
                         .key_bindings
-                        .resolve(to_modifiers(modifiers), sym.raw())
+                        .resolve_any(to_modifiers(modifiers), candidates)
                     {
                         Some(action) => {
                             debug!(?action, keysym = ?sym, "shortcut triggered");
@@ -74,12 +77,6 @@ impl CalmState {
                 },
             )
             .flatten()
-    }
-
-    fn run_action(&mut self, action: Action) {
-        match action {
-            Action::Quit => self.quit(),
-        }
     }
 
     fn handle_pointer_motion<I: InputBackend>(&mut self, event: &impl AbsolutePositionEvent<I>) {
@@ -121,7 +118,9 @@ impl CalmState {
                 .space
                 .element_under(pointer.current_location())
                 .map(|(window, _)| window.clone());
-            self.focus_window(clicked);
+            if let Some(window) = clicked {
+                self.focus_window(&window);
+            }
         }
 
         pointer.button(

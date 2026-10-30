@@ -7,10 +7,11 @@
 
 mod handlers;
 mod input;
+mod shell;
 mod state;
 mod winit;
 
-use std::{error::Error, ffi::OsString, process::Command};
+use std::error::Error;
 
 use smithay::reexports::{calloop::EventLoop, wayland_server::Display};
 use tracing::{error, info, warn};
@@ -52,13 +53,15 @@ fn run() -> Result<(), Box<dyn Error>> {
         data.state.socket_name.to_string_lossy()
     );
 
+    info!(terminal = %data.state.terminal, launcher = ?data.state.launcher, "shortcut commands");
     if let Some(command) = startup_command {
-        spawn_client(&command, &data.state.socket_name);
+        data.state.spawn(&command);
     }
 
     event_loop.run(None, &mut data, |data| {
         // Runs once per loop iteration, after all ready sources were dispatched.
         data.backend.schedule_redraw(&mut data.state);
+        data.state.reap_children();
         if let Err(err) = data.state.display_handle.flush_clients() {
             warn!("failed to flush Wayland clients: {err}");
         }
@@ -87,23 +90,5 @@ fn parse_args() -> Result<Option<String>, String> {
             std::process::exit(0);
         }
         Some(other) => Err(format!("unknown argument: {other}")),
-    }
-}
-
-/// Starts a client connected to our socket. The compositor's own environment is
-/// left untouched so it keeps talking to the *host* display.
-fn spawn_client(command: &str, socket_name: &OsString) {
-    let mut parts = command.split_whitespace();
-    let Some(program) = parts.next() else {
-        return;
-    };
-    match Command::new(program)
-        .args(parts)
-        .env("WAYLAND_DISPLAY", socket_name)
-        .env_remove("DISPLAY")
-        .spawn()
-    {
-        Ok(child) => info!(pid = child.id(), "started client `{command}`"),
-        Err(err) => warn!("could not start `{command}`: {err}"),
     }
 }

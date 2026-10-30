@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/compositor", "crates/input"]
+members = ["crates/compositor", "crates/input", "crates/scene-model"]
 
 [workspace.package]
 version = "0.1.0"
@@ -10,6 +10,7 @@ rust-version = "1.85"
 
 [workspace.dependencies]
 calm-input = { path = "crates/input" }
+calm-scene-model = { path = "crates/scene-model" }
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.19", features = ["env-filter"] }
 

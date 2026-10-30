@@ -22,6 +22,8 @@ use smithay::{
 };
 use tracing::{debug, info, warn};
 
+use calm_scene_model::Rect;
+
 use crate::{LoopData, state::CalmState};
 
 const BACKGROUND: [f32; 4] = [0.0, 0.0, 0.0, 1.0];
@@ -62,6 +64,7 @@ pub fn init(
     );
     output.set_preferred(mode);
     state.space.map_output(&output, (0, 0));
+    state.set_output_area(output_area(mode.size));
     info!(size = ?mode.size, "nested output created");
 
     let damage_tracker = OutputDamageTracker::from_output(&output);
@@ -79,6 +82,11 @@ pub fn init(
         damage_tracker,
         redraw_requested: false,
     })
+}
+
+/// Logical area of the nested output (scale is fixed at 1 for now).
+fn output_area(size: Size<i32, Physical>) -> Rect {
+    Rect::new(0, 0, size.w, size.h)
 }
 
 fn output_mode(size: Size<i32, Physical>) -> Mode {
@@ -104,7 +112,7 @@ impl WinitBackend {
                 debug!(?size, "nested window resized");
                 self.output
                     .change_current_state(Some(output_mode(size)), None, None, None);
-                state.needs_redraw = true;
+                state.set_output_area(output_area(size));
             }
             WinitEvent::Input(event) => state.process_input_event(event),
             WinitEvent::Redraw => self.render(state),

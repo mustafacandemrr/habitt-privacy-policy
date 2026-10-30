@@ -1,0 +1,10 @@
+[package]
+name = "calm-scene-model"
+description = "Backend-independent window, workspace, layout and focus model for Calm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
