@@ -23,7 +23,7 @@ const MAX_MINOR = 99_999_999_999;
  * Add / edit transaction form.
  * Reference: latest/tr-finance-screens.png (Gelir Ekle, Gider Ekle).
  */
-export function TransactionForm({ initialKind, existing, title }: { initialKind: TxnKind; existing?: Transaction; title?: string }) {
+export function TransactionForm({ initialKind, existing, title, saveLabel }: { initialKind: TxnKind; existing?: Transaction; title?: string; saveLabel?: string }) {
   const { s, locale } = useI18n();
   const { state, addTransaction, updateTransaction } = useFinance();
   const currency = existing?.currency ?? (state.status === 'ready' ? state.data.budget.currency : 'USD');
@@ -39,8 +39,9 @@ export function TransactionForm({ initialKind, existing, title }: { initialKind:
   const [sheet, setSheet] = useState<'date' | 'payment' | null>(null);
 
   const switchKind = (k: TxnKind) => {
+    if (k === kind) return;
     setKind(k);
-    setCategory(k === 'income' ? 'salary' : 'food');
+    setCategory(existing && existing.kind === k ? existing.category : k === 'income' ? 'salary' : 'food');
   };
 
   const save = () => {
@@ -110,7 +111,7 @@ export function TransactionForm({ initialKind, existing, title }: { initialKind:
           <ToggleRow label={isIncome ? s.txn.recurringIncome : s.txn.recurringExpense} value={recurring} onChange={setRecurring} />
         </ScrollView>
         <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md }}>
-          <Button label={isIncome ? s.txn.saveIncome : s.txn.saveExpense} onPress={save} />
+          <Button label={saveLabel ?? (isIncome ? s.txn.saveIncome : s.txn.saveExpense)} onPress={save} />
         </View>
       </KeyboardAvoidingView>
 

@@ -46,6 +46,8 @@ export const fonts = {
 export const fontSize = {
   logo: 44,
   display: 36,
+  /** Transaction Details hero amount (tr-finance-screens İşlem Detayı, E). */
+  amountHero: 42,
   heading: 22,
   screenTitle: 21,
   title: 17,

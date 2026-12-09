@@ -17,7 +17,7 @@ export function sampleData(currency: string, now = new Date()): FinanceData {
   });
   return {
     userName: 'Alex',
-    budget: { monthlyMinor: 200000, currency },
+    budget: { monthlyMinor: 200000, currency, categoryLimits: { food: 30000, shopping: 25000, home: 40000, transport: 15000, health: 10000, otherExpense: 10000 } },
     transactions: [
       // This month: 760.00 spent of 2,000.00 → 1,240.00 available (62 %), as in the Home reference.
       t('t1', 'expense', 'food', 490, at(0, 10, 24, now), 'Coffee Shop', 'card'),

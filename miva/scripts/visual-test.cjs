@@ -74,7 +74,7 @@ async function audit(page, label) {
     await audit(page, name);
     ok(name);
   }
-  const visible = (page, text) => page.getByText(text, { exact: true }).first().waitFor({ timeout: 4000 }).then(() => true, () => false);
+  const visible = (page, text) => page.getByText(text, { exact: true }).locator('visible=true').first().waitFor({ timeout: 4000 }).then(() => true, () => false);
   const heading = (page, name) => page.getByRole('heading', { name, exact: true }).last().waitFor({ timeout: 4000 }).then(() => true, () => false);
 
   // ---------- Screenshots ----------
@@ -83,6 +83,9 @@ async function audit(page, label) {
     ['add-expense', '/add-expense?state=fresh', 'Choose Category', 'Kategori Seç'],
     ['add-income', '/add-income?state=fresh', 'Choose Category', 'Kategori Seç'],
     ['history', '/transactions?state=fresh', 'Transactions', 'İşlemler'],
+    ['detail', '/transaction/t1?state=fresh', 'Monthly Category Status', 'Aylık Kategori Durumu'],
+    ['detail-income', '/transaction/t6?state=fresh', 'Monthly Category Total', 'Aylık Kategori Toplamı'],
+    ['edit', '/edit-transaction/t1?state=fresh', 'Save Changes', 'Değişiklikleri Kaydet'],
   ];
   console.log('Screens × widths × languages');
   for (const [name, url, enWait, trWait] of screens) {
@@ -98,7 +101,7 @@ async function audit(page, label) {
 
   console.log('States');
   for (const st of ['loading', 'empty', 'error', 'stress']) {
-    for (const [name, url] of [['home', '/'], ['history', '/transactions']]) {
+    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1']]) {
       const { ctx, page } = await open(`${url}?state=${st}`, { height: 1000 });
       await page.waitForTimeout(500);
       await snap(page, `${name}-state-${st}-390.png`);
@@ -111,7 +114,7 @@ async function audit(page, label) {
     await ctx.close();
   }
   console.log('Text scaling (zoom 130%)');
-  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh']]) {
+  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh'], ['detail', '/transaction/t1?state=fresh']]) {
     const { ctx, page } = await open(url, { height: 1000 });
     await page.waitForTimeout(400);
     await page.addStyleTag({ content: 'html{zoom:1.3}' });
@@ -131,7 +134,7 @@ async function audit(page, label) {
       ['[aria-label="Goals"]', 'Goals'],
       ['[aria-label="Notifications"]', 'Notifications'],
       ['[aria-label^="See All"]', 'Transaction History'],
-      ['[aria-label^="Coffee Shop"]', 'Transaction'],
+      ['[aria-label^="Coffee Shop"]', 'Transaction Details'],
       ['[aria-label^="Daily Limit"]', 'Daily Limit'],
     ]) {
       await page.locator(sel).first().click();
@@ -244,6 +247,56 @@ async function audit(page, label) {
     const disabled = await next.getAttribute('aria-disabled');
     if (disabled !== 'true') fail('next month should be disabled at current month');
     else ok('month stepper stops at current month');
+    await ctx.close();
+  }
+
+  console.log('Functional: transaction detail, edit, delete');
+  {
+    const { ctx, page } = await open('/?state=fresh');
+    await visible(page, 'Recent Transactions');
+    await page.locator('[aria-label^="Coffee Shop"]').first().click();
+    await heading(page, 'Transaction Details');
+    for (const t of ['Food & Drinks', '-$4.90', 'Coffee Shop', 'Card', 'Monthly Category Status', '$212.80 / $300.00', '71%']) {
+      if (!(await visible(page, t))) fail(`detail missing "${t}"`);
+    }
+    ok('detail shows category, amount, note, payment, category budget 71%');
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await visible(page, 'Delete this transaction?');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await page.waitForTimeout(300);
+    if (!(await heading(page, 'Transaction Details'))) fail('cancel delete left detail');
+    else ok('delete → cancel keeps transaction');
+    await page.getByRole('button', { name: 'Edit' }).click();
+    if (!(await heading(page, 'Edit Transaction'))) fail('edit did not open');
+    const amount = page.getByLabel('Amount', { exact: true }).locator('visible=true').last();
+    if ((await amount.inputValue()) !== '4.90') fail(`edit amount prefill "${await amount.inputValue()}"`);
+    else ok('edit form prefilled (4.90)');
+    await amount.fill('10');
+    await page.getByRole('textbox', { name: 'Note' }).fill('Coffee with friends');
+    await page.getByRole('radio', { name: 'Shopping' }).click();
+    await snap(page, 'flow-edit-filled-390.png');
+    await page.getByRole('button', { name: 'Save Changes' }).click();
+    if (!(await heading(page, 'Transaction Details'))) fail('save changes did not return to detail');
+    for (const t of ['-$10.00', 'Coffee with friends', 'Shopping']) if (!(await visible(page, t))) fail(`edited detail missing "${t}"`);
+    ok('edit saved: amount, note, category updated on detail');
+    await page.getByRole('button', { name: 'Delete' }).click();
+    await page.getByRole('button', { name: 'Delete' }).last().click();
+    if (!(await visible(page, 'Recent Transactions'))) fail('delete did not return Home');
+    const left = await page.getByText('Coffee with friends', { exact: true }).locator('visible=true').count();
+    if (left) fail('deleted transaction still on Home');
+    else ok('delete confirmed: removed from Home');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/transaction/nope?state=fresh');
+    if (!(await visible(page, 'Transaction not found'))) fail('unknown id did not show not-found state');
+    else ok('unknown id → not found state');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/transaction/t1?state=fresh&lang=tr', { locale: 'tr-TR' });
+    for (const t of ['Yeme & İçme', '-₺4,90', 'Aylık Kategori Durumu', '₺212,80 / ₺300,00', '%71', 'Düzenle', 'Sil']) if (!(await visible(page, t))) fail(`TR detail missing "${t}"`);
+    ok('TR detail wording and formatting');
     await ctx.close();
   }
 

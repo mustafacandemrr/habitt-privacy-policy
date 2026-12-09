@@ -10,6 +10,8 @@ SHEETS = {
     'add-expense': [('Ref TR Gider Ekle', R+'tr-finance-screens.png', (610, 68, 902, 980)), ('App TR', O+'add-expense-tr-390.png', None), ('Ref EN Add Transaction', R+'cat-finance-screenshots.png', (390, 12, 768, 1006)), ('App EN', O+'add-expense-en-390.png', None)],
     'add-income': [('Ref TR Gelir Ekle', R+'tr-finance-screens.png', (316, 68, 606, 980)), ('App TR', O+'add-income-tr-390.png', None), ('App EN', O+'add-income-en-390.png', None)],
     'history': [('Ref TR Harcama Geçmişi', R+'tr-finance-screens.png', (906, 68, 1218, 980)), ('App TR', O+'history-tr-390.png', None), ('Ref EN Transaction History', R+'cat-finance-screenshots.png', (1156, 12, 1532, 1006)), ('App EN', O+'history-en-390.png', None)],
+    'detail': [('Ref TR İşlem Detayı', R+'tr-finance-screens.png', (1222, 68, 1536, 980)), ('App TR', O+'detail-tr-390.png', None), ('App EN', O+'detail-en-390.png', None), ('Ref TR collage', R+'tr-finance-collage.png', (928, 568, 1222, 1020)), ('App TR income', O+'detail-income-tr-390.png', None)],
+    'edit': [('Ref TR Gider Ekle (form)', R+'tr-finance-screens.png', (610, 68, 902, 980)), ('App TR Edit', O+'edit-tr-390.png', None), ('App EN Edit', O+'edit-en-390.png', None)],
 }
 W = 390
 def load(path, box):

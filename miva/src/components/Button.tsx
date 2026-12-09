@@ -1,13 +1,13 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
-import { colors, fonts, radius, sizes, spacing } from '../theme/tokens';
+import { colors, elevation, fonts, radius, sizes, spacing } from '../theme/tokens';
 import { Text } from './Text';
 
-type Variant = 'primary' | 'secondary' | 'danger';
+type Variant = 'primary' | 'secondary' | 'soft' | 'danger';
 
-/** Pink pill (primary), outlined pill (secondary), soft red pill (danger) — as in the references. */
+/** Pink pill (primary), outlined pill (secondary), raised surface pill (soft, İşlem Detayı "Düzenle"), soft red pill (danger). */
 export function Button({ label, onPress, variant = 'primary', icon: Icon, disabled }: { label: string; onPress: () => void; variant?: Variant; icon?: LucideIcon; disabled?: boolean }) {
-  const fg = variant === 'primary' ? colors.onAccent : variant === 'danger' ? colors.error : colors.accentText;
+  const fg = variant === 'primary' ? colors.onAccent : variant === 'danger' ? colors.error : variant === 'soft' ? colors.textStrong : colors.accentText;
   return (
     <Pressable
       onPress={onPress}
@@ -15,7 +15,7 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => ({
+      style={({ pressed }) => [variant === 'soft' ? elevation : null, {
         minHeight: sizes.buttonHeight,
         borderRadius: radius.pill,
         paddingHorizontal: spacing.xl,
@@ -24,10 +24,10 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
         justifyContent: 'center',
         gap: spacing.sm,
         backgroundColor: variant === 'primary' ? colors.accent : variant === 'danger' ? '#FDE3E8' : colors.surface,
-        borderWidth: variant === 'secondary' ? 1.5 : 0,
-        borderColor: colors.accent,
+        borderWidth: variant === 'secondary' ? 1.5 : variant === 'soft' ? 1 : 0,
+        borderColor: variant === 'soft' ? colors.surfaceBorder : colors.accent,
         opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
-      })}
+      }]}
     >
       {Icon ? <Icon size={sizes.icon} strokeWidth={sizes.iconStroke} color={fg} /> : null}
       <View>

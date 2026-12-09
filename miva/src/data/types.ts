@@ -25,7 +25,12 @@ export type Transaction = {
 
 export type NewTransaction = Omit<Transaction, 'id' | 'currency'>;
 
-export type Budget = { monthlyMinor: number; currency: string };
+export type Budget = {
+  monthlyMinor: number;
+  currency: string;
+  /** Optional monthly limit per expense category (minor units), edited on the Budgets screen. */
+  categoryLimits?: Partial<Record<ExpenseCategory, number>>;
+};
 
 export type FinanceData = {
   userName: string;

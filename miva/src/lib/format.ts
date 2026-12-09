@@ -64,6 +64,11 @@ export function formatDayHeader(d: Date, locale: string) {
   return `${date}, ${wd}`;
 }
 
+/** "9 Ara 2026, Çar – 12:10" / "Dec 9, 2026, Wed – 12:10 PM" (Transaction Details reference). */
+export function formatDateTime(iso: string, locale: string) {
+  return `${formatDayHeader(new Date(iso), locale)} – ${formatTime(iso, locale)}`;
+}
+
 export function formatMonth(d: Date, locale: string) {
   const t = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(d);
   return t.charAt(0).toLocaleUpperCase(locale) + t.slice(1);

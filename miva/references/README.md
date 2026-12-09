@@ -35,6 +35,6 @@ Not used: earlier images with the fox/kangaroo mascot (conflicting visual langua
 | Add Expense | latest/tr-finance-screens.png #3 (EN wording: cat-finance-screenshots #2) | Built |
 | Add Income | latest/tr-finance-screens.png #2 | Built |
 | Transaction History | latest/tr-finance-screens.png #4 (EN: cat-finance-screenshots #4) | Built |
-| Transaction Detail / Edit | latest/tr-finance-screens.png #5, tr-finance-collage | Next |
-| Home details (Balance Detail, Budgets, Goals, Daily Limit, Notifications) | pastel-finance-dashboard right phone, tr-finance-collage | Pending |
+| Transaction Detail / Edit | latest/tr-finance-screens.png #5, tr-finance-collage | Built |
+| Home details (Balance Detail, Budgets, Goals, Daily Limit, Notifications) | pastel-finance-dashboard right phone, tr-finance-collage | Next |
 | Others | see docs/miva/SCREEN-MAP.md | Pending |
