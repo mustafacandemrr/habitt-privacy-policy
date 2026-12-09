@@ -1,0 +1,11 @@
+# Acceptance checklist
+- [ ] Canonical reference approved and opened.
+- [ ] Existing functionality preserved; no Spending Overview on Home.
+- [ ] Shared tokens/components; matching typography, radius, alignment and density.
+- [ ] Test at 360, 390 and 430 logical pixels where supported; no clipping or horizontal overflow.
+- [ ] Safe areas, keyboard, text scaling, accessible labels and contrast checked.
+- [ ] Currency, long localized labels, zero/negative/large values tested.
+- [ ] Loading, empty, error and normal states checked.
+- [ ] Screenshot captured and compared to reference; differences recorded.
+- [ ] Functional tests run; failures and unavailable tools disclosed.
+- [ ] Owner approves before next screen.

@@ -1,0 +1,28 @@
+import { DancingScript_700Bold } from '@expo-google-fonts/dancing-script';
+import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold } from '@expo-google-fonts/figtree';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { FinanceProvider } from '../data/FinanceProvider';
+import { colors } from '../theme/tokens';
+
+export default function RootLayout() {
+  const [loaded] = useFonts({
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+    DancingScript_700Bold,
+  });
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  return (
+    <SafeAreaProvider>
+      <FinanceProvider>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      </FinanceProvider>
+    </SafeAreaProvider>
+  );
+}
