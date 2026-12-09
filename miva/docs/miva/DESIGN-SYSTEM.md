@@ -15,12 +15,13 @@ Shared components (implemented ✓ / planned ○):
 - ✓ TransactionRow (tinted category circle, title, date, signed amount; divider inside card)
 - ✓ DailyLimitCard, ProgressBar, IconCircle, BottomTabs (floating pill, active pink pill)
 - ✓ EmptyState, ErrorState, LoadingState
-- ○ ScreenHeader (back chevron, centered title, optional right icon)
-- ○ SegmentedControl (pill track, white active pill) · MonthStepper (‹ December 2026 ›) · PeriodSelect (This Month ▾)
-- ○ StatTile (tinted tile: icon, label, amount) · CategoryGrid (round tinted icons + labels)
-- ○ AmountInput (large centered amount card) + AmountChips (+50 +100 …)
-- ○ DetailRow / ToggleRow (icon, label, value or switch, chevron) · PrimaryButton (pink pill) · SecondaryButton (outline pill)
-- ○ CategoryProgressRow · GoalRow · Charts (donut/line/bar, real data only, Stats only)
+- ✓ ScreenHeader (back chevron, centered title, optional right icon) · ScreenIntro (tab title + subtitle, optional icon/mascot)
+- ✓ SegmentedControl · MonthStepper (‹ December 2026 ›) · PeriodPicker (This Month ▾ → sheet)
+- ✓ StatTile (tinted, or `surface` with icon circle) · MetricTile (value over label) · CategoryGrid
+- ✓ AmountInput · Button (primary / secondary / soft / danger) · Sheet + OptionList · CalendarSheet
+- ✓ PickerRow / ToggleRow / TextField · InfoRow (read-only label/value) · MenuRow (icon, label, badge, chevron)
+- ✓ CategoryProgress · GoalRow · DonutChart + CategoryDonut (real data only)
+- ○ AmountChips (+$10 +$25 …) · line/bar charts (Stats detail screens)
 
 Icons: lucide (outline, 2 px stroke) everywhere. Category tints: pink (food/home), orange (shopping/health), violet (transport/other), green (income/salary).
 Mascot: white cat, one pose per context (heart, jar, sleeping, laptop, coffee, vault, coins). Provisional cut-outs from references until real asset files are supplied.

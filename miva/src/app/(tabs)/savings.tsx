@@ -1,7 +1,79 @@
-import { PendingScreen } from '../../components/PendingScreen';
+import { router } from 'expo-router';
+import { BarChart3, Clock3, Coins, PiggyBank, Plus } from 'lucide-react-native';
+import { ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppHeader } from '../../components/AppHeader';
+import { useTabBarSpace } from '../../components/BottomTabs';
+import { BalanceSummary } from '../../components/BalanceSummary';
+import { Card } from '../../components/Card';
+import { GoalRow } from '../../components/GoalRow';
+import { QuickActions } from '../../components/QuickActions';
+import { ScreenIntro } from '../../components/ScreenIntro';
+import { SectionHeader } from '../../components/SectionHeader';
+import { EmptyState, ErrorState, LoadingState } from '../../components/States';
+import { Text } from '../../components/Text';
+import { useFinance } from '../../data/FinanceProvider';
+import { goalsSummary } from '../../data/summary';
 import { useI18n } from '../../i18n';
+import { colors, spacing } from '../../theme/tokens';
 
-export default function Screen() {
+/** Savings — reference: latest/savings-ui-collage.png (first phone); goal icons from savings-screen-collage. */
+export default function SavingsScreen() {
   const { s } = useI18n();
-  return <PendingScreen title={s.screens.savings} />;
+  const { state, retry } = useFinance();
+  const bottom = useTabBarSpace();
+  const data = state.status === 'ready' ? state.data : null;
+  const currency = data?.budget.currency ?? 'USD';
+  const sum = data ? goalsSummary(data.goals, currency) : null;
+  const goals = data ? data.goals.filter((g) => g.currency === currency) : [];
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: bottom, gap: spacing.md }}>
+        <AppHeader onBellPress={() => router.push('/notifications')} />
+        <ScreenIntro title={s.savings.title} subtitle={s.savings.subtitle} icon={PiggyBank} />
+
+        {state.status === 'loading' ? <LoadingState /> : null}
+        {state.status === 'error' ? (
+          <Card>
+            <ErrorState title={s.savings.loadError} onRetry={retry} />
+          </Card>
+        ) : null}
+
+        {sum ? (
+          <>
+            <BalanceSummary
+              label={s.savings.totalSaved}
+              ofTemplate={s.savings.ofTarget}
+              mascot="jar"
+              availableMinor={sum.savedMinor}
+              budgetMinor={sum.targetMinor}
+              ratio={sum.ratio}
+              currency={currency}
+            />
+
+            <QuickActions
+              actions={[
+                { key: 'new', label: s.savings.newGoal, icon: Plus, tone: 'pink', primary: true, onPress: () => router.push('/new-goal') },
+                { key: 'add', label: s.savings.addMoney, icon: Coins, tone: 'green', onPress: () => router.push('/add-savings') },
+                { key: 'history', label: s.savings.history, icon: Clock3, tone: 'orange', onPress: () => router.push('/savings-history') },
+                { key: 'stats', label: s.savings.stats, icon: BarChart3, tone: 'violet', onPress: () => router.navigate('/stats') },
+              ]}
+            />
+
+            <View style={{ gap: spacing.sm }}>
+              <SectionHeader title={s.savings.myGoals} actionLabel={goals.length ? s.savings.seeAll : undefined} onAction={() => router.push('/goals')} />
+              <Card style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.xs }}>
+                {goals.length === 0 ? (
+                  <EmptyState title={s.savings.noGoalsTitle} message={s.savings.noGoalsBody} />
+                ) : (
+                  goals.map((g, i) => <GoalRow key={g.id} goal={g} showDivider={i < goals.length - 1} onPress={() => router.push({ pathname: '/goal/[id]', params: { id: g.id } })} />)
+                )}
+              </Card>
+            </View>
+          </>
+        ) : null}
+      </ScrollView>
+    </SafeAreaView>
+  );
 }

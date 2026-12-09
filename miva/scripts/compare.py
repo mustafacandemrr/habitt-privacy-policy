@@ -12,6 +12,9 @@ SHEETS = {
     'history': [('Ref TR Harcama Geçmişi', R+'tr-finance-screens.png', (906, 68, 1218, 980)), ('App TR', O+'history-tr-390.png', None), ('Ref EN Transaction History', R+'cat-finance-screenshots.png', (1156, 12, 1532, 1006)), ('App EN', O+'history-en-390.png', None)],
     'detail': [('Ref TR İşlem Detayı', R+'tr-finance-screens.png', (1222, 68, 1536, 980)), ('App TR', O+'detail-tr-390.png', None), ('App EN', O+'detail-en-390.png', None), ('Ref TR collage', R+'tr-finance-collage.png', (928, 568, 1222, 1020)), ('App TR income', O+'detail-income-tr-390.png', None)],
     'edit': [('Ref TR Gider Ekle (form)', R+'tr-finance-screens.png', (610, 68, 902, 980)), ('App TR Edit', O+'edit-tr-390.png', None), ('App EN Edit', O+'edit-en-390.png', None)],
+    'stats': [('Ref Stats', R+'stats-dashboard.png', (4, 4, 246, 634)), ('App EN', O+'stats-en-390.png', None), ('App TR', O+'stats-tr-390.png', None)],
+    'savings': [('Ref Savings', R+'savings-ui-collage.png', (36, 8, 388, 690)), ('App EN', O+'savings-en-390.png', None), ('Ref Savings (icons)', R+'savings-screen-collage.png', (6, 6, 236, 522)), ('App TR', O+'savings-tr-390.png', None)],
+    'profile': [('Ref Profile', R+'profile-screens.png', (6, 6, 300, 640)), ('App EN', O+'profile-en-390.png', None), ('App TR', O+'profile-tr-390.png', None)],
 }
 W = 390
 def load(path, box):

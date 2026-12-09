@@ -32,10 +32,29 @@ export type Budget = {
   categoryLimits?: Partial<Record<ExpenseCategory, number>>;
 };
 
+/** Outline icon for a savings goal (Create Goal / New Goal "Icon" row in the savings references). */
+export type GoalIcon = 'travel' | 'laptop' | 'home' | 'camera' | 'car' | 'shield' | 'gift' | 'heart';
+
+export type Goal = {
+  id: string;
+  name: string;
+  /** Optional emoji after the name, as in the references ("Travel to Japan ✈️"). */
+  emoji?: string;
+  icon: GoalIcon;
+  targetMinor: number;
+  savedMinor: number;
+  currency: string;
+  targetDate?: string;
+  createdAt: string;
+};
+
 export type FinanceData = {
   userName: string;
   budget: Budget;
   transactions: Transaction[];
+  goals: Goal[];
+  /** First day the app was used (Profile "Days"). */
+  memberSince: string;
 };
 
 export type LoadState =

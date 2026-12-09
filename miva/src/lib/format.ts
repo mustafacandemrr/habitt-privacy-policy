@@ -17,6 +17,11 @@ export function formatMoney(minor: number, currency: string, locale: string, opt
   return (minor < 0 ? '-' : '+') + text;
 }
 
+/** Whole units for compact tiles: "$3,850" / "₺3.850". */
+export function formatMoneyShort(minor: number, currency: string, locale: string) {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(minor / 100);
+}
+
 /** Symbol and whether it comes before the number, e.g. "$" before, "₺" before in tr-TR. */
 export function currencyAffix(currency: string, locale: string) {
   const parts = money(locale, currency).formatToParts(1);

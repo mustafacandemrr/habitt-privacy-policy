@@ -7,6 +7,9 @@ import type { ImageSourcePropType } from 'react-native';
 export const mascots = {
   heart: require('../../assets/mascots/cat-heart.png'),
   sleep: require('../../assets/mascots/cat-sleep.png'),
+  chart: require('../../assets/mascots/cat-chart.png'),
+  jar: require('../../assets/mascots/cat-jar.png'),
+  avatar: require('../../assets/mascots/cat-avatar.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type MascotKey = keyof typeof mascots;

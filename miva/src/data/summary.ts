@@ -1,4 +1,4 @@
-import type { FinanceData, Transaction } from './types';
+import type { Goal, FinanceData, Transaction } from './types';
 
 export type HomeSummary = {
   currency: string;
@@ -80,3 +80,53 @@ export function monthView(txns: Transaction[], currency: string, month: Date, ki
   }
   return { incomeMinor, expenseMinor, breakdown, days: [...map.values()] };
 }
+
+export type Period = 'thisMonth' | 'lastMonth' | 'last3Months' | 'thisYear';
+export const PERIODS: Period[] = ['thisMonth', 'lastMonth', 'last3Months', 'thisYear'];
+
+export function periodRange(p: Period, now = new Date()): { from: Date; to: Date } {
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  if (p === 'thisMonth') return { from: new Date(y, m, 1), to: new Date(y, m + 1, 1) };
+  if (p === 'lastMonth') return { from: new Date(y, m - 1, 1), to: new Date(y, m, 1) };
+  if (p === 'last3Months') return { from: new Date(y, m - 2, 1), to: new Date(y, m + 1, 1) };
+  return { from: new Date(y, 0, 1), to: new Date(y + 1, 0, 1) };
+}
+
+export type PeriodStats = {
+  incomeMinor: number;
+  expenseMinor: number;
+  /** Income minus expenses; negative when spending exceeded income. */
+  savedMinor: number;
+  /** savedMinor / incomeMinor, or null without income. */
+  savingsRate: number | null;
+  breakdown: { category: Transaction['category']; minor: number; ratio: number }[];
+};
+
+/** Stats overview for one currency (different currencies are never summed). */
+export function periodStats(txns: Transaction[], currency: string, p: Period, now = new Date()): PeriodStats {
+  const { from, to } = periodRange(p, now);
+  const inRange = txns.filter((t) => {
+    const d = new Date(t.date);
+    return t.currency === currency && d >= from && d < to;
+  });
+  const incomeMinor = inRange.filter((t) => t.kind === 'income').reduce((a, t) => a + t.amountMinor, 0);
+  const expenseMinor = inRange.filter((t) => t.kind === 'expense').reduce((a, t) => a + t.amountMinor, 0);
+  const totals = new Map<Transaction['category'], number>();
+  for (const t of inRange) if (t.kind === 'expense') totals.set(t.category, (totals.get(t.category) ?? 0) + t.amountMinor);
+  const breakdown = [...totals.entries()]
+    .map(([category, minor]) => ({ category, minor, ratio: expenseMinor > 0 ? minor / expenseMinor : 0 }))
+    .filter((b) => b.minor > 0)
+    .sort((a, b) => b.minor - a.minor);
+  const savedMinor = incomeMinor - expenseMinor;
+  return { incomeMinor, expenseMinor, savedMinor, savingsRate: incomeMinor > 0 ? savedMinor / incomeMinor : null, breakdown };
+}
+
+export function goalsSummary(goals: Goal[], currency: string) {
+  const mine = goals.filter((g) => g.currency === currency);
+  const savedMinor = mine.reduce((a, g) => a + g.savedMinor, 0);
+  const targetMinor = mine.reduce((a, g) => a + g.targetMinor, 0);
+  return { count: mine.length, savedMinor, targetMinor, ratio: targetMinor > 0 ? savedMinor / targetMinor : 0 };
+}
+
+export const goalRatio = (g: Goal) => (g.targetMinor > 0 ? g.savedMinor / g.targetMinor : 0);

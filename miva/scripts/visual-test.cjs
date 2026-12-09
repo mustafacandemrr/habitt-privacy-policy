@@ -45,6 +45,13 @@ async function audit(page, label) {
       if (/[$€£₺]|\d[.,]\d\d/.test(t)) clipped.push('money: ' + t.slice(0, 40));
       else if (getComputedStyle(el).textOverflow !== 'ellipsis') clipped.push(t.slice(0, 40));
     }
+    // Money must never wrap onto a second line ("$1,24" / "0.00").
+    for (const el of document.querySelectorAll('div[dir="auto"]')) {
+      const t = (el.textContent || '').trim();
+      if (!/^[-+]?[$€£₺]?\s?[\d.,]+\s?[$€£₺]?$/.test(t) || !/\d[.,]\d\d$/.test(t)) continue;
+      const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3;
+      if (el.getBoundingClientRect().height > lh * 1.5) clipped.push('wrapped money: ' + t);
+    }
     const unlabeled = [...document.querySelectorAll('[role="button"],[role="tab"],[role="radio"],[role="checkbox"],[role="switch"],input')]
       .filter((e) => e.getBoundingClientRect().width > 0 && !e.getAttribute('aria-label') && !e.getAttribute('placeholder')).length;
     return { overflowX: document.documentElement.scrollWidth > vw, outside: outside.slice(0, 5), clipped: clipped.slice(0, 5), unlabeled };
@@ -69,7 +76,10 @@ async function audit(page, label) {
     return { ctx, page };
   }
   async function snap(page, name) {
+    await page.waitForLoadState('networkidle').catch(() => {});
     await page.waitForTimeout(350);
+    const text = (await page.innerText('body').catch(() => '')).trim();
+    if (text.length < 8) fail(`${name}: screen is blank`);
     await page.screenshot({ path: path.join(out, name) });
     await audit(page, name);
     ok(name);
@@ -86,6 +96,9 @@ async function audit(page, label) {
     ['detail', '/transaction/t1?state=fresh', 'Monthly Category Status', 'Aylık Kategori Durumu'],
     ['detail-income', '/transaction/t6?state=fresh', 'Monthly Category Total', 'Aylık Kategori Toplamı'],
     ['edit', '/edit-transaction/t1?state=fresh', 'Save Changes', 'Değişiklikleri Kaydet'],
+    ['stats', '/stats?state=fresh', 'Spending Breakdown', 'Harcama Dağılımı'],
+    ['savings', '/savings?state=fresh', 'My Savings Goals', 'Birikim Hedeflerim'],
+    ['profile', '/profile?state=fresh', 'Help & Support', 'Yardım ve Destek'],
   ];
   console.log('Screens × widths × languages');
   for (const [name, url, enWait, trWait] of screens) {
@@ -101,7 +114,7 @@ async function audit(page, label) {
 
   console.log('States');
   for (const st of ['loading', 'empty', 'error', 'stress']) {
-    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1']]) {
+    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile']]) {
       const { ctx, page } = await open(`${url}?state=${st}`, { height: 1000 });
       await page.waitForTimeout(500);
       await snap(page, `${name}-state-${st}-390.png`);
@@ -109,12 +122,14 @@ async function audit(page, label) {
     }
   }
   {
-    const { ctx, page } = await open('/?state=stress', { width: 360, height: 1000 });
-    await snap(page, 'home-state-stress-360.png');
-    await ctx.close();
+    for (const [name, url] of [['home', '/'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile']]) {
+      const { ctx, page } = await open(`${url}?state=stress`, { width: 360, height: 1000 });
+      await snap(page, `${name}-state-stress-360.png`);
+      await ctx.close();
+    }
   }
   console.log('Text scaling (zoom 130%)');
-  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh'], ['detail', '/transaction/t1?state=fresh']]) {
+  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh'], ['detail', '/transaction/t1?state=fresh'], ['stats', '/stats?state=fresh'], ['savings', '/savings?state=fresh'], ['profile', '/profile?state=fresh']]) {
     const { ctx, page } = await open(url, { height: 1000 });
     await page.waitForTimeout(400);
     await page.addStyleTag({ content: 'html{zoom:1.3}' });
@@ -143,9 +158,9 @@ async function audit(page, label) {
       if (!(await visible(page, 'Recent Transactions'))) fail(`back from "${title}" did not return Home`);
       else ok(`nav ${title}`);
     }
-    for (const [tab, title] of [['Stats', 'Statistics'], ['Savings', 'Savings'], ['Profile', 'Profile'], ['Home', null]]) {
+    for (const [tab, marker] of [['Stats', 'Spending Breakdown'], ['Savings', 'My Savings Goals'], ['Profile', 'Help & Support'], ['Home', 'Recent Transactions']]) {
       await page.getByRole('tab', { name: tab }).click();
-      const good = title ? await heading(page, title) : await visible(page, 'Recent Transactions');
+      const good = await visible(page, marker);
       if (!good) fail(`tab ${tab}`);
       else ok(`tab ${tab}`);
     }
@@ -297,6 +312,73 @@ async function audit(page, label) {
     const { ctx, page } = await open('/transaction/t1?state=fresh&lang=tr', { locale: 'tr-TR' });
     for (const t of ['Yeme & İçme', '-₺4,90', 'Aylık Kategori Durumu', '₺212,80 / ₺300,00', '%71', 'Düzenle', 'Sil']) if (!(await visible(page, t))) fail(`TR detail missing "${t}"`);
     ok('TR detail wording and formatting');
+    await ctx.close();
+  }
+
+  console.log('Functional: stats');
+  {
+    const { ctx, page } = await open('/stats?state=fresh');
+    await visible(page, 'Spending Breakdown');
+    for (const t of ['$2,500.00', '$760.00', '$1,740.00', '69.6%', 'You saved $1,740.00 of your $2,500.00 income.']) if (!(await visible(page, t))) fail(`stats this month missing "${t}"`);
+    ok('stats this month: income, expenses, saved, savings rate');
+    await page.getByRole('button', { name: /^Period:/ }).click();
+    await page.getByRole('radio', { name: 'Last Month' }).click();
+    if (!(await page.locator('[aria-label="Period: Last Month"]').first().waitFor({ timeout: 3000 }).then(() => true, () => false))) fail('period did not change');
+    for (const t of ['$400.00', '$12.99', '$387.01']) if (!(await visible(page, t))) fail(`stats last month missing "${t}"`);
+    ok('period Last Month recalculates from real data');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/stats?state=empty');
+    if (!(await visible(page, 'No expenses in this period.')) || !(await visible(page, 'Add income to see your savings rate.'))) fail('stats empty state');
+    else ok('stats empty state');
+    await ctx.close();
+  }
+
+  console.log('Functional: savings');
+  {
+    const { ctx, page } = await open('/savings?state=fresh');
+    await visible(page, 'My Savings Goals');
+    for (const t of ['$3,850.00', 'of $7,500.00', '51%', 'Travel to Japan ✈️', '$800.00 of $1,500.00', '53%']) if (!(await visible(page, t))) fail(`savings missing "${t}"`);
+    ok('savings totals and goal rows');
+    for (const [sel, title] of [['[aria-label^="Travel to Japan"]', 'Goal Detail'], ['[aria-label="New Goal"]', 'New Goal'], ['[aria-label="Add Money"]', 'Add Savings'], ['[aria-label="History"]', 'Savings History'], ['[aria-label^="See All"]', 'Goals']]) {
+      await page.locator(sel).first().click();
+      if (!(await heading(page, title))) fail(`savings: ${sel} did not open "${title}"`);
+      else ok(`savings → ${title}`);
+      await page.locator('[aria-label="Back"]').last().click();
+      await visible(page, 'My Savings Goals');
+    }
+    await page.locator('[aria-label="Stats"]').filter({ hasNot: page.locator('[role="tab"]') }).locator('visible=true').first().click();
+    if (!(await visible(page, 'Spending Breakdown'))) fail('savings Stats action did not open Stats tab');
+    else ok('savings Stats action → Stats tab');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/savings?state=empty');
+    if (!(await visible(page, 'No savings goals yet'))) fail('savings empty state');
+    else ok('savings empty state');
+    await ctx.close();
+  }
+
+  console.log('Functional: profile');
+  {
+    const { ctx, page } = await open('/profile?state=fresh');
+    await visible(page, 'Help & Support');
+    for (const t of ['Alex', 'Free Plan', '3', '$3,850', '128', 'Free']) if (!(await visible(page, t))) fail(`profile missing "${t}"`);
+    ok('profile header and tiles (3 goals, $3,850 saved, 128 days)');
+    for (const [label, title] of [['Edit Profile', 'Edit Profile'], ['Account', 'Account'], ['Plan & Subscription, Free', 'Plan & Subscription'], ['Preferences', 'Preferences'], ['Data & Backup', 'Data & Backup'], ['Security', 'Security'], ['Help & Support', 'Help & Support']]) {
+      await page.locator(`[aria-label="${label}"]`).first().click();
+      if (!(await heading(page, title))) fail(`profile: ${label} did not open "${title}"`);
+      else ok(`profile → ${title}`);
+      await page.locator('[aria-label="Back"]').last().click();
+      await visible(page, 'Free Plan');
+    }
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/profile?state=fresh&lang=tr', { locale: 'tr-TR' });
+    for (const t of ['Ücretsiz Plan', '₺3.850', 'Yardım ve Destek']) if (!(await visible(page, t))) fail(`TR profile missing "${t}"`);
+    ok('TR profile');
     await ctx.close();
   }
 

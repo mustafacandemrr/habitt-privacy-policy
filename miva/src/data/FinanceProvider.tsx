@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
-import { sampleData, stressData } from './sample';
+import { sampleData, sampleGoals, stressData } from './sample';
 import type { FinanceData, LoadState, NewTransaction } from './types';
 
 const KEY = 'miva.finance.v1';
@@ -22,10 +22,20 @@ async function load(mode: DemoMode, currency: string): Promise<FinanceData> {
   if (mode === 'loading') return new Promise(() => {});
   if (mode === 'error') throw new Error('error');
   if (mode === 'stress') return stressData(currency);
-  if (mode === 'empty') return { ...sampleData(currency), transactions: [] };
+  if (mode === 'empty') return { ...sampleData(currency), transactions: [], goals: [] };
   if (mode === 'fresh') return sampleData(currency);
   const raw = await AsyncStorage.getItem(KEY);
-  if (raw) return JSON.parse(raw) as FinanceData;
+  if (raw) {
+    const stored = JSON.parse(raw) as Partial<FinanceData> & Pick<FinanceData, 'userName' | 'budget' | 'transactions'>;
+    // Data saved by older builds has no goals / memberSince yet.
+    const migrated: FinanceData = {
+      ...stored,
+      goals: stored.goals ?? sampleGoals(stored.budget.currency),
+      memberSince: stored.memberSince ?? stored.transactions.reduce((min, t) => (t.date < min ? t.date : min), new Date().toISOString()),
+    };
+    if (!stored.goals || !stored.memberSince) await AsyncStorage.setItem(KEY, JSON.stringify(migrated));
+    return migrated;
+  }
   const seeded = sampleData(currency);
   await AsyncStorage.setItem(KEY, JSON.stringify(seeded));
   return seeded;

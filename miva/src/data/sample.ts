@@ -1,4 +1,4 @@
-import type { FinanceData, Transaction } from './types';
+import type { FinanceData, Goal, Transaction } from './types';
 
 /**
  * Local demo data (no real financial data, no network). Used on first launch until onboarding exists.
@@ -36,7 +36,19 @@ export function sampleData(currency: string, now = new Date()): FinanceData {
       t('t13', 'income', 'freelance', 40000, at(35, 11, 0, now), 'Logo project', 'bank'),
       t('t14', 'expense', 'entertainment', 1299, at(38, 20, 0, now), 'Streaming', 'card'),
     ],
+    goals: sampleGoals(currency, now),
+    memberSince: at(127, 9, 0, now),
   };
+}
+
+/** Savings goals from the Savings reference: 3,850.00 saved of 7,500.00 (51 %). */
+export function sampleGoals(currency: string, now = new Date()): Goal[] {
+  const target = new Date(now.getFullYear() + 1, 3, 15).toISOString();
+  return [
+    { id: 'g1', name: 'Travel to Japan', emoji: '✈️', icon: 'travel', targetMinor: 150000, savedMinor: 80000, currency, targetDate: target, createdAt: at(90, 9, 0, now) },
+    { id: 'g2', name: 'New Laptop', emoji: '💻', icon: 'laptop', targetMinor: 200000, savedMinor: 105000, currency, createdAt: at(60, 9, 0, now) },
+    { id: 'g3', name: 'Emergency Fund', emoji: '🛡️', icon: 'shield', targetMinor: 400000, savedMinor: 200000, currency, createdAt: at(120, 9, 0, now) },
+  ];
 }
 
 /** Stress data for visual tests: long labels, large and zero values. */
@@ -49,5 +61,11 @@ export function stressData(currency: string, now = new Date()): FinanceData {
       { id: 's2', kind: 'income', category: 'refund', amountMinor: 120000, currency, date: at(0, 9, 15, now), note: 'Refund' },
       { id: 's3', kind: 'expense', category: 'transport', amountMinor: 0, currency, date: at(1, 18, 20, now), note: 'Zero-fare ride' },
     ],
+    goals: [
+      { id: 'sg1', name: 'A very long goal name for a once-in-a-lifetime trip around the world', emoji: '🌍', icon: 'travel', targetMinor: 999999999, savedMinor: 123456789, currency, createdAt: at(10, 9, 0, now) },
+      { id: 'sg2', name: 'Done', icon: 'gift', targetMinor: 5000, savedMinor: 7000, currency, createdAt: at(10, 9, 0, now) },
+      { id: 'sg3', name: 'Zero', icon: 'heart', targetMinor: 0, savedMinor: 0, currency, createdAt: at(10, 9, 0, now) },
+    ],
+    memberSince: at(1200, 9, 0, now),
   };
 }

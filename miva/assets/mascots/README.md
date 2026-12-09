@@ -8,5 +8,10 @@ Replace each file with the final transparent PNG using the same file name; no co
 |---|---|---|---|
 | heart | cat-heart.png | latest/pastel-finance-dashboard.png | Home balance card |
 | sleep | cat-sleep.png | latest/pastel-finance-dashboard.png | Home daily limit |
+| chart | cat-chart.png | latest/stats-dashboard.png (Stats) | Stats intro |
+| jar | cat-jar.png | latest/savings-ui-collage.png (Savings) | Savings total card |
+| avatar | cat-avatar.png | latest/profile-screens.png (Profile) | Profile avatar (round) |
 
 Recommended export for final art: transparent PNG, at least 3x the display size (e.g. 360 x 360 px for a 120 pt mascot).
+
+Cut-outs are made reproducibly with `python3 scripts/cutout.py`.

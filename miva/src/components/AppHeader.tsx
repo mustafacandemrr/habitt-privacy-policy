@@ -4,10 +4,12 @@ import { colors, elevation, fonts, fontSize, radius, sizes, spacing } from '../t
 import { useI18n } from '../i18n';
 import { Text } from './Text';
 
-export function AppHeader({ onBellPress }: { onBellPress: () => void }) {
+/** Miva logo + bell. `centered` puts the logo in the middle (Profile reference). */
+export function AppHeader({ onBellPress, centered = false }: { onBellPress: () => void; centered?: boolean }) {
   const { s } = useI18n();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      {centered ? <View style={{ width: sizes.minTouch }} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }} accessibilityRole="header" accessibilityLabel="Miva">
         <Text style={{ fontFamily: fonts.logo, fontSize: fontSize.logo, lineHeight: 56, color: colors.brand }}>Miva</Text>
         <Heart size={26} strokeWidth={sizes.iconStroke} color={colors.progressFill} />

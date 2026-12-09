@@ -5,8 +5,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import { categoryVisual, toneChart } from '../components/categories';
-import { DonutChart } from '../components/DonutChart';
+import { categoryVisual } from '../components/categories';
+import { CategoryDonut } from '../components/CategoryDonut';
 import { MonthStepper } from '../components/MonthStepper';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { SegmentedControl } from '../components/SegmentedControl';
@@ -19,7 +19,7 @@ import { useFinance } from '../data/FinanceProvider';
 import { monthView } from '../data/summary';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type CategoryId } from '../data/types';
 import { useI18n } from '../i18n';
-import { formatDayHeader, formatMoney, formatPercent } from '../lib/format';
+import { formatDayHeader, formatMoney } from '../lib/format';
 import { colors, radius, sizes, spacing } from '../theme/tokens';
 
 type KindFilter = 'all' | 'expense' | 'income';
@@ -90,26 +90,12 @@ export default function TransactionHistory() {
             {view.breakdown.length > 0 ? (
               <Card style={{ padding: spacing.lg, gap: spacing.md }}>
                 <Text variant="title" accessibilityRole="header">{kind === 'income' ? s.history.incomeBreakdown : s.history.spendingBreakdown}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                  <DonutChart
-                    label={view.breakdown.map((b) => `${s.categories[b.category]} ${formatPercent(b.ratio, locale)}`).join(', ')}
-                    segments={view.breakdown.map((b) => ({ value: b.minor, color: toneChart[categoryVisual[b.category].tone] }))}
-                    centerTop={m(kind === 'income' ? view.incomeMinor : view.expenseMinor)}
-                    centerBottom={kind === 'income' ? s.history.totalIncome : s.history.totalExpense}
-                  />
-                  <View style={{ flex: 1, gap: spacing.sm }}>
-                    {view.breakdown.slice(0, 6).map((b) => {
-                      const V = categoryVisual[b.category];
-                      return (
-                        <View key={b.category} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                          <V.icon size={18} strokeWidth={sizes.iconStroke} color={colors.tone[V.tone].fg} />
-                          <Text variant="body" style={{ flex: 1, color: colors.text, fontSize: 14 }} numberOfLines={1}>{s.categories[b.category]}</Text>
-                          <Text variant="body" numeric style={{ fontSize: 14 }}>{formatPercent(b.ratio, locale)}</Text>
-                        </View>
-                      );
-                    })}
-                  </View>
-                </View>
+                <CategoryDonut
+                  breakdown={view.breakdown}
+                  totalMinor={kind === 'income' ? view.incomeMinor : view.expenseMinor}
+                  totalLabel={kind === 'income' ? s.history.totalIncome : s.history.totalExpense}
+                  currency={currency}
+                />
               </Card>
             ) : null}
 
