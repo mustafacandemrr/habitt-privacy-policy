@@ -42,3 +42,4 @@ yarn-error.*
 
 # visual test output
 visual-output/
+.native-check/

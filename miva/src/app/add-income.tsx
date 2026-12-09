@@ -1,5 +1,5 @@
-import { PendingScreen } from '../components/PendingScreen';
+import { TransactionForm } from '../components/TransactionForm';
 
-export default function Screen() {
-  return <PendingScreen title="Add Income" showBack />;
+export default function AddIncome() {
+  return <TransactionForm initialKind="income" />;
 }

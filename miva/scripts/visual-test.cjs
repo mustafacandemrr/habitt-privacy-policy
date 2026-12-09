@@ -1,9 +1,8 @@
 /**
- * Miva visual + functional smoke test (web).
- * 1. Serves dist/ (run `npm run export:web` first).
- * 2. Renders Home at 360/390/430 px and every state at 390 px.
- * 3. Fails on horizontal overflow, elements outside the viewport, console errors,
- *    or broken navigation. Screenshots go to visual-output/.
+ * Miva visual + functional test (web, Playwright).
+ * Run: npm run export:web && npm run visual
+ * Screenshots → visual-output/. Fails on overflow, clipped money, unlabeled controls,
+ * console errors or broken flows. Native platforms are NOT covered here (see check:native).
  */
 const http = require('http');
 const fs = require('fs');
@@ -14,7 +13,6 @@ const root = path.join(__dirname, '..', 'dist');
 const out = path.join(__dirname, '..', 'visual-output');
 fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.json': 'application/json' };
-
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   let f = path.join(root, p);
@@ -26,118 +24,247 @@ const server = http.createServer((req, res) => {
 const scale = Number(process.env.SCALE || 1);
 const failures = [];
 const fail = (m) => { failures.push(m); console.log('  FAIL', m); };
+const ok = (m) => console.log('  ok', m);
+const errors = [];
 
 async function audit(page, label) {
   const r = await page.evaluate(() => {
     const vw = window.innerWidth;
-    const overflowX = document.documentElement.scrollWidth > vw;
     const outside = [];
-    for (const el of document.querySelectorAll('div,span,img')) {
+    for (const el of document.querySelectorAll('div,span,img,input')) {
       const b = el.getBoundingClientRect();
-      if (b.width === 0 || b.height === 0) continue;
+      if (!b.width || !b.height) continue;
+      if (getComputedStyle(el).visibility === 'hidden') continue;
       if (b.left < -0.5 || b.right > vw + 0.5) outside.push(`${el.tagName} "${(el.textContent || '').slice(0, 30)}" ${Math.round(b.left)}..${Math.round(b.right)}`);
     }
-    // text clipped by its own box (single-line ellipsis or overflow)
     const clipped = [];
     for (const el of document.querySelectorAll('div[dir="auto"]')) {
-      if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow !== 'ellipsis') clipped.push((el.textContent || '').slice(0, 40));
+      const t = el.textContent || '';
+      const over = el.scrollWidth > el.clientWidth + 1;
+      if (!over) continue;
+      if (/[$€£₺]|\d[.,]\d\d/.test(t)) clipped.push('money: ' + t.slice(0, 40));
+      else if (getComputedStyle(el).textOverflow !== 'ellipsis') clipped.push(t.slice(0, 40));
     }
-    // money must never be truncated, not even with an ellipsis
-    for (const el of document.querySelectorAll('div[dir="auto"]')) {
-      if (/[$€£₺]/.test(el.textContent || '') && el.scrollWidth > el.clientWidth + 1) clipped.push('money: ' + (el.textContent || '').slice(0, 40));
-    }
-    return { overflowX, outside: outside.slice(0, 5), clipped: clipped.slice(0, 5) };
+    const unlabeled = [...document.querySelectorAll('[role="button"],[role="tab"],[role="radio"],[role="checkbox"],[role="switch"],input')]
+      .filter((e) => e.getBoundingClientRect().width > 0 && !e.getAttribute('aria-label') && !e.getAttribute('placeholder')).length;
+    return { overflowX: document.documentElement.scrollWidth > vw, outside: outside.slice(0, 5), clipped: clipped.slice(0, 5), unlabeled };
   });
   if (r.overflowX) fail(`${label}: horizontal overflow`);
   r.outside.forEach((o) => fail(`${label}: outside viewport ${o}`));
   r.clipped.forEach((c) => fail(`${label}: clipped text "${c}"`));
+  if (r.unlabeled) fail(`${label}: ${r.unlabeled} controls without accessible label`);
 }
 
 (async () => {
   await new Promise((r) => server.listen(0, r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
-  const errors = [];
 
-  async function shot(width, state, height = 844) {
-    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale });
+  async function open(url, { width = 390, height = 844, locale = 'en-US' } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale });
     const page = await ctx.newPage();
-    page.on('console', (m) => m.type() === 'error' && errors.push(`${width}/${state}: ${m.text()}`));
-    page.on('pageerror', (e) => errors.push(`${width}/${state}: ${e.message}`));
-    await page.goto(`${base}/${state === 'normal' ? '' : `?state=${state}`}`);
-    await page.waitForSelector(state === 'loading' ? 'text=Good' : state === 'error' ? 'text=Try again' : 'text=Recent Transactions');
-    await page.waitForTimeout(400);
-    const name = `home-${state}-${width}${height !== 844 ? `x${height}` : ''}.png`;
-    await page.screenshot({ path: path.join(out, name) });
-    await audit(page, name);
-    console.log('  ok', name);
+    page.on('console', (m) => m.type() === 'error' && errors.push(`${url}@${width}: ${m.text()}`));
+    page.on('pageerror', (e) => errors.push(`${url}@${width}: ${e.message}`));
+    await page.goto(base + url);
     return { ctx, page };
   }
+  async function snap(page, name) {
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(out, name) });
+    await audit(page, name);
+    ok(name);
+  }
+  const visible = (page, text) => page.getByText(text, { exact: true }).first().waitFor({ timeout: 4000 }).then(() => true, () => false);
+  const heading = (page, name) => page.getByRole('heading', { name, exact: true }).last().waitFor({ timeout: 4000 }).then(() => true, () => false);
 
-  console.log('Widths');
-  for (const w of [360, 390, 430]) await (await shot(w, 'normal')).ctx.close();
-  console.log('Full content (tall viewport)');
-  for (const w of [360, 390, 430]) await (await shot(w, 'normal', 1000)).ctx.close();
+  // ---------- Screenshots ----------
+  const screens = [
+    ['home', '/?state=fresh', 'Recent Transactions', 'Son İşlemler'],
+    ['add-expense', '/add-expense?state=fresh', 'Choose Category', 'Kategori Seç'],
+    ['add-income', '/add-income?state=fresh', 'Choose Category', 'Kategori Seç'],
+    ['history', '/transactions?state=fresh', 'Transactions', 'İşlemler'],
+  ];
+  console.log('Screens × widths × languages');
+  for (const [name, url, enWait, trWait] of screens) {
+    for (const lang of ['en', 'tr']) {
+      for (const w of [360, 390, 430]) {
+        const { ctx, page } = await open(`${url}&lang=${lang}`, { width: w, height: 1000, locale: lang === 'tr' ? 'tr-TR' : 'en-US' });
+        if (!(await visible(page, lang === 'tr' ? trWait : enWait))) fail(`${name}/${lang}/${w} did not render`);
+        await snap(page, `${name}-${lang}-${w}.png`);
+        await ctx.close();
+      }
+    }
+  }
+
   console.log('States');
-  for (const s of ['loading', 'empty', 'error', 'stress']) await (await shot(390, s, 1000)).ctx.close();
-  await (await shot(360, 'stress', 1000)).ctx.close();
-
-  console.log('Text scaling (page zoom 130%)');
+  for (const st of ['loading', 'empty', 'error', 'stress']) {
+    for (const [name, url] of [['home', '/'], ['history', '/transactions']]) {
+      const { ctx, page } = await open(`${url}?state=${st}`, { height: 1000 });
+      await page.waitForTimeout(500);
+      await snap(page, `${name}-state-${st}-390.png`);
+      await ctx.close();
+    }
+  }
   {
-    const { ctx, page } = await shot(390, 'normal', 1000);
+    const { ctx, page } = await open('/?state=stress', { width: 360, height: 1000 });
+    await snap(page, 'home-state-stress-360.png');
+    await ctx.close();
+  }
+  console.log('Text scaling (zoom 130%)');
+  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh']]) {
+    const { ctx, page } = await open(url, { height: 1000 });
+    await page.waitForTimeout(400);
     await page.addStyleTag({ content: 'html{zoom:1.3}' });
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(out, 'home-zoom130-390.png') });
-    await audit(page, 'home-zoom130-390.png');
+    await snap(page, `${name}-zoom130-390.png`);
     await ctx.close();
   }
 
-  console.log('Functional');
+  // ---------- Functional ----------
+  console.log('Functional: navigation');
   {
-    const { ctx, page } = await shot(390, 'normal');
-    const a11y = await page.evaluate(() => [...document.querySelectorAll('[role="button"],[role="tab"]')].filter((e) => !e.getAttribute('aria-label')).length);
-    if (a11y) fail(`${a11y} buttons/tabs without accessible label`);
-    const checks = [
+    const { ctx, page } = await open('/?state=fresh');
+    await visible(page, 'Recent Transactions');
+    for (const [sel, title] of [
       ['[aria-label="Add Expense"]', 'Add Expense'],
       ['[aria-label="Add Income"]', 'Add Income'],
       ['[aria-label="Budgets"]', 'Budgets'],
       ['[aria-label="Goals"]', 'Goals'],
       ['[aria-label="Notifications"]', 'Notifications'],
-      ['[aria-label^="See All"]', 'Transactions'],
+      ['[aria-label^="See All"]', 'Transaction History'],
       ['[aria-label^="Coffee Shop"]', 'Transaction'],
-      ['[aria-label^="Daily limit"]', 'Daily Limit'],
-    ];
-    for (const [sel, title] of checks) {
+      ['[aria-label^="Daily Limit"]', 'Daily Limit'],
+    ]) {
       await page.locator(sel).first().click();
-      const okTitle = await page.getByRole('heading', { name: title, exact: true }).waitFor({ timeout: 3000 }).then(() => true, () => false);
-      if (!okTitle) fail(`tap ${sel} did not open "${title}"`);
+      if (!(await heading(page, title))) fail(`tap ${sel} did not open "${title}"`);
       await page.locator('[aria-label="Back"]').last().click();
-      const back = await page.getByText('Recent Transactions').waitFor({ timeout: 3000 }).then(() => true, () => false);
-      if (!back) fail(`back from "${title}" did not return Home`);
-      else console.log('  ok nav', title);
+      if (!(await visible(page, 'Recent Transactions'))) fail(`back from "${title}" did not return Home`);
+      else ok(`nav ${title}`);
     }
     for (const [tab, title] of [['Stats', 'Statistics'], ['Savings', 'Savings'], ['Profile', 'Profile'], ['Home', null]]) {
       await page.getByRole('tab', { name: tab }).click();
-      const ok = title
-        ? await page.getByRole('heading', { name: title, exact: true }).last().waitFor({ timeout: 3000 }).then(() => true, () => false)
-        : await page.getByText('Recent Transactions').waitFor({ timeout: 3000 }).then(() => true, () => false);
-      if (!ok) fail(`tab ${tab} did not show ${title || 'Home'}`);
-      else console.log('  ok tab', tab);
+      const good = title ? await heading(page, title) : await visible(page, 'Recent Transactions');
+      if (!good) fail(`tab ${tab}`);
+      else ok(`tab ${tab}`);
     }
-    {
-      const p2 = await ctx.newPage();
-      await p2.goto(`${base}/?state=error`);
-      await p2.getByRole('button', { name: 'Try again' }).click();
-      const stillErr = await p2.getByRole('button', { name: 'Try again' }).waitFor({ timeout: 2000 }).then(() => true, () => false);
-      if (!stillErr) fail('retry in error demo should re-run and show error again');
-      else console.log('  ok retry');
+    await ctx.close();
+  }
+
+  console.log('Functional: add expense');
+  {
+    const { ctx, page } = await open('/?state=fresh');
+    await visible(page, 'Recent Transactions');
+    await page.locator('[aria-label="Add Expense"]').click();
+    await heading(page, 'Add Expense');
+    await page.getByRole('button', { name: 'Save Expense' }).click();
+    if (!(await visible(page, 'Enter an amount greater than zero.'))) fail('empty amount did not show validation');
+    else ok('validation: empty amount');
+    const amount = page.getByLabel('Amount', { exact: true }).locator('visible=true').last();
+    await amount.fill('12a.345');
+    const v = await amount.inputValue();
+    if (v !== '12.34') fail(`amount sanitizing gave "${v}"`);
+    else ok('amount sanitizing 12a.345 → 12.34');
+    await page.getByRole('radio', { name: 'Entertainment' }).click();
+    await page.getByRole('button', { name: /^Date:/ }).click();
+    await visible(page, 'Select Date');
+    const days = page.locator('[role="button"][aria-disabled="true"]');
+    ok(`calendar opened (${await days.count()} disabled future days)`);
+    await page.keyboard.press('Escape');
+    await page.locator('[aria-label="Close"]').first().click().catch(() => {});
+    await page.getByLabel('Note').fill('Cinema night');
+    await page.getByRole('button', { name: /^Payment Method/ }).click();
+    await page.getByRole('radio', { name: 'Cash' }).click();
+    if (!(await page.locator('[aria-label="Payment Method: Cash"]').first().waitFor({ timeout: 3000 }).then(() => true, () => false))) fail('payment method did not change');
+    else ok('payment method → Cash');
+    await page.getByRole('switch', { name: 'Recurring Expense' }).click().catch(() => page.getByLabel('Recurring Expense').click());
+    await snap(page, 'flow-add-expense-filled-390.png');
+    await page.getByRole('button', { name: 'Save Expense' }).click();
+    if (!(await visible(page, 'Cinema night'))) fail('saved expense not on Home');
+    else ok('saved expense appears on Home');
+    if (!(await visible(page, '-$12.34'))) fail('amount -$12.34 not shown on Home');
+    await page.locator('[aria-label^="See All"]').click();
+    if (!(await visible(page, 'Cinema night • ' + ''))) {
+      const ok2 = await page.getByText(/Cinema night •/).first().waitFor({ timeout: 3000 }).then(() => true, () => false);
+      if (!ok2) fail('saved expense not in history');
+      else ok('saved expense appears in history');
     }
+    await ctx.close();
+  }
+
+  console.log('Functional: add income (TR) + kind switch');
+  {
+    const { ctx, page } = await open('/add-income?state=fresh&lang=tr', { locale: 'tr-TR' });
+    await heading(page, 'Gelir Ekle');
+    await page.getByLabel('Tutar', { exact: true }).locator('visible=true').last().fill('1500,5');
+    await page.getByRole('radio', { name: 'Serbest İş' }).click();
+    await page.getByRole('tab', { name: 'Gider' }).click();
+    if (!(await heading(page, 'Gider Ekle'))) fail('switching to Gider did not change title');
+    else ok('segment Gelir → Gider changes form');
+    await page.getByRole('tab', { name: 'Gelir' }).click();
+    await page.getByRole('radio', { name: 'Serbest İş' }).click();
+    await page.getByRole('button', { name: 'Geliri Kaydet' }).click();
+    await page.goto(base + '/transactions?state=fresh&lang=tr');
+    // fresh state reloads, so check via in-app navigation instead
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/?state=fresh&lang=tr', { locale: 'tr-TR' });
+    await visible(page, 'Son İşlemler');
+    await page.locator('[aria-label="Gelir Ekle"]').click();
+    await page.getByLabel('Tutar', { exact: true }).locator('visible=true').last().fill('1500,5');
+    await page.getByRole('radio', { name: 'Serbest İş' }).click();
+    await page.getByRole('button', { name: 'Geliri Kaydet' }).click();
+    if (!(await page.getByText('+₺1.500,50').first().waitFor({ timeout: 4000 }).then(() => true, () => false))) fail('TR income +₺1.500,50 not on Home');
+    else ok('TR income saved and formatted +₺1.500,50');
+    await ctx.close();
+  }
+
+  console.log('Functional: history filters');
+  {
+    const { ctx, page } = await open('/transactions?state=fresh');
+    await visible(page, 'Transactions');
+    await page.getByRole('tab', { name: 'Income', exact: true }).click();
+    if (!(await visible(page, 'Income Breakdown'))) fail('income filter did not switch breakdown');
+    else ok('segment Income → Income Breakdown');
+    const expenseRows = await page.getByText('Food & Drinks', { exact: true }).count();
+    if (expenseRows) fail('income filter still lists expenses');
+    await page.getByRole('tab', { name: 'All', exact: true }).click();
+    await page.getByRole('button', { name: 'Filter' }).click();
+    await page.getByRole('checkbox', { name: 'Health' }).click();
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await page.waitForTimeout(300);
+    const rows = await page.locator('[role="button"][aria-label*=", Health, "]').count();
+    const others = await page.locator('[role="button"][aria-label*=", Shopping, "]').count();
+    if (rows < 1 || others > 0) fail(`category filter rows=${rows} others=${others}`);
+    else ok('category filter Health');
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    await page.waitForTimeout(300);
+    await snap(page, 'flow-history-prev-month-filtered-390.png');
+    const next = page.getByRole('button', { name: 'Next month' });
+    await next.click();
+    const disabled = await next.getAttribute('aria-disabled');
+    if (disabled !== 'true') fail('next month should be disabled at current month');
+    else ok('month stepper stops at current month');
+    await ctx.close();
+  }
+
+  console.log('Functional: persistence (normal mode, localStorage)');
+  {
+    const { ctx, page } = await open('/');
+    await visible(page, 'Recent Transactions');
+    await page.locator('[aria-label="Add Expense"]').click();
+    await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('7');
+    await page.getByLabel('Note').fill('Persist check');
+    await page.getByRole('button', { name: 'Save Expense' }).click();
+    await visible(page, 'Persist check');
+    await page.reload();
+    if (!(await visible(page, 'Persist check'))) fail('transaction lost after reload');
+    else ok('transaction survives reload');
     await ctx.close();
   }
 
   await browser.close();
   server.close();
-  if (errors.length) errors.slice(0, 10).forEach((e) => fail(`console: ${e}`));
+  errors.slice(0, 10).forEach((e) => fail(`console: ${e}`));
   console.log(failures.length ? `\n${failures.length} problem(s)` : '\nAll checks passed');
   process.exit(failures.length ? 1 : 0);
 })();

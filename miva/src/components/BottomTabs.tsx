@@ -3,17 +3,20 @@ import { ChartColumn, House, PiggyBank, User, type LucideIcon } from 'lucide-rea
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, elevation, fonts, radius, sizes, spacing } from '../theme/tokens';
+import { useI18n } from '../i18n';
+import type { Strings } from '../i18n/strings';
 import { Text } from './Text';
 
-const meta: Record<string, { label: string; icon: LucideIcon }> = {
-  index: { label: 'Home', icon: House },
-  stats: { label: 'Stats', icon: ChartColumn },
-  savings: { label: 'Savings', icon: PiggyBank },
-  profile: { label: 'Profile', icon: User },
+const meta: Record<string, { label: keyof Strings['tabs']; icon: LucideIcon }> = {
+  index: { label: 'home', icon: House },
+  stats: { label: 'stats', icon: ChartColumn },
+  savings: { label: 'savings', icon: PiggyBank },
+  profile: { label: 'profile', icon: User },
 };
 
 export function BottomTabs({ state, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { s } = useI18n();
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.md) }} pointerEvents="box-none">
       <View
@@ -42,7 +45,7 @@ export function BottomTabs({ state, navigateToTab }: BottomTabBarProps) {
               key={route.key}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
-              accessibilityLabel={m.label}
+              accessibilityLabel={s.tabs[m.label]}
               onPress={() => {
                 if (!focused) navigateToTab(route.key);
               }}
@@ -56,7 +59,7 @@ export function BottomTabs({ state, navigateToTab }: BottomTabBarProps) {
               }}
             >
               <Icon size={24} strokeWidth={sizes.iconStroke} color={tint} />
-              <Text variant="caption" style={{ color: tint, fontFamily: focused ? fonts.semibold : fonts.medium, lineHeight: 16 }}>{m.label}</Text>
+              <Text variant="caption" style={{ color: tint, fontFamily: focused ? fonts.semibold : fonts.medium, lineHeight: 16 }}>{s.tabs[m.label]}</Text>
             </Pressable>
           );
         })}

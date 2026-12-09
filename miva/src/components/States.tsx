@@ -1,6 +1,7 @@
 import { CircleAlert, Inbox } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { colors, fonts, radius, sizes, spacing } from '../theme/tokens';
+import { useI18n } from '../i18n';
 import { Text } from './Text';
 
 export function EmptyState({ title, message }: { title: string; message: string }) {
@@ -13,16 +14,17 @@ export function EmptyState({ title, message }: { title: string; message: string 
   );
 }
 
-export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+export function ErrorState({ title, message, onRetry }: { title: string; message?: string; onRetry: () => void }) {
+  const { s } = useI18n();
   return (
     <View accessibilityRole="alert" style={{ alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg }}>
       <CircleAlert size={28} strokeWidth={sizes.iconStroke} color={colors.error} />
-      <Text variant="bodyStrong" style={{ textAlign: 'center' }}>We couldn't load your overview</Text>
-      <Text variant="caption" style={{ textAlign: 'center' }}>{message}</Text>
+      <Text variant="bodyStrong" style={{ textAlign: 'center' }}>{title}</Text>
+      {message ? <Text variant="caption" style={{ textAlign: 'center' }}>{message}</Text> : null}
       <Pressable
         onPress={onRetry}
         accessibilityRole="button"
-        accessibilityLabel="Try again"
+        accessibilityLabel={s.home.tryAgain}
         style={({ pressed }) => ({
           minHeight: sizes.minTouch,
           paddingHorizontal: spacing.xl,
@@ -32,15 +34,16 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
           opacity: pressed ? 0.8 : 1,
         })}
       >
-        <Text variant="body" style={{ color: colors.onAccent, fontFamily: fonts.semibold }}>Try again</Text>
+        <Text variant="body" style={{ color: colors.onAccent, fontFamily: fonts.semibold }}>{s.home.tryAgain}</Text>
       </Pressable>
     </View>
   );
 }
 
 export function LoadingState() {
+  const { s } = useI18n();
   return (
-    <View accessibilityLabel="Loading" style={{ alignItems: 'center', paddingVertical: spacing.xxl * 2 }}>
+    <View accessibilityLabel={s.common.loading} style={{ alignItems: 'center', paddingVertical: spacing.xxl * 2 }}>
       <ActivityIndicator color={colors.accent} />
     </View>
   );

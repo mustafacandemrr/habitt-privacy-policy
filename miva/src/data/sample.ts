@@ -1,38 +1,53 @@
-import type { HomeData } from './types';
+import type { FinanceData, Transaction } from './types';
 
 /**
- * Local demo data (no real financial data, no network).
- * Dates are generated relative to "now" so Today/Yesterday labels stay correct.
+ * Local demo data (no real financial data, no network). Used on first launch until onboarding exists.
+ * Dates are relative to "now" so Today/Yesterday labels stay correct.
  */
-function at(daysAgo: number, h: number, m: number, now = new Date()) {
+function at(daysAgo: number, h: number, m: number, now: Date) {
   const d = new Date(now);
   d.setDate(d.getDate() - daysAgo);
   d.setHours(h, m, 0, 0);
   return d.toISOString();
 }
 
-export function sampleHomeData(now = new Date()): HomeData {
+export function sampleData(currency: string, now = new Date()): FinanceData {
+  const t = (id: string, kind: Transaction['kind'], category: Transaction['category'], amountMinor: number, date: string, note?: string, paymentMethod?: Transaction['paymentMethod']): Transaction => ({
+    id, kind, category, amountMinor, currency, date, note, paymentMethod,
+  });
   return {
     userName: 'Alex',
-    budget: { monthlyMinor: 200000, currency: 'USD' },
+    budget: { monthlyMinor: 200000, currency },
     transactions: [
-      { id: 't1', title: 'Coffee Shop', category: 'food', amountMinor: -490, currency: 'USD', date: at(0, 10, 24, now) },
-      { id: 't2', title: 'Online Shopping', category: 'shopping', amountMinor: -5600, currency: 'USD', date: at(0, 9, 15, now) },
-      { id: 't3', title: 'Metro Transit', category: 'transport', amountMinor: -1250, currency: 'USD', date: at(1, 18, 20, now) },
-      { id: 't4', title: 'Rent share', category: 'home', amountMinor: -68660, currency: 'USD', date: at(2, 9, 0, now) },
+      // This month: 760.00 spent of 2,000.00 → 1,240.00 available (62 %), as in the Home reference.
+      t('t1', 'expense', 'food', 490, at(0, 10, 24, now), 'Coffee Shop', 'card'),
+      t('t2', 'expense', 'shopping', 5600, at(0, 9, 15, now), 'Online Shopping', 'card'),
+      t('t3', 'expense', 'transport', 1250, at(1, 18, 20, now), 'Metro Transit', 'card'),
+      t('t4', 'expense', 'food', 16900, at(1, 12, 40, now), 'Groceries', 'card'),
+      t('t5', 'expense', 'home', 4000, at(2, 9, 0, now), 'Internet', 'bank'),
+      t('t6', 'income', 'salary', 250000, at(3, 9, 0, now), 'December salary', 'bank'),
+      t('t7', 'expense', 'health', 6080, at(3, 13, 10, now), 'Pharmacy', 'cash'),
+      t('t8', 'expense', 'shopping', 12640, at(4, 16, 40, now), 'Clothes', 'card'),
+      t('t9', 'expense', 'transport', 6350, at(5, 22, 5, now), 'Taxi', 'card'),
+      t('t10', 'expense', 'food', 3890, at(5, 19, 30, now), 'Restaurant', 'card'),
+      t('t11', 'expense', 'home', 11200, at(6, 8, 30, now), 'Electricity', 'bank'),
+      t('t12', 'expense', 'otherExpense', 7600, at(7, 17, 0, now), 'Gift for a friend', 'card'),
+      // Last month
+      t('t13', 'income', 'freelance', 40000, at(35, 11, 0, now), 'Logo project', 'bank'),
+      t('t14', 'expense', 'entertainment', 1299, at(38, 20, 0, now), 'Streaming', 'card'),
     ],
   };
 }
 
-/** Stress data for visual tests: long labels and large values. */
-export function stressHomeData(now = new Date()): HomeData {
+/** Stress data for visual tests: long labels, large and zero values. */
+export function stressData(currency: string, now = new Date()): FinanceData {
   return {
     userName: 'Maximiliana-Alexandrina',
-    budget: { monthlyMinor: 123456789, currency: 'USD' },
+    budget: { monthlyMinor: 123456789, currency },
     transactions: [
-      { id: 's1', title: 'Weekly groceries at the neighbourhood organic market', category: 'food', amountMinor: -9876543, currency: 'USD', date: at(0, 10, 24, now) },
-      { id: 's2', title: 'Refund', category: 'shopping', amountMinor: 120000, currency: 'USD', date: at(0, 9, 15, now) },
-      { id: 's3', title: 'Zero-fare ride', category: 'transport', amountMinor: 0, currency: 'USD', date: at(1, 18, 20, now) },
+      { id: 's1', kind: 'expense', category: 'food', amountMinor: 9876543, currency, date: at(0, 10, 24, now), note: 'Weekly groceries at the neighbourhood organic market and bakery' },
+      { id: 's2', kind: 'income', category: 'refund', amountMinor: 120000, currency, date: at(0, 9, 15, now), note: 'Refund' },
+      { id: 's3', kind: 'expense', category: 'transport', amountMinor: 0, currency, date: at(1, 18, 20, now), note: 'Zero-fare ride' },
     ],
   };
 }

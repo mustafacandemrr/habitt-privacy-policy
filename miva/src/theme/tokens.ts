@@ -23,7 +23,14 @@ export const colors = {
     green: { fg: '#2E7D3E', bg: '#DFEBDD' },
     orange: { fg: '#E96E1C', bg: '#FDE7DC' },
     violet: { fg: '#7466E0', bg: '#ECE6FB' },
+    yellow: { fg: '#D99A00', bg: '#FDF1D6' },
   },
+  /** Income/positive amounts (green in every reference). */
+  positive: '#2E7D3E',
+  /** Modal backdrop. */
+  scrim: 'rgba(74, 18, 56, 0.28)',
+  inputBg: '#FFF7FA',
+  segmentTrack: '#F8DCE8',
 } as const;
 
 export type Tone = keyof typeof colors.tone;
@@ -40,7 +47,9 @@ export const fontSize = {
   logo: 44,
   display: 36,
   heading: 22,
+  screenTitle: 21,
   title: 17,
+  statValue: 22,
   body: 15,
   caption: 13,
 } as const;
@@ -57,6 +66,9 @@ export const sizes = {
   minTouch: 44,
   icon: 20,
   iconStroke: 2,
+  categoryTile: 64,
+  buttonHeight: 52,
+  inputHeight: 48,
 } as const;
 
 /** One subtle elevation used by every surface (Anti-Slop: no stacked/glow shadows). */

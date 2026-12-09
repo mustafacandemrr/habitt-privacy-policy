@@ -1,12 +1,10 @@
-import type { HomeData, Transaction } from './types';
+import type { FinanceData, Transaction } from './types';
 
 export type HomeSummary = {
   currency: string;
   budgetMinor: number;
   spentThisMonthMinor: number;
-  /** Budget minus this month's expenses; may be negative when over budget. */
   availableMinor: number;
-  /** available / budget, clamped to 0..1 for the bar. */
   availableRatio: number;
   dailyLimitMinor: number;
   spentTodayMinor: number;
@@ -14,25 +12,24 @@ export type HomeSummary = {
   recent: Transaction[];
 };
 
-const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
-const sameDay = (a: Date, b: Date) => sameMonth(a, b) && a.getDate() === b.getDate();
+export const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+export const sameDay = (a: Date, b: Date) => sameMonth(a, b) && a.getDate() === b.getDate();
+
+export const byDateDesc = (a: Transaction, b: Transaction) => b.date.localeCompare(a.date);
 
 /**
- * Pure summary used by Home. Only transactions in the budget currency are summed;
- * other currencies are excluded because no conversion rules exist yet.
+ * Only transactions in the budget currency are summed; other currencies are
+ * excluded because no conversion rules exist yet.
  */
-export function summarize(data: HomeData, now = new Date()): HomeSummary {
+export function summarize(data: FinanceData, now = new Date()): HomeSummary {
   const { currency, monthlyMinor } = data.budget;
   const same = data.transactions.filter((t) => t.currency === currency);
-  const expensesIn = (pred: (d: Date) => boolean) =>
-    same.filter((t) => t.amountMinor < 0 && pred(new Date(t.date))).reduce((s, t) => s - t.amountMinor, 0);
-
-  const spentThisMonthMinor = expensesIn((d) => sameMonth(d, now));
-  const spentTodayMinor = expensesIn((d) => sameDay(d, now));
+  const spent = (pred: (d: Date) => boolean) => same.filter((t) => t.kind === 'expense' && pred(new Date(t.date))).reduce((s, t) => s + t.amountMinor, 0);
+  const spentThisMonthMinor = spent((d) => sameMonth(d, now));
+  const spentTodayMinor = spent((d) => sameDay(d, now));
   const availableMinor = monthlyMinor - spentThisMonthMinor;
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const dailyLimitMinor = Math.round(monthlyMinor / daysInMonth);
-
   return {
     currency,
     budgetMinor: monthlyMinor,
@@ -42,6 +39,44 @@ export function summarize(data: HomeData, now = new Date()): HomeSummary {
     dailyLimitMinor,
     spentTodayMinor,
     leftTodayMinor: dailyLimitMinor - spentTodayMinor,
-    recent: [...data.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
+    recent: [...data.transactions].sort(byDateDesc).slice(0, 3),
   };
+}
+
+export type MonthView = {
+  incomeMinor: number;
+  expenseMinor: number;
+  breakdown: { category: Transaction['category']; minor: number; ratio: number }[];
+  days: { key: string; date: Date; netMinor: number; items: Transaction[] }[];
+};
+
+/** History view for one month, one kind filter and an optional category filter. */
+export function monthView(txns: Transaction[], currency: string, month: Date, kind: 'all' | 'expense' | 'income', cats: Set<string>): MonthView {
+  const inMonth = txns.filter((t) => t.currency === currency && sameMonth(new Date(t.date), month));
+  const incomeMinor = inMonth.filter((t) => t.kind === 'income').reduce((s, t) => s + t.amountMinor, 0);
+  const expenseMinor = inMonth.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amountMinor, 0);
+
+  const breakdownKind = kind === 'income' ? 'income' : 'expense';
+  const totals = new Map<Transaction['category'], number>();
+  for (const t of inMonth) if (t.kind === breakdownKind) totals.set(t.category, (totals.get(t.category) ?? 0) + t.amountMinor);
+  const totalB = breakdownKind === 'income' ? incomeMinor : expenseMinor;
+  const breakdown = [...totals.entries()]
+    .map(([category, minor]) => ({ category, minor, ratio: totalB > 0 ? minor / totalB : 0 }))
+    .filter((b) => b.minor > 0)
+    .sort((a, b) => b.minor - a.minor);
+
+  const visible = inMonth.filter((t) => (kind === 'all' || t.kind === kind) && (cats.size === 0 || cats.has(t.category))).sort(byDateDesc);
+  const map = new Map<string, MonthView['days'][number]>();
+  for (const t of visible) {
+    const d = new Date(t.date);
+    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    let g = map.get(key);
+    if (!g) {
+      g = { key, date: new Date(d.getFullYear(), d.getMonth(), d.getDate()), netMinor: 0, items: [] };
+      map.set(key, g);
+    }
+    g.items.push(t);
+    g.netMinor += t.kind === 'expense' ? -t.amountMinor : t.amountMinor;
+  }
+  return { incomeMinor, expenseMinor, breakdown, days: [...map.values()] };
 }

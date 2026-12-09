@@ -7,28 +7,25 @@ import { BalanceSummary } from '../../components/BalanceSummary';
 import { useTabBarSpace } from '../../components/BottomTabs';
 import { Card } from '../../components/Card';
 import { DailyLimitCard } from '../../components/DailyLimitCard';
-import { QuickActions, type QuickAction } from '../../components/QuickActions';
+import { QuickActions } from '../../components/QuickActions';
 import { SectionHeader } from '../../components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '../../components/States';
 import { Text } from '../../components/Text';
 import { TransactionRow } from '../../components/TransactionRow';
 import { useFinance } from '../../data/FinanceProvider';
 import { summarize } from '../../data/summary';
+import type { FinanceData } from '../../data/types';
+import { useI18n } from '../../i18n';
 import { greeting } from '../../lib/format';
 import { colors, spacing } from '../../theme/tokens';
 
-// Home (approved reference pending): header, greeting, balance, quick actions,
-// recent transactions, daily limit. No Spending Overview on Home (CLAUDE.md).
-const actions: QuickAction[] = [
-  { key: 'expense', label: 'Add\nExpense', icon: Plus, tone: 'pink', primary: true, onPress: () => router.push('/add-expense') },
-  { key: 'income', label: 'Add\nIncome', icon: ArrowDownToLine, tone: 'green', onPress: () => router.push('/add-income') },
-  { key: 'budgets', label: 'Budgets', icon: Wallet, tone: 'pink', onPress: () => router.push('/budgets') },
-  { key: 'goals', label: 'Goals', icon: Goal, tone: 'pink', onPress: () => router.push('/goals') },
-];
-
+// Home — reference: latest/pastel-finance-dashboard.png (left phone).
+// Header, greeting, balance, quick actions, recent transactions, daily limit. Never a Spending Overview.
 export default function HomeScreen() {
+  const { s } = useI18n();
   const { state, retry } = useFinance();
   const bottom = useTabBarSpace();
+  const hello = greeting(s);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
@@ -36,17 +33,18 @@ export default function HomeScreen() {
         <View style={{ gap: spacing.sm, marginBottom: spacing.xs }}>
           <AppHeader onBellPress={() => router.push('/notifications')} />
           <View style={{ gap: spacing.xs, paddingHorizontal: spacing.xs }}>
+            {/* 👋 is part of every reference greeting (owner decision 2026-12-09). */}
             <Text variant="heading" accessibilityRole="header">
-              {state.status === 'ready' ? `${greeting()}, ${state.data.userName}` : greeting()}
+              {state.status === 'ready' ? `${hello}, ${state.data.userName} 👋` : `${hello} 👋`}
             </Text>
-            <Text variant="body">Here's your financial overview.</Text>
+            <Text variant="body">{s.home.subtitle}</Text>
           </View>
         </View>
 
         {state.status === 'loading' ? <LoadingState /> : null}
         {state.status === 'error' ? (
           <Card>
-            <ErrorState message={state.message} onRetry={retry} />
+            <ErrorState title={s.home.loadError} onRetry={retry} />
           </Card>
         ) : null}
         {state.status === 'ready' ? <Ready data={state.data} /> : null}
@@ -55,25 +53,33 @@ export default function HomeScreen() {
   );
 }
 
-function Ready({ data }: { data: Parameters<typeof summarize>[0] }) {
-  const s = summarize(data);
+function Ready({ data }: { data: FinanceData }) {
+  const { s } = useI18n();
+  const sum = summarize(data);
   return (
     <>
-      <BalanceSummary availableMinor={s.availableMinor} budgetMinor={s.budgetMinor} ratio={s.availableRatio} currency={s.currency} />
-      <QuickActions actions={actions} />
+      <BalanceSummary availableMinor={sum.availableMinor} budgetMinor={sum.budgetMinor} ratio={sum.availableRatio} currency={sum.currency} />
+      <QuickActions
+        actions={[
+          { key: 'expense', label: s.home.addExpense, icon: Plus, tone: 'pink', primary: true, onPress: () => router.push('/add-expense') },
+          { key: 'income', label: s.home.addIncome, icon: ArrowDownToLine, tone: 'green', onPress: () => router.push('/add-income') },
+          { key: 'budgets', label: s.home.budgets, icon: Wallet, tone: 'pink', onPress: () => router.push('/budgets') },
+          { key: 'goals', label: s.home.goals, icon: Goal, tone: 'pink', onPress: () => router.push('/goals') },
+        ]}
+      />
       <View style={{ gap: spacing.sm }}>
-        <SectionHeader title="Recent Transactions" actionLabel={s.recent.length ? 'See All' : undefined} onAction={() => router.push('/transactions')} />
+        <SectionHeader title={s.home.recent} actionLabel={s.home.seeAll} onAction={() => router.push('/transactions')} />
         <Card style={{ paddingHorizontal: spacing.lg, paddingVertical: 2 }}>
-          {s.recent.length === 0 ? (
-            <EmptyState title="No transactions yet" message="Add an expense or income to see it here." />
+          {sum.recent.length === 0 ? (
+            <EmptyState title={s.home.noTxnTitle} message={s.home.noTxnBody} />
           ) : (
-            s.recent.map((t, i) => (
-              <TransactionRow key={t.id} txn={t} showDivider={i < s.recent.length - 1} onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: t.id } })} />
+            sum.recent.map((t, i) => (
+              <TransactionRow key={t.id} txn={t} showDivider={i < sum.recent.length - 1} onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: t.id } })} />
             ))
           )}
         </Card>
       </View>
-      <DailyLimitCard limitMinor={s.dailyLimitMinor} leftMinor={s.leftTodayMinor} currency={s.currency} onPress={() => router.push('/daily-limit')} />
+      <DailyLimitCard limitMinor={sum.dailyLimitMinor} leftMinor={sum.leftTodayMinor} currency={sum.currency} onPress={() => router.push('/daily-limit')} />
     </>
   );
 }

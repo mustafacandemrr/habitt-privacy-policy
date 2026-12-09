@@ -1,0 +1,34 @@
+"""Build reference-vs-app comparison sheets into visual-output/compare-*.png.
+Usage: python3 scripts/compare.py   (after npm run visual)
+Crop boxes are (left, top, right, bottom) of one phone inside a reference collage."""
+from PIL import Image, ImageDraw, ImageFont
+import os, sys
+R = 'references/latest/'
+O = 'visual-output/'
+SHEETS = {
+    'home': [('Ref EN', R+'pastel-finance-dashboard.png', (15, 15, 592, 1295)), ('App EN', O+'home-en-390.png', None), ('App TR', O+'home-tr-390.png', None)],
+    'add-expense': [('Ref TR Gider Ekle', R+'tr-finance-screens.png', (610, 68, 902, 980)), ('App TR', O+'add-expense-tr-390.png', None), ('Ref EN Add Transaction', R+'cat-finance-screenshots.png', (390, 12, 768, 1006)), ('App EN', O+'add-expense-en-390.png', None)],
+    'add-income': [('Ref TR Gelir Ekle', R+'tr-finance-screens.png', (316, 68, 606, 980)), ('App TR', O+'add-income-tr-390.png', None), ('App EN', O+'add-income-en-390.png', None)],
+    'history': [('Ref TR Harcama Geçmişi', R+'tr-finance-screens.png', (906, 68, 1218, 980)), ('App TR', O+'history-tr-390.png', None), ('Ref EN Transaction History', R+'cat-finance-screenshots.png', (1156, 12, 1532, 1006)), ('App EN', O+'history-en-390.png', None)],
+}
+W = 390
+def load(path, box):
+    im = Image.open(path).convert('RGB')
+    if box: im = im.crop(box)
+    return im.resize((W, int(im.height * W / im.width)))
+which = sys.argv[1:] or SHEETS.keys()
+try:
+    font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 15)
+except Exception:
+    font = ImageFont.load_default()
+for name in which:
+    ims = [(t, load(p, b)) for t, p, b in SHEETS[name] if os.path.exists(p)]
+    H = max(i.height for _, i in ims) + 36
+    sheet = Image.new('RGB', (len(ims) * (W + 16) + 16, H), 'white')
+    d = ImageDraw.Draw(sheet)
+    for k, (t, im) in enumerate(ims):
+        x = 16 + k * (W + 16)
+        d.text((x, 9), t, fill=(74, 18, 56), font=font)
+        sheet.paste(im, (x, 32))
+    sheet.save(O + f'compare-{name}.png')
+    print('wrote', O + f'compare-{name}.png', sheet.size)

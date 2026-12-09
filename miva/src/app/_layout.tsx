@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FinanceProvider } from '../data/FinanceProvider';
+import { I18nProvider } from '../i18n';
 import { colors } from '../theme/tokens';
 
 export default function RootLayout() {
@@ -19,10 +20,12 @@ export default function RootLayout() {
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   return (
     <SafeAreaProvider>
+      <I18nProvider>
       <FinanceProvider>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
       </FinanceProvider>
+      </I18nProvider>
     </SafeAreaProvider>
   );
 }

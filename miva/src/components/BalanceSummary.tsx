@@ -1,12 +1,13 @@
+import { mascots } from '../theme/mascots';
 import { Image, View, useWindowDimensions } from 'react-native';
+import { fill, useI18n } from '../i18n';
 import { formatMoney, formatPercent } from '../lib/format';
 import { colors, fonts, fontSize, spacing } from '../theme/tokens';
 import { Card } from './Card';
 import { ProgressBar } from './ProgressBar';
 import { Text } from './Text';
 
-// Provisional asset: cut from the candidate reference image until the owner supplies the mascot file.
-const mascot = require('../../assets/mascot/cat-heart.png');
+const mascot = mascots.heart;
 
 /** Long amounts step down in size instead of clipping (react-native-web has no adjustsFontSizeToFit). */
 function displayFit(text: string) {
@@ -16,15 +17,17 @@ function displayFit(text: string) {
 }
 
 export function BalanceSummary({ availableMinor, budgetMinor, ratio, currency }: { availableMinor: number; budgetMinor: number; ratio: number; currency: string }) {
-  const amount = formatMoney(availableMinor, currency, { signed: availableMinor < 0 });
-  const of = `of ${formatMoney(budgetMinor, currency)}`;
+  const { s, locale } = useI18n();
+  const amount = formatMoney(availableMinor, currency, locale, { signed: availableMinor < 0 });
+  const of = fill(s.home.ofBudget, { amount: formatMoney(budgetMinor, currency, locale) });
+  const pct = formatPercent(ratio, locale);
   // Narrow windows (small phones, large text, zoom): shrink the mascot so money never truncates.
   const { width, fontScale } = useWindowDimensions();
   const compact = width / fontScale < 370;
   return (
     <Card style={{ paddingHorizontal: spacing.xl, paddingVertical: spacing.lg, flexDirection: 'row', overflow: 'hidden' }}>
-      <View style={{ flex: 1, gap: spacing.xs, zIndex: 1 }} accessible accessibilityLabel={`Available balance ${amount} ${of}, ${formatPercent(ratio)} left`}>
-        <Text variant="body" style={{ fontFamily: fonts.medium }}>Available Balance</Text>
+      <View style={{ flex: 1, gap: spacing.xs, zIndex: 1 }} accessible accessibilityLabel={`${s.home.availableBalance} ${amount}, ${of}, ${pct}`}>
+        <Text variant="body" style={{ fontFamily: fonts.medium }}>{s.home.availableBalance}</Text>
         <Text
           variant="display"
           numeric
@@ -34,8 +37,8 @@ export function BalanceSummary({ availableMinor, budgetMinor, ratio, currency }:
         </Text>
         <Text variant="body" numeric>{of}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.sm, paddingRight: spacing.lg }}>
-          <ProgressBar value={ratio} label="Available balance" />
-          <Text variant="bodyStrong" numeric style={{ color: colors.accentText }}>{formatPercent(ratio)}</Text>
+          <ProgressBar value={ratio} label={s.home.availableBalance} />
+          <Text variant="bodyStrong" numeric style={{ color: colors.accentText }}>{pct}</Text>
         </View>
       </View>
       <Image
