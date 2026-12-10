@@ -13,3 +13,8 @@
 | 2026-12-09 | Order change | Owner asked to add Stats, Savings and Profile main screens before Home details; their detail screens keep the original order | Owner |
 | 2026-12-09 | Stats "Saved" | Saved = income − expenses in the period (no separate savings transfers yet); Savings Rate = Saved ÷ Income | Claude |
 | 2026-12-09 | Goal images | Goals use outline icons in tinted circles (savings-screen-collage), not photos (savings-ui-collage); DESIGN-SYSTEM says icons over photos | Claude |
+| 2026-12-10 | Balance Detail | Opened by tapping the Home balance card. Third tile = Saved/Birikim (income − expenses, same as Stats); EN ref says "Savings", TR ref "Kalan" with different numbers. Category rows open filtered history | Claude |
+| 2026-12-10 | Budgets | Home "Budgets" opens Monthly Budget (tr-finance-collage "Aylık Bütçe"). Category limits are one set for every month; tap to edit, remove; total budget editable | Claude |
+| 2026-12-10 | Daily Limit screen | No reference; built from the Home card with shared components. Limit = monthly budget ÷ days in month (unchanged); also shows the per-day amount that keeps the rest of the month within budget | Claude |
+| 2026-12-10 | Notifications | Bell opens in-app updates computed from local data (budget ≥ 80 %, daily limit passed, goal ≥ 50 % / reached, nothing logged today) plus the settings-suite toggles. No push notifications yet. "Insights & Tips", "Product Updates" and "Recurring Payments" left out: no content or feature behind them | Claude |
+| 2026-12-10 | Goals list | Home "Goals" and Savings "See All" open My Goals with Active / Completed (savings-screen-collage "Completed Goals") | Claude |

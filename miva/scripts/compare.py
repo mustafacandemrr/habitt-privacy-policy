@@ -14,6 +14,10 @@ SHEETS = {
     'edit': [('Ref TR Gider Ekle (form)', R+'tr-finance-screens.png', (610, 68, 902, 980)), ('App TR Edit', O+'edit-tr-390.png', None), ('App EN Edit', O+'edit-en-390.png', None)],
     'stats': [('Ref Stats', R+'stats-dashboard.png', (4, 4, 246, 634)), ('App EN', O+'stats-en-390.png', None), ('App TR', O+'stats-tr-390.png', None)],
     'savings': [('Ref Savings', R+'savings-ui-collage.png', (36, 8, 388, 690)), ('App EN', O+'savings-en-390.png', None), ('Ref Savings (icons)', R+'savings-screen-collage.png', (6, 6, 236, 522)), ('App TR', O+'savings-tr-390.png', None)],
+    'balance': [('Ref EN Balance Detail', R+'pastel-finance-dashboard.png', (606, 15, 1190, 1295)), ('App EN', O+'balance-en-390.png', None), ('Ref TR Bakiye Detayı', R+'tr-finance-collage.png', (320, 6, 616, 556)), ('App TR', O+'balance-tr-390.png', None)],
+    'budgets': [('Ref TR Aylık Bütçe', R+'tr-finance-collage.png', (320, 566, 616, 1020)), ('App TR', O+'budgets-tr-390.png', None), ('App EN', O+'budgets-en-390.png', None)],
+    'notifications': [('Ref Notifications', R+'settings-suite.png', (350, 8, 674, 764)), ('App EN', O+'notifications-en-390.png', None), ('App TR', O+'notifications-tr-390.png', None)],
+    'daily-goals': [('App EN Daily Limit (no ref)', O+'daily-en-390.png', None), ('App TR Günlük Limit', O+'daily-tr-390.png', None), ('App EN My Goals', O+'goals-en-390.png', None), ('App TR Hedeflerim', O+'goals-tr-390.png', None)],
     'profile': [('Ref Profile', R+'profile-screens.png', (6, 6, 300, 640)), ('App EN', O+'profile-en-390.png', None), ('App TR', O+'profile-tr-390.png', None)],
 }
 W = 390

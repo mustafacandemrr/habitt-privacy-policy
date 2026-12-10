@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowDownToLine, ArrowUp, Check, Filter } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -28,9 +28,14 @@ type KindFilter = 'all' | 'expense' | 'income';
 export default function TransactionHistory() {
   const { s, locale } = useI18n();
   const { state, retry } = useFinance();
-  const [kind, setKind] = useState<KindFilter>('all');
-  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  const [cats, setCats] = useState<Set<string>>(new Set());
+  // Optional deep link from Balance Detail: ?kind=expense&category=food&month=2026-11
+  const params = useLocalSearchParams<{ kind?: string; category?: string; month?: string }>();
+  const [kind, setKind] = useState<KindFilter>(params.kind === 'expense' || params.kind === 'income' ? params.kind : 'all');
+  const [month, setMonth] = useState(() => {
+    const [y, mo] = (params.month ?? '').split('-').map(Number);
+    return y && mo ? new Date(y, mo - 1, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  });
+  const [cats, setCats] = useState<Set<string>>(() => new Set(params.category ? [params.category] : []));
   const [draft, setDraft] = useState<Set<string>>(new Set());
   const [filterOpen, setFilterOpen] = useState(false);
 

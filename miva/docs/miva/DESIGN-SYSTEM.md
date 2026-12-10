@@ -20,8 +20,10 @@ Shared components (implemented ✓ / planned ○):
 - ✓ StatTile (tinted, or `surface` with icon circle) · MetricTile (value over label) · CategoryGrid
 - ✓ AmountInput · Button (primary / secondary / soft / danger) · Sheet + OptionList · CalendarSheet
 - ✓ PickerRow / ToggleRow / TextField · InfoRow (read-only label/value) · MenuRow (icon, label, badge, chevron)
-- ✓ CategoryProgress · GoalRow · DonutChart + CategoryDonut (real data only)
-- ○ AmountChips (+$10 +$25 …) · line/bar charts (Stats detail screens)
+- ✓ CategoryProgress (caption + % or amount + %, optional chevron) · GoalRow · DonutChart + CategoryDonut (real data only)
+- ✓ AmountHero (centered amount, "of X", progress) · BarChart (columns, optional limit line; real data only) · FitText (one-line amount that shrinks to fit)
+- ✓ NotificationToggle / NotificationItem (settings-suite Notifications) · SegmentedControl `compact` for 4 segments
+- ○ AmountChips (+$10 +$25 …) · line chart (Stats detail screens)
 
 Icons: lucide (outline, 2 px stroke) everywhere. Category tints: pink (food/home), orange (shopping/health), violet (transport/other), green (income/salary).
 Mascot: white cat, one pose per context (heart, jar, sleeping, laptop, coffee, vault, coins). Provisional cut-outs from references until real asset files are supplied.

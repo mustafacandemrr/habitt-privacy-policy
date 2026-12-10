@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { View } from 'react-native';
 import { colors, elevation, fontSize, radius, sizes, spacing, type Tone } from '../theme/tokens';
 import { IconCircle } from './IconCircle';
-import { Text } from './Text';
+import { FitText, Text } from './Text';
 
 /**
  * Tinted tile: icon, label, amount (Toplam Gelir / Toplam Gider).
@@ -30,7 +30,7 @@ export function StatTile({ icon: Icon, tone, label, value, surface = false, valu
     >
       <Icon size={26} strokeWidth={sizes.iconStroke} color={t.fg} />
       <Text variant="body" style={{ color: t.fg }} numberOfLines={1}>{label}</Text>
-      <Text variant="title" numeric style={{ fontSize: value.length > 12 ? fontSize.title : fontSize.statValue, lineHeight: 28, textAlign: 'center' }}>{value}</Text>
+      <FitText max={fontSize.statValue} align="center">{value}</FitText>
     </View>
   );
 }

@@ -48,6 +48,10 @@ export type Goal = {
   createdAt: string;
 };
 
+/** In-app notification types (settings-suite "Notifications"). */
+export type NotificationKind = 'budgetAlerts' | 'dailyLimit' | 'goalUpdates' | 'expenseReminders';
+export const NOTIFICATION_KINDS: NotificationKind[] = ['budgetAlerts', 'dailyLimit', 'goalUpdates', 'expenseReminders'];
+
 export type FinanceData = {
   userName: string;
   budget: Budget;
@@ -55,6 +59,8 @@ export type FinanceData = {
   goals: Goal[];
   /** First day the app was used (Profile "Days"). */
   memberSince: string;
+  /** Off switches for in-app notifications; a missing key means on. */
+  notificationPrefs?: Partial<Record<NotificationKind, boolean>>;
 };
 
 export type LoadState =

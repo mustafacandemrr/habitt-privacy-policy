@@ -99,6 +99,11 @@ async function audit(page, label) {
     ['stats', '/stats?state=fresh', 'Spending Breakdown', 'Harcama Dağılımı'],
     ['savings', '/savings?state=fresh', 'My Savings Goals', 'Birikim Hedeflerim'],
     ['profile', '/profile?state=fresh', 'Help & Support', 'Yardım ve Destek'],
+    ['balance', '/balance?state=fresh', 'Category Breakdown', 'Harcama Dağılımı'],
+    ['budgets', '/budgets?state=fresh', 'Category Budgets', 'Kategori Bütçeleri'],
+    ['daily', '/daily-limit?state=fresh', 'Last 7 Days', 'Son 7 Gün'],
+    ['notifications', '/notifications?state=fresh', 'Notification Settings', 'Bildirim Ayarları'],
+    ['goals', '/goals?state=fresh', 'Completed', 'Tamamlanan'],
   ];
   console.log('Screens × widths × languages');
   for (const [name, url, enWait, trWait] of screens) {
@@ -114,7 +119,7 @@ async function audit(page, label) {
 
   console.log('States');
   for (const st of ['loading', 'empty', 'error', 'stress']) {
-    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile']]) {
+    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit'], ['notifications', '/notifications'], ['goals', '/goals']]) {
       const { ctx, page } = await open(`${url}?state=${st}`, { height: 1000 });
       await page.waitForTimeout(500);
       await snap(page, `${name}-state-${st}-390.png`);
@@ -122,14 +127,14 @@ async function audit(page, label) {
     }
   }
   {
-    for (const [name, url] of [['home', '/'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile']]) {
+    for (const [name, url] of [['home', '/'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit']]) {
       const { ctx, page } = await open(`${url}?state=stress`, { width: 360, height: 1000 });
       await snap(page, `${name}-state-stress-360.png`);
       await ctx.close();
     }
   }
   console.log('Text scaling (zoom 130%)');
-  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh'], ['detail', '/transaction/t1?state=fresh'], ['stats', '/stats?state=fresh'], ['savings', '/savings?state=fresh'], ['profile', '/profile?state=fresh']]) {
+  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh'], ['detail', '/transaction/t1?state=fresh'], ['stats', '/stats?state=fresh'], ['savings', '/savings?state=fresh'], ['profile', '/profile?state=fresh'], ['balance', '/balance?state=fresh'], ['budgets', '/budgets?state=fresh'], ['daily', '/daily-limit?state=fresh'], ['notifications', '/notifications?state=fresh']]) {
     const { ctx, page } = await open(url, { height: 1000 });
     await page.waitForTimeout(400);
     await page.addStyleTag({ content: 'html{zoom:1.3}' });
@@ -145,8 +150,9 @@ async function audit(page, label) {
     for (const [sel, title] of [
       ['[aria-label="Add Expense"]', 'Add Expense'],
       ['[aria-label="Add Income"]', 'Add Income'],
-      ['[aria-label="Budgets"]', 'Budgets'],
-      ['[aria-label="Goals"]', 'Goals'],
+      ['[aria-label="Budgets"]', 'Monthly Budget'],
+      ['[aria-label="Goals"]', 'My Goals'],
+      ['[aria-label^="Available Balance"]', 'Balance Detail'],
       ['[aria-label="Notifications"]', 'Notifications'],
       ['[aria-label^="See All"]', 'Transaction History'],
       ['[aria-label^="Coffee Shop"]', 'Transaction Details'],
@@ -341,7 +347,7 @@ async function audit(page, label) {
     await visible(page, 'My Savings Goals');
     for (const t of ['$3,850.00', 'of $7,500.00', '51%', 'Travel to Japan ✈️', '$800.00 of $1,500.00', '53%']) if (!(await visible(page, t))) fail(`savings missing "${t}"`);
     ok('savings totals and goal rows');
-    for (const [sel, title] of [['[aria-label^="Travel to Japan"]', 'Goal Detail'], ['[aria-label="New Goal"]', 'New Goal'], ['[aria-label="Add Money"]', 'Add Savings'], ['[aria-label="History"]', 'Savings History'], ['[aria-label^="See All"]', 'Goals']]) {
+    for (const [sel, title] of [['[aria-label^="Travel to Japan"]', 'Goal Detail'], ['[aria-label="New Goal"]', 'New Goal'], ['[aria-label="Add Money"]', 'Add Savings'], ['[aria-label="History"]', 'Savings History'], ['[aria-label^="See All"]', 'My Goals']]) {
       await page.locator(sel).first().click();
       if (!(await heading(page, title))) fail(`savings: ${sel} did not open "${title}"`);
       else ok(`savings → ${title}`);
@@ -379,6 +385,141 @@ async function audit(page, label) {
     const { ctx, page } = await open('/profile?state=fresh&lang=tr', { locale: 'tr-TR' });
     for (const t of ['Ücretsiz Plan', '₺3.850', 'Yardım ve Destek']) if (!(await visible(page, t))) fail(`TR profile missing "${t}"`);
     ok('TR profile');
+    await ctx.close();
+  }
+
+  console.log('Functional: balance detail');
+  {
+    const { ctx, page } = await open('/balance?state=fresh');
+    await visible(page, 'Category Breakdown');
+    for (const t of ['$1,240.00', 'of $2,000.00', '62%', '$2,500.00', '$760.00', '$1,740.00', 'Food & Drinks', '$212.80']) if (!(await visible(page, t))) fail(`balance overview missing "${t}"`);
+    ok('balance overview: hero, tiles, category breakdown');
+    await page.getByRole('tab', { name: 'Income', exact: true }).click();
+    if (!(await visible(page, 'Monthly Income Trend')) || !(await visible(page, 'Salary'))) fail('balance income tab');
+    else ok('balance income tab: categories + trend');
+    await page.getByRole('tab', { name: 'Last Month', exact: true }).click();
+    if (!(await visible(page, '$400.00'))) fail('balance income last month');
+    else ok('balance period Last Month recalculates');
+    await page.getByRole('tab', { name: 'This Month', exact: true }).click();
+    await page.getByRole('tab', { name: 'Expense', exact: true }).click();
+    await page.locator('[aria-label^="Food & Drinks"]').first().click();
+    if (!(await heading(page, 'Transaction History'))) fail('balance category did not open history');
+    else if (!(await page.locator('[aria-label="Filter"]').first().waitFor({ timeout: 3000 }).then(() => true, () => false)) || !(await page.getByText(/^Coffee Shop/).locator('visible=true').first().waitFor({ timeout: 3000 }).then(() => true, () => false))) fail('history not filtered to category');
+    else if (await page.getByText('Online Shopping', { exact: true }).locator('visible=true').count()) fail('history shows other categories after deep link');
+    else ok('balance category → history filtered to Food & Drinks');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/balance?state=fresh&lang=tr', { locale: 'tr-TR' });
+    for (const t of ['Bakiye Detayı', 'Genel Bakış', 'Harcama Dağılımı', 'Bu Ay', '₺1.240,00']) if (!(await visible(page, t))) fail(`TR balance missing "${t}"`);
+    ok('TR balance detail');
+    await ctx.close();
+  }
+
+  console.log('Functional: monthly budget');
+  {
+    const { ctx, page } = await open('/budgets?state=fresh');
+    await visible(page, 'Category Budgets');
+    for (const t of ['$760.00', '$2,000.00', '$1,240.00', '38%', '$212.80 / $300.00', '71%', '$0.00 · no limit']) if (!(await visible(page, t))) fail(`budgets missing "${t}"`);
+    ok('budgets: donut legend and category limits');
+    await page.locator('[aria-label^="Change monthly budget"]').click();
+    const amt = page.getByLabel('Amount', { exact: true }).locator('visible=true').last();
+    await amt.fill('0');
+    await page.getByRole('button', { name: 'Save' }).click();
+    if (!(await visible(page, 'Enter a budget greater than zero.'))) fail('budget zero not rejected');
+    await amt.fill('2500');
+    await page.getByRole('button', { name: 'Save' }).click();
+    if (!(await visible(page, '$2,500.00')) || !(await visible(page, '$1,740.00'))) fail('monthly budget not updated');
+    else ok('edit monthly budget (zero rejected, 2500 saved)');
+    await page.locator('[aria-label^="Food & Drinks"]').first().click();
+    await amt.fill('200');
+    await page.getByRole('button', { name: 'Save' }).click();
+    if (!(await visible(page, '$212.80 / $200.00')) || !(await visible(page, '106%'))) fail('category limit not updated');
+    else ok('edit Food & Drinks limit → over limit 106%');
+    await page.locator('[aria-label^="Personal Care"]').first().click();
+    await amt.fill('50');
+    await page.getByRole('button', { name: 'Save' }).click();
+    if (!(await visible(page, '$0.00 / $50.00'))) fail('new category limit not added');
+    await page.locator('[aria-label^="Personal Care"]').first().click();
+    await page.getByRole('button', { name: 'Remove Limit' }).click();
+    if (!(await visible(page, '$0.00 · no limit'))) fail('limit not removed');
+    else ok('add and remove a category limit');
+    // The over-limit category now raises a budget alert (Home → bell).
+    await page.locator('[aria-label="Back"]').last().click();
+    await visible(page, 'Recent Transactions');
+    await page.locator('[aria-label="Notifications"]').first().click();
+    await visible(page, 'Notification Settings');
+    if (!(await visible(page, 'Food & Drinks is over its limit')) || !(await visible(page, '106% of this month’s Food & Drinks limit used.'))) fail('category over-limit alert missing');
+    else ok('over-limit category → budget alert');
+    await page.getByRole('switch', { name: 'Budget Alerts' }).click();
+    if (await page.getByText('Food & Drinks is over its limit', { exact: true }).locator('visible=true').count()) fail('budget alerts not hidden');
+    else ok('Budget Alerts switch hides budget alerts');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/budgets?state=fresh');
+    await visible(page, 'Category Budgets');
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    if (!(await visible(page, '$12.99'))) fail('budgets previous month');
+    else ok('budgets previous month uses that month\'s spending');
+    await ctx.close();
+  }
+
+  console.log('Functional: daily limit');
+  {
+    const { ctx, page } = await open('/daily-limit?state=fresh');
+    await visible(page, 'Last 7 Days');
+    const now = new Date();
+    const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const limit = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Math.round(200000 / days) / 100);
+    if (!(await visible(page, limit))) fail(`daily limit ${limit} not shown`);
+    if (!(await visible(page, `Monthly budget $2,000.00 ÷ ${days} days = ${limit} a day.`))) fail('daily limit explanation');
+    if (!(await visible(page, String(days - now.getDate() + 1)))) fail('days left');
+    if (!(await visible(page, 'Coffee Shop • 10:24 AM')) && !(await visible(page, 'No spending today'))) fail('today list');
+    ok(`daily limit ${limit}, explanation, days left, today list`);
+    await ctx.close();
+  }
+
+  console.log('Functional: notifications');
+  {
+    const { ctx, page } = await open('/notifications?state=fresh');
+    await visible(page, 'Notification Settings');
+    if (!(await visible(page, 'Travel to Japan ✈️: halfway there'))) fail('goal update missing');
+    await page.getByRole('switch', { name: 'Goal Updates' }).click();
+    if (await page.getByText('Travel to Japan ✈️: halfway there', { exact: true }).locator('visible=true').count()) fail('goal updates not hidden when switched off');
+    else ok('Goal Updates switch hides goal updates');
+    await page.getByRole('switch', { name: 'Goal Updates' }).click();
+    await page.locator('[aria-label^="Travel to Japan"]').first().click();
+    if (!(await heading(page, 'Goal Detail'))) fail('goal update did not open goal');
+    else ok('goal update → Goal Detail');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/notifications?state=empty');
+    await visible(page, 'Notification Settings');
+    if (!(await visible(page, 'Log today’s expenses'))) fail('expense reminder missing with no spending today');
+    else ok('expense reminder when nothing logged today');
+    await ctx.close();
+  }
+
+  console.log('Functional: goals');
+  {
+    const { ctx, page } = await open('/goals?state=fresh');
+    await visible(page, 'Completed');
+    for (const t of ['Travel to Japan ✈️', 'New Laptop 💻', 'Emergency Fund 🛡️']) if (!(await visible(page, t))) fail(`goals active missing "${t}"`);
+    await page.getByRole('tab', { name: 'Completed' }).click();
+    if (!(await visible(page, 'No completed goals yet'))) fail('goals completed empty');
+    else ok('goals active list and completed empty state');
+    await page.getByRole('button', { name: 'New Goal' }).click();
+    if (!(await heading(page, 'New Goal'))) fail('goals New Goal button');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/goals?state=stress');
+    await visible(page, 'Completed');
+    await page.getByRole('tab', { name: 'Completed' }).click();
+    if (await page.getByText('No completed goals yet', { exact: true }).locator('visible=true').count()) fail('stress 140% goal not in Completed');
+    else ok('goal over 100% listed under Completed');
     await ctx.close();
   }
 

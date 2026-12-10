@@ -10,6 +10,7 @@ export const mascots = {
   chart: require('../../assets/mascots/cat-chart.png'),
   jar: require('../../assets/mascots/cat-jar.png'),
   avatar: require('../../assets/mascots/cat-avatar.png'),
+  megaphone: require('../../assets/mascots/cat-megaphone.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type MascotKey = keyof typeof mascots;

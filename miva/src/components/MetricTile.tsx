@@ -11,7 +11,7 @@ export function MetricTile({ value, label }: { value: string; label: string }) {
       style={[{ flex: 1, minHeight: 80, borderRadius: radius.card - 4, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.surfaceBorder, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.md, paddingHorizontal: spacing.xs, gap: 2 }, elevation]}
     >
       <Text variant="title" numeric numberOfLines={1} style={{ fontSize: value.length > 8 ? fontSize.title : fontSize.statValue, lineHeight: 28 }}>{value}</Text>
-      <Text variant="caption">{label}</Text>
+      <Text variant="caption" style={{ textAlign: 'center' }}>{label}</Text>
     </View>
   );
 }

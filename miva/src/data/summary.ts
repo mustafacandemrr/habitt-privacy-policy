@@ -1,4 +1,4 @@
-import type { Goal, FinanceData, Transaction } from './types';
+import { EXPENSE_CATEGORIES, type ExpenseCategory, type FinanceData, type Goal, type NotificationKind, type Transaction } from './types';
 
 export type HomeSummary = {
   currency: string;
@@ -101,7 +101,17 @@ export type PeriodStats = {
   /** savedMinor / incomeMinor, or null without income. */
   savingsRate: number | null;
   breakdown: { category: Transaction['category']; minor: number; ratio: number }[];
+  incomeBreakdown: { category: Transaction['category']; minor: number; ratio: number }[];
 };
+
+function breakdownOf(txns: Transaction[], kind: Transaction['kind'], total: number) {
+  const totals = new Map<Transaction['category'], number>();
+  for (const t of txns) if (t.kind === kind) totals.set(t.category, (totals.get(t.category) ?? 0) + t.amountMinor);
+  return [...totals.entries()]
+    .map(([category, minor]) => ({ category, minor, ratio: total > 0 ? minor / total : 0 }))
+    .filter((b) => b.minor > 0)
+    .sort((a, b) => b.minor - a.minor);
+}
 
 /** Stats overview for one currency (different currencies are never summed). */
 export function periodStats(txns: Transaction[], currency: string, p: Period, now = new Date()): PeriodStats {
@@ -112,14 +122,15 @@ export function periodStats(txns: Transaction[], currency: string, p: Period, no
   });
   const incomeMinor = inRange.filter((t) => t.kind === 'income').reduce((a, t) => a + t.amountMinor, 0);
   const expenseMinor = inRange.filter((t) => t.kind === 'expense').reduce((a, t) => a + t.amountMinor, 0);
-  const totals = new Map<Transaction['category'], number>();
-  for (const t of inRange) if (t.kind === 'expense') totals.set(t.category, (totals.get(t.category) ?? 0) + t.amountMinor);
-  const breakdown = [...totals.entries()]
-    .map(([category, minor]) => ({ category, minor, ratio: expenseMinor > 0 ? minor / expenseMinor : 0 }))
-    .filter((b) => b.minor > 0)
-    .sort((a, b) => b.minor - a.minor);
   const savedMinor = incomeMinor - expenseMinor;
-  return { incomeMinor, expenseMinor, savedMinor, savingsRate: incomeMinor > 0 ? savedMinor / incomeMinor : null, breakdown };
+  return {
+    incomeMinor,
+    expenseMinor,
+    savedMinor,
+    savingsRate: incomeMinor > 0 ? savedMinor / incomeMinor : null,
+    breakdown: breakdownOf(inRange, 'expense', expenseMinor),
+    incomeBreakdown: breakdownOf(inRange, 'income', incomeMinor),
+  };
 }
 
 export function goalsSummary(goals: Goal[], currency: string) {
@@ -130,3 +141,108 @@ export function goalsSummary(goals: Goal[], currency: string) {
 }
 
 export const goalRatio = (g: Goal) => (g.targetMinor > 0 ? g.savedMinor / g.targetMinor : 0);
+
+/** Totals per calendar month, oldest first, ending with the month of `now` (Gelirler "Aylık Gelir Trendi"). */
+export function monthlyTrend(txns: Transaction[], currency: string, kind: Transaction['kind'], count = 6, now = new Date()) {
+  const months = Array.from({ length: count }, (_, i) => new Date(now.getFullYear(), now.getMonth() - (count - 1 - i), 1));
+  return months.map((month) => ({
+    month,
+    minor: txns.filter((t) => t.kind === kind && t.currency === currency && sameMonth(new Date(t.date), month)).reduce((a, t) => a + t.amountMinor, 0),
+  }));
+}
+
+export type BudgetRow = { category: ExpenseCategory; spentMinor: number; limitMinor?: number; ratio?: number };
+
+export type BudgetView = {
+  budgetMinor: number;
+  spentMinor: number;
+  remainingMinor: number;
+  /** spent ÷ budget, or null without a budget. */
+  usage: number | null;
+  /** Every expense category, in category order (limit and ratio only where a limit is set). */
+  rows: BudgetRow[];
+};
+
+/** Monthly Budget (tr-finance-collage "Aylık Bütçe") for one month in the budget currency. */
+export function budgetView(data: FinanceData, month: Date): BudgetView {
+  const { currency, monthlyMinor, categoryLimits = {} } = data.budget;
+  const inMonth = data.transactions.filter((t) => t.kind === 'expense' && t.currency === currency && sameMonth(new Date(t.date), month));
+  const spentBy = new Map<string, number>();
+  for (const t of inMonth) spentBy.set(t.category, (spentBy.get(t.category) ?? 0) + t.amountMinor);
+  const spentMinor = inMonth.reduce((a, t) => a + t.amountMinor, 0);
+  const rows: BudgetRow[] = EXPENSE_CATEGORIES.flatMap((category) => {
+    const spent = spentBy.get(category) ?? 0;
+    const limit = categoryLimits[category];
+    return [{ category, spentMinor: spent, limitMinor: limit || undefined, ratio: limit ? spent / limit : undefined }];
+  });
+  return { budgetMinor: monthlyMinor, spentMinor, remainingMinor: monthlyMinor - spentMinor, usage: monthlyMinor > 0 ? spentMinor / monthlyMinor : null, rows };
+}
+
+export type DailyView = {
+  limitMinor: number;
+  spentTodayMinor: number;
+  leftMinor: number;
+  today: Transaction[];
+  /** Last 7 days of spending, oldest first, today last. */
+  week: { date: Date; minor: number }[];
+  daysLeft: number;
+  /** Remaining monthly budget spread over the days left (today included); null when the budget is used up. */
+  perDayToStayMinor: number | null;
+};
+
+/** Daily Limit = monthly budget ÷ days in the month (same rule as the Home card). */
+export function dailyView(data: FinanceData, now = new Date()): DailyView {
+  const sum = summarize(data, now);
+  const exp = data.transactions.filter((t) => t.kind === 'expense' && t.currency === sum.currency);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - i));
+    return { date, minor: exp.filter((t) => sameDay(new Date(t.date), date)).reduce((a, t) => a + t.amountMinor, 0) };
+  });
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const daysLeft = daysInMonth - now.getDate() + 1;
+  const remainingBeforeToday = sum.availableMinor + sum.spentTodayMinor;
+  return {
+    limitMinor: sum.dailyLimitMinor,
+    spentTodayMinor: sum.spentTodayMinor,
+    leftMinor: sum.leftTodayMinor,
+    today: exp.filter((t) => sameDay(new Date(t.date), now)).sort(byDateDesc),
+    week,
+    daysLeft,
+    perDayToStayMinor: remainingBeforeToday > 0 ? Math.floor(remainingBeforeToday / daysLeft) : null,
+  };
+}
+
+export type Alert =
+  | { id: string; kind: 'budgetAlerts'; type: 'budgetOver' | 'budgetNear'; ratio: number }
+  | { id: string; kind: 'budgetAlerts'; type: 'categoryOver' | 'categoryNear'; category: ExpenseCategory; ratio: number }
+  | { id: string; kind: 'dailyLimit'; type: 'dailyOver'; overMinor: number }
+  | { id: string; kind: 'goalUpdates'; type: 'goalReached' | 'goalHalf'; goal: Goal }
+  | { id: string; kind: 'expenseReminders'; type: 'noExpenseToday' };
+
+/** Near a limit = 80 % used. */
+export const NEAR_LIMIT = 0.8;
+
+/**
+ * In-app notifications derived from the data (nothing is sent off the device).
+ * Kinds switched off in notificationPrefs are left out.
+ */
+export function alerts(data: FinanceData, now = new Date()): Alert[] {
+  const on = (k: NotificationKind) => data.notificationPrefs?.[k] !== false;
+  const out: Alert[] = [];
+  const bv = budgetView(data, now);
+  if (on('budgetAlerts')) {
+    if (bv.usage != null && bv.usage >= NEAR_LIMIT) out.push({ id: 'budget', kind: 'budgetAlerts', type: bv.usage > 1 ? 'budgetOver' : 'budgetNear', ratio: bv.usage });
+    for (const r of bv.rows)
+      if (r.ratio != null && r.ratio >= NEAR_LIMIT) out.push({ id: `cat-${r.category}`, kind: 'budgetAlerts', type: r.ratio > 1 ? 'categoryOver' : 'categoryNear', category: r.category, ratio: r.ratio });
+  }
+  const sum = summarize(data, now);
+  if (on('dailyLimit') && sum.leftTodayMinor < 0) out.push({ id: 'daily', kind: 'dailyLimit', type: 'dailyOver', overMinor: -sum.leftTodayMinor });
+  if (on('goalUpdates'))
+    for (const g of data.goals.filter((x) => x.currency === sum.currency)) {
+      const r = goalRatio(g);
+      if (r >= 1) out.push({ id: `goal-${g.id}`, kind: 'goalUpdates', type: 'goalReached', goal: g });
+      else if (r >= 0.5) out.push({ id: `goal-${g.id}`, kind: 'goalUpdates', type: 'goalHalf', goal: g });
+    }
+  if (on('expenseReminders') && sum.spentTodayMinor === 0) out.push({ id: 'remind', kind: 'expenseReminders', type: 'noExpenseToday' });
+  return out;
+}

@@ -11,6 +11,7 @@ Replace each file with the final transparent PNG using the same file name; no co
 | chart | cat-chart.png | latest/stats-dashboard.png (Stats) | Stats intro |
 | jar | cat-jar.png | latest/savings-ui-collage.png (Savings) | Savings total card |
 | avatar | cat-avatar.png | latest/profile-screens.png (Profile) | Profile avatar (round) |
+| megaphone | cat-megaphone.png | latest/settings-suite.png (Notifications) | Notifications intro |
 
 Recommended export for final art: transparent PNG, at least 3x the display size (e.g. 360 x 360 px for a 120 pt mascot).
 

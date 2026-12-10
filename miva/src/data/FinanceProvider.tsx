@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
 import { sampleData, sampleGoals, stressData } from './sample';
-import type { FinanceData, LoadState, NewTransaction } from './types';
+import type { Budget, FinanceData, LoadState, NewTransaction, NotificationKind } from './types';
 
 const KEY = 'miva.finance.v1';
 
@@ -47,6 +47,8 @@ type Ctx = {
   addTransaction: (t: NewTransaction) => void;
   updateTransaction: (id: string, patch: Partial<NewTransaction>) => void;
   removeTransaction: (id: string) => void;
+  updateBudget: (patch: Partial<Pick<Budget, 'monthlyMinor' | 'categoryLimits'>>) => void;
+  setNotificationPref: (kind: NotificationKind, on: boolean) => void;
 };
 
 const FinanceCtx = createContext<Ctx | null>(null);
@@ -100,7 +102,16 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   const removeTransaction = useCallback((id: string) => mutate((d) => ({ ...d, transactions: d.transactions.filter((t) => t.id !== id) })), [mutate]);
 
-  return <FinanceCtx.Provider value={{ state, retry, addTransaction, updateTransaction, removeTransaction }}>{children}</FinanceCtx.Provider>;
+  const updateBudget = useCallback((patch: Partial<Pick<Budget, 'monthlyMinor' | 'categoryLimits'>>) => mutate((d) => ({ ...d, budget: { ...d.budget, ...patch } })), [mutate]);
+
+  const setNotificationPref = useCallback(
+    (kind: NotificationKind, on: boolean) => mutate((d) => ({ ...d, notificationPrefs: { ...d.notificationPrefs, [kind]: on } })),
+    [mutate],
+  );
+
+  return (
+    <FinanceCtx.Provider value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref }}>{children}</FinanceCtx.Provider>
+  );
 }
 
 export function useFinance() {

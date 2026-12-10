@@ -58,7 +58,7 @@ function Ready({ data }: { data: FinanceData }) {
   const sum = summarize(data);
   return (
     <>
-      <BalanceSummary availableMinor={sum.availableMinor} budgetMinor={sum.budgetMinor} ratio={sum.availableRatio} currency={sum.currency} />
+      <BalanceSummary availableMinor={sum.availableMinor} budgetMinor={sum.budgetMinor} ratio={sum.availableRatio} currency={sum.currency} onPress={() => router.push('/balance')} hint={s.balance.title} />
       <QuickActions
         actions={[
           { key: 'expense', label: s.home.addExpense, icon: Plus, tone: 'pink', primary: true, onPress: () => router.push('/add-expense') },

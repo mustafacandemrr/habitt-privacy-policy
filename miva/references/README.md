@@ -36,7 +36,7 @@ Not used: earlier images with the fox/kangaroo mascot (conflicting visual langua
 | Add Income | latest/tr-finance-screens.png #2 | Built |
 | Transaction History | latest/tr-finance-screens.png #4 (EN: cat-finance-screenshots #4) | Built |
 | Transaction Detail / Edit | latest/tr-finance-screens.png #5, tr-finance-collage | Built |
-| Home details (Balance Detail, Budgets, Goals, Daily Limit, Notifications) | pastel-finance-dashboard right phone, tr-finance-collage | Next |
+| Home details (Balance Detail, Budgets, Goals, Daily Limit, Notifications) | pastel-finance-dashboard right phone; tr-finance-collage Bakiye Detayı, Gelirler, Giderler, Aylık Bütçe; settings-suite Notifications | Built |
 | Stats (main) | latest/stats-dashboard.png #1 | Built (details pending) |
 | Savings (main) | latest/savings-ui-collage.png #1, icons from savings-screen-collage | Built (details pending) |
 | Profile (main) | latest/profile-screens.png #1 | Built (settings pending) |
