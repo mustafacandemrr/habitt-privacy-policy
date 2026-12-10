@@ -51,9 +51,10 @@ export function ToggleRow({ label, value, onChange }: { label: string; value: bo
 }
 
 /** Single-line text input in a pill row (Açıklama). */
-export function TextField({ value, onChange, placeholder, label, maxLength = 80 }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; maxLength?: number }) {
+export function TextField({ value, onChange, placeholder, label, maxLength = 80, decimal = false, error = false, prefix }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; maxLength?: number; decimal?: boolean; error?: boolean; prefix?: string }) {
   return (
-    <View style={[rowStyle, elevation]}>
+    <View style={[rowStyle, elevation, error ? { borderColor: colors.error } : null]}>
+      {prefix ? <Text variant="bodyStrong" numeric>{prefix}</Text> : null}
       <TextInput
         value={value}
         onChangeText={onChange}
@@ -61,6 +62,8 @@ export function TextField({ value, onChange, placeholder, label, maxLength = 80 
         placeholderTextColor={colors.muted}
         accessibilityLabel={label}
         maxLength={maxLength}
+        keyboardType={decimal ? 'decimal-pad' : 'default'}
+        inputMode={decimal ? 'decimal' : 'text'}
         returnKeyType="done"
         style={{ flex: 1, minHeight: sizes.inputHeight, fontFamily: fonts.regular, fontSize: fontSize.body, color: colors.text, outlineStyle: 'none' } as object}
       />

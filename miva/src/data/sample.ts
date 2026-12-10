@@ -1,4 +1,4 @@
-import type { FinanceData, Goal, Transaction } from './types';
+import type { Contribution, FinanceData, Goal, Transaction } from './types';
 
 /**
  * Local demo data (no real financial data, no network). Used on first launch until onboarding exists.
@@ -37,15 +37,32 @@ export function sampleData(currency: string, now = new Date()): FinanceData {
       t('t14', 'expense', 'entertainment', 1299, at(38, 20, 0, now), 'Streaming', 'card'),
     ],
     goals: sampleGoals(currency, now),
+    contributions: sampleContributions(currency, now),
     memberSince: at(127, 9, 0, now),
   };
+}
+
+/** Deposits that add up to each sample goal's saved amount (Contribution History reference). */
+export function sampleContributions(currency: string, now = new Date()): Contribution[] {
+  const c = (id: string, goalId: string, amountMinor: number, daysAgo: number, note: string): Contribution => ({ id, goalId, kind: 'deposit', amountMinor, currency, date: at(daysAgo, 9, 41, now), note });
+  return [
+    c('c1', 'g1', 20000, 0, 'Freelance income'),
+    c('c2', 'g1', 15000, 14, 'Monthly saving'),
+    c('c3', 'g1', 10000, 29, 'Side project'),
+    c('c4', 'g2', 30000, 20, 'Monthly saving'),
+    c('c5', 'g1', 15000, 42, 'Gift money'),
+    c('c6', 'g1', 20000, 55, 'Monthly saving'),
+    c('c7', 'g2', 75000, 58, 'Bonus'),
+    c('c8', 'g3', 50000, 70, 'Monthly saving'),
+    c('c9', 'g3', 150000, 118, 'Starting amount'),
+  ];
 }
 
 /** Savings goals from the Savings reference: 3,850.00 saved of 7,500.00 (51 %). */
 export function sampleGoals(currency: string, now = new Date()): Goal[] {
   const target = new Date(now.getFullYear() + 1, 3, 15).toISOString();
   return [
-    { id: 'g1', name: 'Travel to Japan', emoji: '✈️', icon: 'travel', targetMinor: 150000, savedMinor: 80000, currency, targetDate: target, createdAt: at(90, 9, 0, now) },
+    { id: 'g1', name: 'Travel to Japan', emoji: '✈️', note: 'My dream trip to Japan', icon: 'travel', targetMinor: 150000, savedMinor: 80000, currency, targetDate: target, createdAt: at(90, 9, 0, now) },
     { id: 'g2', name: 'New Laptop', emoji: '💻', icon: 'laptop', targetMinor: 200000, savedMinor: 105000, currency, createdAt: at(60, 9, 0, now) },
     { id: 'g3', name: 'Emergency Fund', emoji: '🛡️', icon: 'shield', targetMinor: 400000, savedMinor: 200000, currency, createdAt: at(120, 9, 0, now) },
   ];

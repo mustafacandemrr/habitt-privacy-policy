@@ -27,7 +27,7 @@ export function NotificationToggle({ icon, tone, title, body, value, onChange }:
   );
 }
 
-/** One in-app update: icon, title, message; opens the related screen. */
+/** One in-app update (or any icon + title + caption action row, e.g. Data & Backup "Export as CSV"); opens the related screen. */
 export function NotificationItem({ icon, tone, title, body, onPress }: { icon: LucideIcon; tone: Tone; title: string; body: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${body}`} style={({ pressed }) => [box, elevation, { opacity: pressed ? 0.8 : 1 }]}>

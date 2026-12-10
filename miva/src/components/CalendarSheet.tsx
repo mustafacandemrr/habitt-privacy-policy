@@ -7,8 +7,11 @@ import { colors, fonts, radius, sizes, spacing } from '../theme/tokens';
 import { Sheet } from './Sheet';
 import { Text } from './Text';
 
-/** Month grid date picker; future days are disabled (transactions are past or today). */
-export function CalendarSheet({ visible, value, onClose, onSelect, title }: { visible: boolean; value: Date; onClose: () => void; onSelect: (d: Date) => void; title: string }) {
+/**
+ * Month grid date picker. `range="past"` (transactions): future days are disabled.
+ * `range="future"` (goal target dates): today and earlier are disabled.
+ */
+export function CalendarSheet({ visible, value, onClose, onSelect, title, range = 'past' }: { visible: boolean; value: Date; onClose: () => void; onSelect: (d: Date) => void; title: string; range?: 'past' | 'future' }) {
   const { locale, lang, s } = useI18n();
   const [month, setMonth] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1));
   const today = startOfDay(new Date());
@@ -25,13 +28,14 @@ export function CalendarSheet({ visible, value, onClose, onSelect, title }: { vi
     () => Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(new Date(2024, 0, 7 + ((i + weekStart) % 7)))),
     [locale, weekStart],
   );
-  const canNext = new Date(month.getFullYear(), month.getMonth() + 1, 1) <= today;
+  const canNext = range === 'future' || new Date(month.getFullYear(), month.getMonth() + 1, 1) <= today;
+  const canPrev = range === 'past' || month > new Date(today.getFullYear(), today.getMonth(), 1);
   const step = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
 
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm }}>
-        <Pressable onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel={s.history.prevMonth} style={{ width: sizes.minTouch, height: sizes.minTouch, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable disabled={!canPrev} onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel={s.history.prevMonth} style={{ width: sizes.minTouch, height: sizes.minTouch, alignItems: 'center', justifyContent: 'center', opacity: canPrev ? 1 : 0.3 }}>
           <ChevronLeft size={22} strokeWidth={sizes.iconStroke} color={colors.text} />
         </Pressable>
         <Text variant="bodyStrong">{formatMonth(month, locale)}</Text>
@@ -47,7 +51,7 @@ export function CalendarSheet({ visible, value, onClose, onSelect, title }: { vi
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: spacing.xs }}>
         {cells.map((d, i) => {
           if (!d) return <View key={`e${i}`} style={{ width: `${100 / 7}%`, height: sizes.minTouch }} />;
-          const future = d > today;
+          const future = range === 'past' ? d > today : d <= today;
           const sel = startOfDay(value).getTime() === d.getTime();
           return (
             <View key={d.toISOString()} style={{ width: `${100 / 7}%`, height: sizes.minTouch, alignItems: 'center', justifyContent: 'center' }}>

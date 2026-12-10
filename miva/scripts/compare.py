@@ -18,6 +18,12 @@ SHEETS = {
     'budgets': [('Ref TR Aylık Bütçe', R+'tr-finance-collage.png', (320, 566, 616, 1020)), ('App TR', O+'budgets-tr-390.png', None), ('App EN', O+'budgets-en-390.png', None)],
     'notifications': [('Ref Notifications', R+'settings-suite.png', (350, 8, 674, 764)), ('App EN', O+'notifications-en-390.png', None), ('App TR', O+'notifications-tr-390.png', None)],
     'daily-goals': [('App EN Daily Limit (no ref)', O+'daily-en-390.png', None), ('App TR Günlük Limit', O+'daily-tr-390.png', None), ('App EN My Goals', O+'goals-en-390.png', None), ('App TR Hedeflerim', O+'goals-tr-390.png', None)],
+    'goal-detail': [('Ref Goal Detail', R+'savings-screen-collage.png', (462, 8, 678, 522)), ('App EN', O+'goal-detail-en-390.png', None), ('App TR', O+'goal-detail-tr-390.png', None)],
+    'goal-form': [('Ref New Goal', R+'savings-screen-collage.png', (244, 8, 460, 522)), ('App EN New Goal', O+'new-goal-en-390.png', None), ('Ref Add Savings', R+'savings-screen-collage.png', (683, 8, 899, 522)), ('App EN Add Savings', O+'add-savings-en-390.png', None)],
+    'savings-history': [('Ref Contribution History', R+'savings-ui-collage.png', (58, 698, 498, 1022)), ('App EN', O+'savings-history-en-390.png', None), ('App TR', O+'savings-history-tr-390.png', None)],
+    'settings-1': [('Ref Edit Profile', R+'profile-screens.png', (306, 6, 598, 640)), ('App Edit Profile', O+'edit-profile-en-390.png', None), ('Ref Preferences', R+'profile-screens.png', (900, 6, 1196, 640)), ('App Preferences', O+'settings-preferences-en-390.png', None)],
+    'settings-2': [('Ref Data & Backup', R+'profile-screens.png', (6, 666, 300, 1306)), ('App Data & Backup', O+'settings-data-en-390.png', None), ('Ref Help / About', R+'profile-screens.png', (604, 666, 898, 1306)), ('App Help & Support', O+'settings-help-en-390.png', None)],
+    'settings-3': [('Ref Plan & Subscription', R+'profile-screens.png', (604, 6, 896, 640)), ('App Plan', O+'settings-plan-tr-390.png', None), ('Ref Security', R+'profile-screens.png', (306, 666, 598, 1306)), ('App Security', O+'settings-security-tr-390.png', None)],
     'profile': [('Ref Profile', R+'profile-screens.png', (6, 6, 300, 640)), ('App EN', O+'profile-en-390.png', None), ('App TR', O+'profile-tr-390.png', None)],
 }
 W = 390

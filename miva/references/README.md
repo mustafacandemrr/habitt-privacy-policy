@@ -38,6 +38,8 @@ Not used: earlier images with the fox/kangaroo mascot (conflicting visual langua
 | Transaction Detail / Edit | latest/tr-finance-screens.png #5, tr-finance-collage | Built |
 | Home details (Balance Detail, Budgets, Goals, Daily Limit, Notifications) | pastel-finance-dashboard right phone; tr-finance-collage Bakiye Detayı, Gelirler, Giderler, Aylık Bütçe; settings-suite Notifications | Built |
 | Stats (main) | latest/stats-dashboard.png #1 | Built (details pending) |
-| Savings (main) | latest/savings-ui-collage.png #1, icons from savings-screen-collage | Built (details pending) |
-| Profile (main) | latest/profile-screens.png #1 | Built (settings pending) |
+| Savings (main) | latest/savings-ui-collage.png #1, icons from savings-screen-collage | Built |
+| Savings details (Goal Detail, New/Edit Goal, Add/Withdraw, History, My Goals) | savings-screen-collage; savings-ui-collage Add Contribution, Contribution History | Built (Vaults, Challenges, Goal Progress, Savings Statistics not yet) |
+| Profile (main) | latest/profile-screens.png #1 | Built |
+| Profile settings (Edit Profile, Account, Plan, Preferences, Data & Backup, Security, Help) | profile-screens.png | Built (working features only) |
 | Others | see docs/miva/SCREEN-MAP.md | Pending |

@@ -46,6 +46,22 @@ export type Goal = {
   currency: string;
   targetDate?: string;
   createdAt: string;
+  /** Short description under the name ("My dream trip to Japan"). */
+  note?: string;
+};
+
+export type NewGoal = Omit<Goal, 'id' | 'currency' | 'createdAt'>;
+
+/** Money moved into or out of a goal (Add Savings / Withdraw Savings). Not a budget transaction. */
+export type Contribution = {
+  id: string;
+  goalId: string;
+  kind: 'deposit' | 'withdraw';
+  /** Always positive, minor units. */
+  amountMinor: number;
+  currency: string;
+  date: string;
+  note?: string;
 };
 
 /** In-app notification types (settings-suite "Notifications"). */
@@ -59,6 +75,10 @@ export type FinanceData = {
   goals: Goal[];
   /** First day the app was used (Profile "Days"). */
   memberSince: string;
+  /** Goal deposits and withdrawals, newest first. */
+  contributions?: Contribution[];
+  /** Edit Profile "Bio". */
+  bio?: string;
   /** Off switches for in-app notifications; a missing key means on. */
   notificationPrefs?: Partial<Record<NotificationKind, boolean>>;
 };

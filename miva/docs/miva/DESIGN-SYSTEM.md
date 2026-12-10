@@ -23,7 +23,9 @@ Shared components (implemented ✓ / planned ○):
 - ✓ CategoryProgress (caption + % or amount + %, optional chevron) · GoalRow · DonutChart + CategoryDonut (real data only)
 - ✓ AmountHero (centered amount, "of X", progress) · BarChart (columns, optional limit line; real data only) · FitText (one-line amount that shrinks to fit)
 - ✓ NotificationToggle / NotificationItem (settings-suite Notifications) · SegmentedControl `compact` for 4 segments
-- ○ AmountChips (+$10 +$25 …) · line chart (Stats detail screens)
+- ✓ AmountChips (+$10 +$25 …) · GoalIconPicker · GoalForm · ContributionRow · StatusScreen (header + loading/error for forms)
+- ✓ MenuRow `value` (plain value) and read-only mode · TextField `decimal` / `prefix` · CalendarSheet `range="future"`
+- ○ line chart (Stats detail screens)
 
 Icons: lucide (outline, 2 px stroke) everywhere. Category tints: pink (food/home), orange (shopping/health), violet (transport/other), green (income/salary).
 Mascot: white cat, one pose per context (heart, jar, sleeping, laptop, coffee, vault, coins). Provisional cut-outs from references until real asset files are supplied.

@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
-import { sampleData, sampleGoals, stressData } from './sample';
-import type { Budget, FinanceData, LoadState, NewTransaction, NotificationKind } from './types';
+import { sampleContributions, sampleData, sampleGoals, stressData } from './sample';
+import type { Budget, Contribution, FinanceData, Goal, LoadState, NewGoal, NewTransaction, NotificationKind } from './types';
 
 const KEY = 'miva.finance.v1';
 
@@ -22,7 +22,7 @@ async function load(mode: DemoMode, currency: string): Promise<FinanceData> {
   if (mode === 'loading') return new Promise(() => {});
   if (mode === 'error') throw new Error('error');
   if (mode === 'stress') return stressData(currency);
-  if (mode === 'empty') return { ...sampleData(currency), transactions: [], goals: [] };
+  if (mode === 'empty') return { ...sampleData(currency), transactions: [], goals: [], contributions: [] };
   if (mode === 'fresh') return sampleData(currency);
   const raw = await AsyncStorage.getItem(KEY);
   if (raw) {
@@ -31,9 +31,10 @@ async function load(mode: DemoMode, currency: string): Promise<FinanceData> {
     const migrated: FinanceData = {
       ...stored,
       goals: stored.goals ?? sampleGoals(stored.budget.currency),
+      contributions: stored.contributions ?? (stored.goals ? [] : sampleContributions(stored.budget.currency)),
       memberSince: stored.memberSince ?? stored.transactions.reduce((min, t) => (t.date < min ? t.date : min), new Date().toISOString()),
     };
-    if (!stored.goals || !stored.memberSince) await AsyncStorage.setItem(KEY, JSON.stringify(migrated));
+    if (!stored.goals || !stored.memberSince || !stored.contributions) await AsyncStorage.setItem(KEY, JSON.stringify(migrated));
     return migrated;
   }
   const seeded = sampleData(currency);
@@ -49,6 +50,15 @@ type Ctx = {
   removeTransaction: (id: string) => void;
   updateBudget: (patch: Partial<Pick<Budget, 'monthlyMinor' | 'categoryLimits'>>) => void;
   setNotificationPref: (kind: NotificationKind, on: boolean) => void;
+  /** Creates a goal (its starting amount becomes the first deposit) and returns its id. */
+  addGoal: (g: NewGoal) => string;
+  updateGoal: (id: string, patch: Partial<Omit<Goal, 'id' | 'currency' | 'createdAt' | 'savedMinor'>>) => void;
+  removeGoal: (id: string) => void;
+  /** Deposit into or withdraw from a goal; withdrawals never take the goal below zero. */
+  addContribution: (c: Omit<Contribution, 'id' | 'currency'>) => void;
+  updateProfile: (p: { userName?: string; bio?: string }) => void;
+  /** Delete every transaction, goal and contribution (Data & Backup). */
+  resetData: () => void;
 };
 
 const FinanceCtx = createContext<Ctx | null>(null);
@@ -109,8 +119,57 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     [mutate],
   );
 
+  const addGoal = useCallback(
+    (g: NewGoal) => {
+      const id = `g${newId().slice(1)}`;
+      const now = new Date().toISOString();
+      mutate((d) => {
+        const goal: Goal = { ...g, id, currency: d.budget.currency, createdAt: now };
+        const first: Contribution[] = g.savedMinor > 0 ? [{ id: `c${newId().slice(1)}`, goalId: id, kind: 'deposit', amountMinor: g.savedMinor, currency: d.budget.currency, date: now }] : [];
+        return { ...d, goals: [...d.goals, goal], contributions: [...first, ...(d.contributions ?? [])] };
+      });
+      return id;
+    },
+    [mutate],
+  );
+
+  const updateGoal = useCallback(
+    (id: string, patch: Partial<Omit<Goal, 'id' | 'currency' | 'createdAt' | 'savedMinor'>>) => mutate((d) => ({ ...d, goals: d.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)) })),
+    [mutate],
+  );
+
+  const removeGoal = useCallback(
+    (id: string) => mutate((d) => ({ ...d, goals: d.goals.filter((g) => g.id !== id), contributions: (d.contributions ?? []).filter((c) => c.goalId !== id) })),
+    [mutate],
+  );
+
+  const addContribution = useCallback(
+    (c: Omit<Contribution, 'id' | 'currency'>) =>
+      mutate((d) => {
+        const goal = d.goals.find((g) => g.id === c.goalId);
+        if (!goal || c.amountMinor <= 0) return d;
+        const amountMinor = c.kind === 'withdraw' ? Math.min(c.amountMinor, goal.savedMinor) : c.amountMinor;
+        if (amountMinor <= 0) return d;
+        const savedMinor = goal.savedMinor + (c.kind === 'deposit' ? amountMinor : -amountMinor);
+        return {
+          ...d,
+          goals: d.goals.map((g) => (g.id === goal.id ? { ...g, savedMinor } : g)),
+          contributions: [{ ...c, amountMinor, id: `c${newId().slice(1)}`, currency: goal.currency }, ...(d.contributions ?? [])],
+        };
+      }),
+    [mutate],
+  );
+
+  const updateProfile = useCallback((p: { userName?: string; bio?: string }) => mutate((d) => ({ ...d, ...p })), [mutate]);
+
+  const resetData = useCallback(() => mutate((d) => ({ ...d, transactions: [], goals: [], contributions: [] })), [mutate]);
+
   return (
-    <FinanceCtx.Provider value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref }}>{children}</FinanceCtx.Provider>
+    <FinanceCtx.Provider
+      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, addGoal, updateGoal, removeGoal, addContribution, updateProfile, resetData }}
+    >
+      {children}
+    </FinanceCtx.Provider>
   );
 }
 

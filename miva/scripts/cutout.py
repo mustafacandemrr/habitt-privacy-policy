@@ -13,6 +13,8 @@ JOBS = [
 ]
 SILHOUETTES = [
     ('cat-megaphone.png', R + 'settings-suite.png', (428, 96, 572, 194), 3),
+    ('cat-coins.png', R + 'savings-ui-collage.png', (1254, 448, 1418, 566), 3),
+    ('cat-plane.png', R + 'savings-ui-collage.png', (530, 466, 662, 552), 3, dict(clear=[(0.9, 0, 1, 0.45), (0, 0.66, 0.3, 1)])),
 ]
 
 def dist(a, b):
@@ -75,7 +77,7 @@ def cut(src, box, scale, step=7, far=34, seed_bottom=True):
     out.putalpha(mask)
     return out.crop(out.getbbox())
 
-def silhouette(src, box, scale, ink=40, close=9):
+def silhouette(src, box, scale, ink=40, close=9, island=60, clear=()):
     """For white mascots on a near-white background: close the outline (dilate the ink), flood the outside
     from the top and sides, then shrink back. Keeps the white body that plain region growing would eat."""
     im = Image.open(src).convert('RGB').crop(box)
@@ -115,7 +117,10 @@ def silhouette(src, box, scale, ink=40, close=9):
             if not outside[y * w + x]:
                 mm[x, y] = 255
     mask = mask.filter(ImageFilter.MinFilter(close - 2))
-    drop_islands(mm := mask.load(), w, h, min_px=w * h // 60)
+    drop_islands(mask.load(), w, h, min_px=w * h // island)
+    # `clear`: boxes (fractions of the crop) holding background doodles that touch the mascot, e.g. clouds.
+    for (x0, y0, x1, y1) in clear:
+        ImageDraw.Draw(mask).rectangle((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)), fill=0)
     mask = mask.filter(ImageFilter.GaussianBlur(1.2))
     out = im.convert('RGBA')
     out.putalpha(mask)
@@ -136,8 +141,8 @@ if __name__ == '__main__':
         img = cut(src, box, scale, **(opts[0] if opts else {}))
         img.save('assets/mascots/' + name)
         print(name, img.size)
-    for name, src, box, scale in SILHOUETTES:
-        img = silhouette(src, box, scale)
+    for name, src, box, scale, *opts in SILHOUETTES:
+        img = silhouette(src, box, scale, **(opts[0] if opts else {}))
         img.save('assets/mascots/' + name)
         print(name, img.size)
     a = avatar(R + 'profile-screens.png', (24, 95, 104, 175), 4)

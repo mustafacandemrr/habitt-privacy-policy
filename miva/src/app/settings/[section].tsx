@@ -1,12 +1,268 @@
-import { useLocalSearchParams } from 'expo-router';
-import { PendingScreen } from '../../components/PendingScreen';
-import { useI18n } from '../../i18n';
+import Constants from 'expo-constants';
+import { router, useLocalSearchParams } from 'expo-router';
+import {
+  Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileSpreadsheet, Globe, HardDrive, Info, Lock, Palette, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
+} from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
+import { Image, Platform, Pressable, ScrollView, Share, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button } from '../../components/Button';
+import { Card } from '../../components/Card';
+import { IconCircle } from '../../components/IconCircle';
+import { MenuRow } from '../../components/MenuRow';
+import { NotificationItem } from '../../components/NotificationRow';
+import { ScreenHeader } from '../../components/ScreenHeader';
+import { OptionList, Sheet } from '../../components/Sheet';
+import { ErrorState, LoadingState } from '../../components/States';
+import { Text } from '../../components/Text';
+import { useFinance } from '../../data/FinanceProvider';
+import type { FinanceData } from '../../data/types';
+import { fill, useI18n, type Lang } from '../../i18n';
+import { currencyAffix } from '../../lib/format';
+import { mascots } from '../../theme/mascots';
+import { colors, fonts, fontSize, radius, sizes, spacing } from '../../theme/tokens';
 
-const titles = { account: 'account', plan: 'plan', preferences: 'preferences', data: 'dataBackup', security: 'security', help: 'help' } as const;
+type Section = 'account' | 'plan' | 'preferences' | 'data' | 'security' | 'help';
+const titleKey = { account: 'account', plan: 'plan', preferences: 'preferences', data: 'dataBackup', security: 'security', help: 'help' } as const;
 
-/** Profile sub-screens (profile-screens.png, settings-suite.png) come in the "Profile and settings" group. */
-export default function Screen() {
-  const { section } = useLocalSearchParams<{ section: keyof typeof titles }>();
+/**
+ * Profile sub-screens — reference: latest/profile-screens.png (Plan & Subscription, Preferences, Data & Backup,
+ * Security, Help & Support / About) and settings-suite.png. Only features that work are shown; the rest is
+ * stated plainly as "not available yet" (see DECISIONS.md).
+ */
+export default function SettingsScreen() {
+  const { section: raw } = useLocalSearchParams<{ section: string }>();
+  const section: Section = raw in titleKey ? (raw as Section) : 'preferences';
   const { s } = useI18n();
-  return <PendingScreen title={s.profile[titles[section] ?? 'preferences']} showBack />;
+  const { state, retry } = useFinance();
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+      <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm }}>
+        <ScreenHeader title={s.profile[titleKey[section]]} />
+      </View>
+      {state.status === 'loading' ? <LoadingState /> : null}
+      {state.status === 'error' ? (
+        <View style={{ padding: spacing.lg }}>
+          <Card>
+            <ErrorState title={s.profile.loadError} onRetry={retry} />
+          </Card>
+        </View>
+      ) : null}
+      {state.status === 'ready' ? (
+        <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md }}>
+          {section === 'account' ? <Account data={state.data} /> : null}
+          {section === 'plan' ? <Plan /> : null}
+          {section === 'preferences' ? <Preferences data={state.data} /> : null}
+          {section === 'data' ? <DataBackup data={state.data} /> : null}
+          {section === 'security' ? <Security /> : null}
+          {section === 'help' ? <Help /> : null}
+        </ScrollView>
+      ) : null}
+    </SafeAreaView>
+  );
+}
+
+function Intro({ icon, tone = 'pink', text }: { icon: LucideIcon; tone?: 'pink' | 'violet' | 'green'; text: string }) {
+  return (
+    <View style={{ alignItems: 'center', gap: spacing.md, marginVertical: spacing.sm }}>
+      <IconCircle icon={icon} tone={tone} size={84} iconSize={40} />
+      <Text variant="bodyStrong" style={{ textAlign: 'center', fontSize: fontSize.title }}>{text}</Text>
+    </View>
+  );
+}
+
+function List({ children }: { children: ReactNode }) {
+  return <Card style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.xs }}>{children}</Card>;
+}
+
+function Account({ data }: { data: FinanceData }) {
+  const { s, locale } = useI18n();
+  const a = s.settings.account;
+  return (
+    <>
+      <Image source={mascots.avatar} accessible={false} style={{ width: 96, height: 96, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.surfaceBorder, alignSelf: 'center' }} />
+      <List>
+        <MenuRow icon={UserRound} label={a.name} value={data.userName} showDivider />
+        <MenuRow icon={CalendarDays} label={a.memberSince} value={new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(data.memberSince))} showDivider />
+        <MenuRow icon={HardDrive} label={a.storage} value={a.storageValue} showDivider={false} />
+      </List>
+      <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{a.note}</Text>
+      <Button variant="secondary" label={s.profile.editProfile} onPress={() => router.push('/edit-profile')} />
+    </>
+  );
+}
+
+function Plan() {
+  const { s } = useI18n();
+  const p = s.settings.plan;
+  return (
+    <>
+      <Intro icon={Crown} text={p.current} />
+      <Card style={{ padding: spacing.lg, gap: spacing.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <Text variant="title" style={{ flex: 1 }}>{p.free}</Text>
+          <View style={{ backgroundColor: colors.tone.green.bg, borderRadius: radius.pill, paddingHorizontal: spacing.sm + 2, paddingVertical: 2 }}>
+            <Text variant="captionStrong" style={{ color: colors.positive }}>{p.active}</Text>
+          </View>
+        </View>
+        {p.includes.map((line) => (
+          <View key={line} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <Check size={18} strokeWidth={2.5} color={colors.accent} />
+            <Text variant="body" style={{ color: colors.text, flex: 1 }}>{line}</Text>
+          </View>
+        ))}
+      </Card>
+      <Card style={{ padding: spacing.lg, gap: spacing.xs }}>
+        <Text variant="title">{p.plus}</Text>
+        <Text variant="caption">{p.plusSoon}</Text>
+      </Card>
+    </>
+  );
+}
+
+function Preferences({ data }: { data: FinanceData }) {
+  const { s, lang, setLang, locale } = useI18n();
+  const p = s.settings.prefs;
+  const [picking, setPicking] = useState(false);
+  const cur = data.budget.currency;
+  return (
+    <>
+      <Text variant="title" accessibilityRole="header" style={{ paddingHorizontal: spacing.xs }}>{p.appearance}</Text>
+      <List>
+        <MenuRow icon={Palette} label={p.theme} value={p.themePink} showDivider />
+        <MenuRow icon={Globe} label={p.language} value={p.languages[lang]} onPress={() => setPicking(true)} showDivider />
+        <MenuRow icon={Coins} label={p.currency} value={`${cur} (${currencyAffix(cur, locale).symbol})`} showDivider />
+        <MenuRow icon={CalendarDays} label={p.dateFormat} value={new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date())} showDivider={false} />
+      </List>
+      <Text variant="caption" style={{ paddingHorizontal: spacing.xs }}>{p.currencyNote}</Text>
+      <List>
+        <MenuRow icon={Bell} label={p.notifications} onPress={() => router.push('/notifications')} showDivider={false} />
+      </List>
+      <Sheet visible={picking} onClose={() => setPicking(false)} title={p.language}>
+        <OptionList<Lang>
+          options={(['en', 'tr'] as Lang[]).map((l) => ({ value: l, label: p.languages[l] }))}
+          value={lang}
+          onSelect={(l) => {
+            setLang(l);
+            setPicking(false);
+          }}
+        />
+      </Sheet>
+    </>
+  );
+}
+
+const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+
+function DataBackup({ data }: { data: FinanceData }) {
+  const { s } = useI18n();
+  const { resetData } = useFinance();
+  const d = s.settings.data;
+  const [confirm, setConfirm] = useState(false);
+  const [done, setDone] = useState<string>();
+
+  const exportCsv = async () => {
+    const rows = [...data.transactions]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map((t) =>
+        [t.date.slice(0, 10), t.kind === 'income' ? s.txn.income : s.txn.expense, s.categories[t.category], (t.amountMinor / 100).toFixed(2), t.currency, t.note ?? '', t.paymentMethod ? s.payment[t.paymentMethod] : '']
+          .map(csvCell)
+          .join(','),
+      );
+    const csv = [d.csvHeader, ...rows].join('\n');
+    if (Platform.OS === 'web') {
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `miva-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } else {
+      await Share.share({ title: 'miva.csv', message: csv }).catch(() => {});
+    }
+    setDone(d.exported);
+  };
+
+  return (
+    <>
+      <Image source={mascots.sleep} accessible={false} resizeMode="contain" style={{ width: 150, height: 100, alignSelf: 'center' }} />
+      <Text variant="bodyStrong" style={{ textAlign: 'center', fontSize: fontSize.title }}>{d.intro}</Text>
+      <NotificationItem icon={FileSpreadsheet} tone="green" title={d.exportCsv} body={d.exportCsvBody} onPress={exportCsv} />
+      <NotificationItem icon={Trash2} tone="pink" title={d.deleteAll} body={d.deleteAllBody} onPress={() => setConfirm(true)} />
+      {done ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: colors.positive }}>{done}</Text> : null}
+      <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{d.local}</Text>
+      <Sheet visible={confirm} onClose={() => setConfirm(false)} title={d.deleteConfirm}>
+        <View style={{ gap: spacing.md }}>
+          <Text variant="body" style={{ textAlign: 'center' }}>{d.deleteConfirmBody}</Text>
+          <Button
+            variant="danger"
+            icon={Trash2}
+            label={d.deleteAll}
+            onPress={() => {
+              resetData();
+              setConfirm(false);
+              setDone(d.deleted);
+            }}
+          />
+          <Button variant="secondary" label={s.common.cancel} onPress={() => setConfirm(false)} />
+        </View>
+      </Sheet>
+    </>
+  );
+}
+
+function Security() {
+  const { s } = useI18n();
+  const sec = s.settings.security;
+  const icons = [UserRound, ServerOff, Lock];
+  return (
+    <>
+      <Intro icon={ShieldCheck} tone="violet" text={sec.intro} />
+      <List>
+        {sec.points.map((p, i) => (
+          <MenuRow key={p} icon={icons[i] ?? Info} label={p} showDivider={i < sec.points.length - 1} />
+        ))}
+      </List>
+    </>
+  );
+}
+
+function Help() {
+  const { s } = useI18n();
+  const h = s.settings.help;
+  const [open, setOpen] = useState<number | null>(null);
+  const version = Constants.expoConfig?.version ?? '1.0.0';
+  return (
+    <>
+      <Text variant="title" accessibilityRole="header" style={{ paddingHorizontal: spacing.xs }}>{h.faqs}</Text>
+      <List>
+        {h.faq.map((f, i) => {
+          const on = open === i;
+          const Chevron = on ? ChevronUp : ChevronDown;
+          return (
+            <Pressable
+              key={f.q}
+              onPress={() => setOpen(on ? null : i)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: on }}
+              accessibilityLabel={f.q}
+              style={{ paddingVertical: spacing.md, gap: spacing.xs, borderBottomWidth: i < h.faq.length - 1 ? 1 : 0, borderBottomColor: colors.divider }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: sizes.minTouch - 12 }}>
+                <Text variant="bodyStrong" style={{ flex: 1 }}>{f.q}</Text>
+                <Chevron size={sizes.icon} strokeWidth={sizes.iconStroke} color={colors.text} />
+              </View>
+              {on ? <Text variant="body">{f.a}</Text> : null}
+            </Pressable>
+          );
+        })}
+      </List>
+      <Card style={{ padding: spacing.lg, alignItems: 'center', gap: spacing.xs }}>
+        <Text variant="title" accessibilityRole="header">{h.about}</Text>
+        <Text style={{ fontFamily: fonts.logo, fontSize: fontSize.logo, lineHeight: 56, color: colors.brand }}>Miva</Text>
+        <Text variant="caption">{fill(h.version, { v: version })}</Text>
+        <Text variant="body" style={{ textAlign: 'center' }}>{h.tagline}</Text>
+      </Card>
+    </>
+  );
 }

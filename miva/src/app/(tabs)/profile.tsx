@@ -56,6 +56,7 @@ export default function ProfileScreen() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="heading" numberOfLines={2} style={{ fontSize: fontSize.heading + 2, lineHeight: 30 }}>{data.userName}</Text>
                 <Text variant="body">{s.profile.freePlan}</Text>
+                {data.bio ? <Text variant="caption" numberOfLines={2}>{data.bio}</Text> : null}
               </View>
               <Pressable
                 onPress={() => router.push('/edit-profile')}

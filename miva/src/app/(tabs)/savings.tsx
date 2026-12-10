@@ -11,7 +11,6 @@ import { QuickActions } from '../../components/QuickActions';
 import { ScreenIntro } from '../../components/ScreenIntro';
 import { SectionHeader } from '../../components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '../../components/States';
-import { Text } from '../../components/Text';
 import { useFinance } from '../../data/FinanceProvider';
 import { goalsSummary } from '../../data/summary';
 import { useI18n } from '../../i18n';

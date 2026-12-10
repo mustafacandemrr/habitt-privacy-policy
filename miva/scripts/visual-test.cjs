@@ -104,6 +104,17 @@ async function audit(page, label) {
     ['daily', '/daily-limit?state=fresh', 'Last 7 Days', 'Son 7 Gün'],
     ['notifications', '/notifications?state=fresh', 'Notification Settings', 'Bildirim Ayarları'],
     ['goals', '/goals?state=fresh', 'Completed', 'Tamamlanan'],
+    ['goal-detail', '/goal/g1?state=fresh', 'Activity', 'Hareketler'],
+    ['new-goal', '/new-goal?state=fresh', 'Create Goal', 'Hedef Oluştur'],
+    ['add-savings', '/add-savings?state=fresh&goal=g1', 'Add to Goal', 'Hedefe Ekle'],
+    ['savings-history', '/savings-history?state=fresh', 'Contributions', 'Eklenenler'],
+    ['edit-profile', '/edit-profile?state=fresh', 'Name', 'Ad'],
+    ['settings-preferences', '/settings/preferences?state=fresh', 'App Appearance', 'Uygulama Görünümü'],
+    ['settings-data', '/settings/data?state=fresh', 'Export as CSV', 'CSV Olarak Dışa Aktar'],
+    ['settings-help', '/settings/help?state=fresh', 'About Miva', 'Miva Hakkında'],
+    ['settings-plan', '/settings/plan?state=fresh', 'Current Plan', 'Mevcut Plan'],
+    ['settings-security', '/settings/security?state=fresh', 'Nothing is sent to a server.', 'Hiçbir veri sunucuya gönderilmez.'],
+    ['settings-account', '/settings/account?state=fresh', 'Member since', 'Kullanım başlangıcı'],
   ];
   console.log('Screens × widths × languages');
   for (const [name, url, enWait, trWait] of screens) {
@@ -119,7 +130,7 @@ async function audit(page, label) {
 
   console.log('States');
   for (const st of ['loading', 'empty', 'error', 'stress']) {
-    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit'], ['notifications', '/notifications'], ['goals', '/goals']]) {
+    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit'], ['notifications', '/notifications'], ['goals', '/goals'], ['goal-detail', '/goal/sg1'], ['savings-history', '/savings-history'], ['add-savings', '/add-savings'], ['new-goal', '/new-goal'], ['edit-profile', '/edit-profile']]) {
       const { ctx, page } = await open(`${url}?state=${st}`, { height: 1000 });
       await page.waitForTimeout(500);
       await snap(page, `${name}-state-${st}-390.png`);
@@ -127,14 +138,14 @@ async function audit(page, label) {
     }
   }
   {
-    for (const [name, url] of [['home', '/'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit']]) {
+    for (const [name, url] of [['home', '/'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit'], ['goal-detail', '/goal/sg1']]) {
       const { ctx, page } = await open(`${url}?state=stress`, { width: 360, height: 1000 });
       await snap(page, `${name}-state-stress-360.png`);
       await ctx.close();
     }
   }
   console.log('Text scaling (zoom 130%)');
-  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh'], ['detail', '/transaction/t1?state=fresh'], ['stats', '/stats?state=fresh'], ['savings', '/savings?state=fresh'], ['profile', '/profile?state=fresh'], ['balance', '/balance?state=fresh'], ['budgets', '/budgets?state=fresh'], ['daily', '/daily-limit?state=fresh'], ['notifications', '/notifications?state=fresh']]) {
+  for (const [name, url] of [['home', '/?state=fresh'], ['add-expense', '/add-expense?state=fresh'], ['history', '/transactions?state=fresh'], ['detail', '/transaction/t1?state=fresh'], ['stats', '/stats?state=fresh'], ['savings', '/savings?state=fresh'], ['profile', '/profile?state=fresh'], ['balance', '/balance?state=fresh'], ['budgets', '/budgets?state=fresh'], ['daily', '/daily-limit?state=fresh'], ['notifications', '/notifications?state=fresh'], ['goal-detail', '/goal/g1?state=fresh'], ['add-savings', '/add-savings?state=fresh&goal=g1'], ['new-goal', '/new-goal?state=fresh'], ['settings-preferences', '/settings/preferences?state=fresh']]) {
     const { ctx, page } = await open(url, { height: 1000 });
     await page.waitForTimeout(400);
     await page.addStyleTag({ content: 'html{zoom:1.3}' });
@@ -520,6 +531,130 @@ async function audit(page, label) {
     await page.getByRole('tab', { name: 'Completed' }).click();
     if (await page.getByText('No completed goals yet', { exact: true }).locator('visible=true').count()) fail('stress 140% goal not in Completed');
     else ok('goal over 100% listed under Completed');
+    await ctx.close();
+  }
+
+  console.log('Functional: goal create, add, withdraw, edit, delete');
+  {
+    const { ctx, page } = await open('/new-goal?state=fresh');
+    await visible(page, 'Create Goal');
+    await page.getByRole('button', { name: 'Create Goal' }).click();
+    if (!(await visible(page, 'Enter a goal name.')) || !(await visible(page, 'Enter a target greater than zero.'))) fail('new goal validation');
+    else ok('new goal validation (name, target)');
+    await page.getByRole('textbox', { name: 'Goal Name' }).fill('Bike');
+    await page.getByRole('radio', { name: 'Car' }).click();
+    await page.getByRole('textbox', { name: 'Target Amount' }).fill('300');
+    await page.getByRole('textbox', { name: 'Already Saved' }).fill('50');
+    await page.getByRole('button', { name: 'Create Goal' }).click();
+    if (!(await heading(page, 'Goal Detail')) || !(await visible(page, 'Bike')) || !(await visible(page, '$50.00')) || !(await visible(page, 'of $300.00')) || !(await visible(page, '17%'))) fail('created goal detail');
+    else ok('create goal → detail ($50.00 of $300.00, 17%)');
+    await page.locator('[aria-label="Add Savings"]').first().click();
+    await visible(page, 'Add to Goal');
+    await page.getByRole('button', { name: 'Quick amount $100' }).click();
+    await page.getByRole('button', { name: 'Add to Goal' }).click();
+    if (!(await visible(page, '$150.00')) || !(await visible(page, '50%'))) fail('add savings did not update goal');
+    else ok('add $100 → $150.00, 50%');
+    await page.locator('[aria-label="Withdraw"]').first().click();
+    await visible(page, 'Withdraw from Goal');
+    await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('200');
+    await page.getByRole('button', { name: 'Withdraw from Goal' }).click();
+    if (!(await visible(page, 'You can withdraw at most $150.00.'))) fail('over-withdraw not rejected');
+    await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('25');
+    await page.getByRole('button', { name: 'Withdraw from Goal' }).click();
+    if (!(await visible(page, '$125.00')) || !(await visible(page, '-$25.00')) || !(await visible(page, '+$100.00'))) fail('withdraw did not update goal/activity');
+    else ok('withdraw: over-limit rejected, $25 → $125.00, activity rows');
+    await page.locator('[aria-label="Edit"]').first().click();
+    await visible(page, 'Save Changes');
+    await page.getByRole('textbox', { name: 'Target Amount' }).fill('500');
+    await page.getByRole('button', { name: 'Save Changes' }).click();
+    if (!(await visible(page, 'of $500.00')) || !(await visible(page, '25%'))) fail('edit goal target');
+    else ok('edit goal target → of $500.00, 25%');
+    await page.locator('[aria-label="Edit"]').first().click();
+    await page.getByRole('button', { name: 'Delete Goal' }).click();
+    await page.getByRole('button', { name: 'Delete Goal' }).last().click();
+    if (!(await visible(page, 'My Savings Goals'))) fail('delete goal did not return to Savings');
+    else if (await page.getByText('Bike', { exact: true }).locator('visible=true').count()) fail('deleted goal still listed');
+    else ok('delete goal → back on Savings, goal gone');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/new-goal?state=fresh&lang=tr', { locale: 'tr-TR' });
+    await visible(page, 'Hedef Oluştur');
+    await page.getByRole('textbox', { name: 'Hedef Adı' }).fill('Bisiklet');
+    await page.getByRole('textbox', { name: 'Hedef Tutar' }).fill('1.500,50');
+    await page.getByRole('button', { name: 'Hedef Oluştur' }).click();
+    if (!(await visible(page, 'Bisiklet')) || !(await visible(page, '₺1.500,50 hedefin'))) {
+      if (!(await visible(page, 'Bisiklet')) || !(await page.getByText(/₺1\.500,50/).locator('visible=true').count())) fail('TR goal amount parsing');
+      else ok('TR goal with 1.500,50');
+    } else ok('TR goal with 1.500,50');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/savings-history?state=fresh');
+    await visible(page, 'Contributions');
+    if (!(await visible(page, '+$1,500.00')) || !(await page.getByText(/Emergency Fund/).locator('visible=true').count())) fail('savings history rows');
+    await page.getByRole('tab', { name: 'Withdrawals' }).click();
+    if (!(await visible(page, 'No savings activity yet'))) fail('withdrawals filter');
+    else ok('savings history rows and Withdrawals filter');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/goal/nope?state=fresh');
+    if (!(await visible(page, 'Goal not found'))) fail('goal not-found state');
+    else ok('unknown goal → not found');
+    await ctx.close();
+  }
+
+  console.log('Functional: profile and settings');
+  {
+    const { ctx, page } = await open('/profile?state=fresh');
+    await visible(page, 'Free Plan');
+    await page.locator('[aria-label="Edit Profile"]').first().click();
+    await visible(page, 'Name');
+    await page.getByRole('textbox', { name: 'Name' }).fill('');
+    await page.getByRole('button', { name: 'Save' }).click();
+    if (!(await visible(page, 'Enter your name.'))) fail('empty name not rejected');
+    await page.getByRole('textbox', { name: 'Name' }).fill('Elif');
+    await page.getByRole('textbox', { name: 'Bio' }).fill('Budgeting my dreams');
+    await page.getByRole('button', { name: 'Save' }).click();
+    if (!(await visible(page, 'Elif')) || !(await visible(page, 'Budgeting my dreams'))) fail('profile not updated');
+    else ok('edit profile: empty name rejected, name + bio saved');
+    await page.locator('[aria-label="Home"]').first().click();
+    if (!(await page.getByText(/, Elif 👋$/).locator('visible=true').first().waitFor({ timeout: 3000 }).then(() => true, () => false))) fail('Home greeting not updated');
+    else ok('Home greeting uses new name');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/settings/preferences?state=fresh');
+    await visible(page, 'App Appearance');
+    for (const t of ['Pink', 'English', 'USD ($)']) if (!(await visible(page, t))) fail(`preferences missing "${t}"`);
+    await page.locator('[aria-label="Language, English"]').click();
+    await page.getByRole('radio', { name: 'Türkçe' }).click();
+    if (!(await visible(page, 'Uygulama Görünümü')) || !(await visible(page, 'Türkçe'))) fail('language switch to Turkish');
+    else ok('Preferences: language switch EN → TR');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/settings/data?state=fresh');
+    await visible(page, 'Export as CSV');
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.locator('[aria-label^="Export as CSV"]').click()]);
+    const csv = dl ? fs.readFileSync(await dl.path(), 'utf8') : '';
+    if (!csv.startsWith('Date,Type,Category,Amount,Currency,Note,Payment Method') || !csv.includes('Food & Drinks,4.90,USD,Coffee Shop,Card') || csv.trim().split('\n').length !== 15) fail('CSV export content');
+    else ok('CSV export: header + 14 transactions');
+    await page.locator('[aria-label^="Delete All Data"]').click();
+    await page.getByRole('button', { name: 'Delete All Data' }).last().click();
+    if (!(await visible(page, 'All data deleted.'))) fail('delete all data');
+    await page.locator('[aria-label="Back"]').last().click();
+    if (!(await visible(page, 'No transactions yet'))) fail('Home not empty after delete all');
+    else ok('delete all data → Home empty');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/settings/help?state=fresh');
+    await visible(page, 'About Miva');
+    await page.getByRole('button', { name: 'Where is my data stored?' }).click();
+    if (!(await visible(page, 'Only on this device. Miva has no server and no account.')) || !(await visible(page, 'Version 1.0.0'))) fail('help FAQ / version');
+    else ok('help: FAQ expands, version shown');
     await ctx.close();
   }
 
