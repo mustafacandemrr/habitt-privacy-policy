@@ -128,6 +128,19 @@ async function audit(page, label) {
     }
   }
 
+  // ES / PT / FR / DE: every screen at the narrowest width (longest words, most overflow risk).
+  console.log('Screens × added languages (360 px)');
+  const LOCALES = { es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE' };
+  for (const [name, url, enWait] of screens) {
+    for (const [lang, locale] of Object.entries(LOCALES)) {
+      const { ctx, page } = await open(`${url}&lang=${lang}`, { width: 360, height: 1000, locale });
+      await page.waitForTimeout(900);
+      if (enWait.length > 4 && (await page.getByText(enWait, { exact: true }).locator('visible=true').count())) fail(`${name}/${lang}: English text "${enWait}" still shown`);
+      await snap(page, `${name}-${lang}-360.png`);
+      await ctx.close();
+    }
+  }
+
   console.log('States');
   for (const st of ['loading', 'empty', 'error', 'stress']) {
     for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit'], ['notifications', '/notifications'], ['goals', '/goals'], ['goal-detail', '/goal/sg1'], ['savings-history', '/savings-history'], ['add-savings', '/add-savings'], ['new-goal', '/new-goal'], ['edit-profile', '/edit-profile']]) {

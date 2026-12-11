@@ -8,6 +8,8 @@ import { Text } from './Text';
 const QUICK: Record<string, number[]> = {
   USD: [1000, 2500, 5000, 10000, 20000],
   TRY: [10000, 25000, 50000, 100000, 200000],
+  EUR: [1000, 2500, 5000, 10000, 20000],
+  BRL: [5000, 10000, 25000, 50000, 100000],
 };
 
 /** Pill chips that fill the amount; the chip matching the current amount is filled pink. */

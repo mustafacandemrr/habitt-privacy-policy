@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useI18n } from '../i18n';
+import { LANGS, useI18n } from '../i18n';
 import { sampleContributions, sampleData, sampleGoals, stressData } from './sample';
 import type { Budget, Contribution, FinanceData, Goal, LoadState, NewGoal, NewTransaction, NotificationKind } from './types';
 
@@ -67,7 +67,7 @@ const newId = () => `t${Date.now().toString(36)}${Math.random().toString(36).sli
 
 export function FinanceProvider({ children }: { children: ReactNode }) {
   const { lang } = useI18n();
-  const currency = lang === 'tr' ? 'TRY' : 'USD';
+  const currency = LANGS[lang].currency;
   const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const mode = useRef(demoMode()).current;

@@ -17,7 +17,7 @@ import { ErrorState, LoadingState } from '../../components/States';
 import { Text } from '../../components/Text';
 import { useFinance } from '../../data/FinanceProvider';
 import type { FinanceData } from '../../data/types';
-import { fill, useI18n, type Lang } from '../../i18n';
+import { fill, LANG_CODES, useI18n, type Lang } from '../../i18n';
 import { currencyAffix } from '../../lib/format';
 import { mascots } from '../../theme/mascots';
 import { colors, fonts, fontSize, radius, sizes, spacing } from '../../theme/tokens';
@@ -140,7 +140,7 @@ function Preferences({ data }: { data: FinanceData }) {
       </List>
       <Sheet visible={picking} onClose={() => setPicking(false)} title={p.language}>
         <OptionList<Lang>
-          options={(['en', 'tr'] as Lang[]).map((l) => ({ value: l, label: p.languages[l] }))}
+          options={LANG_CODES.map((l) => ({ value: l, label: p.languages[l] }))}
           value={lang}
           onSelect={(l) => {
             setLang(l);

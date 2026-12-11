@@ -1,4 +1,7 @@
-/** UI copy. EN wording follows the English references, TR wording follows the Turkish references. */
+/**
+ * UI copy. EN wording follows the English references, TR wording follows the Turkish references.
+ * ES / PT / FR / DE live in their own files and must have exactly the same keys (typed as Strings).
+ */
 export const en = {
   tabs: { home: 'Home', stats: 'Stats', savings: 'Savings', profile: 'Profile' },
   greeting: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening' },
@@ -318,7 +321,7 @@ export const en = {
       current: 'Current Plan',
       free: 'Free',
       active: 'Active',
-      includes: ['Unlimited transactions', 'Budgets and category limits', 'Savings goals and history', 'Statistics in English and Turkish'],
+      includes: ['Unlimited transactions', 'Budgets and category limits', 'Savings goals and history', 'Available in 6 languages'],
       plus: 'Miva Plus',
       plusSoon: 'Miva Plus is not available yet.',
     },
@@ -331,7 +334,7 @@ export const en = {
       currencyNote: 'Amounts are not converted between currencies, so the currency cannot be changed yet.',
       dateFormat: 'Date Format',
       notifications: 'Notifications',
-      languages: { en: 'English', tr: 'Türkçe' },
+      languages: { en: 'English', tr: 'Türkçe', es: 'Español', pt: 'Português (Brasil)', fr: 'Français', de: 'Deutsch' },
     },
     data: {
       intro: 'Keep your data safe.',
@@ -701,7 +704,7 @@ export const tr: Strings = {
       current: 'Mevcut Plan',
       free: 'Ücretsiz',
       active: 'Aktif',
-      includes: ['Sınırsız işlem', 'Bütçe ve kategori limitleri', 'Birikim hedefleri ve geçmişi', 'Türkçe ve İngilizce istatistikler'],
+      includes: ['Sınırsız işlem', 'Bütçe ve kategori limitleri', 'Birikim hedefleri ve geçmişi', '6 dilde kullanılabilir'],
       plus: 'Miva Plus',
       plusSoon: 'Miva Plus henüz kullanılamıyor.',
     },
@@ -714,7 +717,7 @@ export const tr: Strings = {
       currencyNote: 'Tutarlar para birimleri arasında çevrilmediği için para birimi henüz değiştirilemez.',
       dateFormat: 'Tarih Biçimi',
       notifications: 'Bildirimler',
-      languages: { en: 'English', tr: 'Türkçe' },
+      languages: { en: 'English', tr: 'Türkçe', es: 'Español', pt: 'Português (Brasil)', fr: 'Français', de: 'Deutsch' },
     },
     data: {
       intro: 'Verilerini güvende tut.',

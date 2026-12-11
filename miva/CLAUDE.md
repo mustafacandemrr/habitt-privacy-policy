@@ -28,7 +28,7 @@ Home, Statistics, Savings and Profile. Before editing UI read: `.claude/skills/m
    Native: `npm run check:native` bundles iOS and Android with Metro and runs expo-doctor. If an emulator,
    simulator or device test was not run, say so; never report an unrun test as passed.
 9. **Data and secrets.** Never expose real financial data or secrets. Demo data is local only.
-10. **Language.** All UI strings go through `src/i18n` (English and Turkish, matching the EN and TR references).
+10. **Language.** All UI strings go through `src/i18n`: English and Turkish (matching the EN and TR references), plus Spanish, Portuguese (Brazil), French and German (added 2026-12-11; `npm run check:i18n` keeps keys and placeholders in sync).
     Money and dates use locale formatting; never sum different currencies without conversion rules.
 
 ## Where things live

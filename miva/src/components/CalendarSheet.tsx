@@ -12,10 +12,9 @@ import { Text } from './Text';
  * `range="future"` (goal target dates): today and earlier are disabled.
  */
 export function CalendarSheet({ visible, value, onClose, onSelect, title, range = 'past' }: { visible: boolean; value: Date; onClose: () => void; onSelect: (d: Date) => void; title: string; range?: 'past' | 'future' }) {
-  const { locale, lang, s } = useI18n();
+  const { locale, weekStart, s } = useI18n();
   const [month, setMonth] = useState(() => new Date(value.getFullYear(), value.getMonth(), 1));
   const today = startOfDay(new Date());
-  const weekStart = lang === 'tr' ? 1 : 0;
 
   const cells = useMemo(() => {
     const first = new Date(month.getFullYear(), month.getMonth(), 1);
