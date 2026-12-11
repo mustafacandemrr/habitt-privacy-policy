@@ -135,7 +135,9 @@ async function audit(page, label) {
     for (const [lang, locale] of Object.entries(LOCALES)) {
       const { ctx, page } = await open(`${url}&lang=${lang}`, { width: 360, height: 1000, locale });
       await page.waitForTimeout(900);
-      if (enWait.length > 4 && (await page.getByText(enWait, { exact: true }).locator('visible=true').count())) fail(`${name}/${lang}: English text "${enWait}" still shown`);
+      // Words that are the same in English and the target language are not a missing translation.
+      const SAME = { fr: ['Transactions', 'Notifications'], de: ['Name'] };
+      if (enWait.length > 4 && !(SAME[lang] || []).includes(enWait) && (await page.getByText(enWait, { exact: true }).locator('visible=true').count())) fail(`${name}/${lang}: English text "${enWait}" still shown`);
       await snap(page, `${name}-${lang}-360.png`);
       await ctx.close();
     }
