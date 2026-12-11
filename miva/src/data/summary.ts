@@ -81,16 +81,50 @@ export function monthView(txns: Transaction[], currency: string, month: Date, ki
   return { incomeMinor, expenseMinor, breakdown, days: [...map.values()] };
 }
 
-export type Period = 'thisMonth' | 'lastMonth' | 'last3Months' | 'thisYear';
-export const PERIODS: Period[] = ['thisMonth', 'lastMonth', 'last3Months', 'thisYear'];
+/** Preset periods (Select Date Range reference) plus a custom range encoded as "custom:YYYY-MM-DD:YYYY-MM-DD" (end inclusive). */
+export type Preset = 'thisWeek' | 'thisMonth' | 'lastMonth' | 'last3Months' | 'thisYear' | 'lastYear';
+export type Period = Preset | `custom:${string}:${string}`;
+/** Balance Detail segments. */
+export const PERIODS = ['thisMonth', 'lastMonth', 'last3Months', 'thisYear'] as const satisfies readonly Preset[];
+export const PRESETS: Preset[] = ['thisWeek', 'thisMonth', 'lastMonth', 'last3Months', 'thisYear', 'lastYear'];
 
-export function periodRange(p: Period, now = new Date()): { from: Date; to: Date } {
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseYmd = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+};
+export const customPeriod = (from: Date, to: Date): Period => `custom:${ymd(from)}:${ymd(to)}`;
+export const isPeriod = (v: unknown): v is Period =>
+  typeof v === 'string' && ((PRESETS as string[]).includes(v) || /^custom:\d{4}-\d{2}-\d{2}:\d{4}-\d{2}-\d{2}$/.test(v));
+export const isCustom = (p: Period): p is `custom:${string}:${string}` => p.startsWith('custom:');
+
+/** Half-open range [from, to). Weeks start on `weekStart` (0 = Sunday), as in the calendar. */
+export function periodRange(p: Period, now = new Date(), weekStart = 1): { from: Date; to: Date } {
   const y = now.getFullYear();
   const m = now.getMonth();
+  if (isCustom(p)) {
+    const [, a, b] = p.split(':');
+    const to = parseYmd(b);
+    to.setDate(to.getDate() + 1);
+    return { from: parseYmd(a), to };
+  }
+  if (p === 'thisWeek') {
+    const from = new Date(y, m, now.getDate() - ((now.getDay() - weekStart + 7) % 7));
+    return { from, to: new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7) };
+  }
   if (p === 'thisMonth') return { from: new Date(y, m, 1), to: new Date(y, m + 1, 1) };
   if (p === 'lastMonth') return { from: new Date(y, m - 1, 1), to: new Date(y, m, 1) };
   if (p === 'last3Months') return { from: new Date(y, m - 2, 1), to: new Date(y, m + 1, 1) };
+  if (p === 'lastYear') return { from: new Date(y - 1, 0, 1), to: new Date(y, 0, 1) };
   return { from: new Date(y, 0, 1), to: new Date(y + 1, 0, 1) };
+}
+
+/** Transactions of one currency inside [from, to). */
+export function inRange(txns: Transaction[], currency: string, from: Date, to: Date) {
+  return txns.filter((t) => {
+    const d = new Date(t.date);
+    return t.currency === currency && d >= from && d < to;
+  });
 }
 
 export type PeriodStats = {
@@ -114,23 +148,125 @@ function breakdownOf(txns: Transaction[], kind: Transaction['kind'], total: numb
 }
 
 /** Stats overview for one currency (different currencies are never summed). */
-export function periodStats(txns: Transaction[], currency: string, p: Period, now = new Date()): PeriodStats {
-  const { from, to } = periodRange(p, now);
-  const inRange = txns.filter((t) => {
-    const d = new Date(t.date);
-    return t.currency === currency && d >= from && d < to;
-  });
-  const incomeMinor = inRange.filter((t) => t.kind === 'income').reduce((a, t) => a + t.amountMinor, 0);
-  const expenseMinor = inRange.filter((t) => t.kind === 'expense').reduce((a, t) => a + t.amountMinor, 0);
+export function periodStats(txns: Transaction[], currency: string, p: Period, now = new Date(), weekStart = 1): PeriodStats {
+  const { from, to } = periodRange(p, now, weekStart);
+  return statsOf(inRange(txns, currency, from, to));
+}
+
+function statsOf(list: Transaction[]): PeriodStats {
+  const incomeMinor = list.filter((t) => t.kind === 'income').reduce((a, t) => a + t.amountMinor, 0);
+  const expenseMinor = list.filter((t) => t.kind === 'expense').reduce((a, t) => a + t.amountMinor, 0);
   const savedMinor = incomeMinor - expenseMinor;
   return {
     incomeMinor,
     expenseMinor,
     savedMinor,
     savingsRate: incomeMinor > 0 ? savedMinor / incomeMinor : null,
-    breakdown: breakdownOf(inRange, 'expense', expenseMinor),
-    incomeBreakdown: breakdownOf(inRange, 'income', incomeMinor),
+    breakdown: breakdownOf(list, 'expense', expenseMinor),
+    incomeBreakdown: breakdownOf(list, 'income', incomeMinor),
   };
+}
+
+/**
+ * Chart buckets for a range: days (≤ 8 days), weeks of 7 days from the start (≤ 31 days: "W1…W5"),
+ * otherwise calendar months. The last bucket is cut at `to`.
+ */
+export type Bucket = { key: string; from: Date; to: Date; kind: 'day' | 'week' | 'month'; index: number };
+export function buckets(from: Date, to: Date): Bucket[] {
+  const days = Math.round((to.getTime() - from.getTime()) / 86400000);
+  const out: Bucket[] = [];
+  if (days <= 31) {
+    const step = days <= 8 ? 1 : 7;
+    for (let d = new Date(from), i = 0; d < to; i++) {
+      const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + step);
+      out.push({ key: ymd(d), from: new Date(d), to: next < to ? next : new Date(to), kind: step === 1 ? 'day' : 'week', index: i });
+      d = next;
+    }
+    return out;
+  }
+  for (let d = new Date(from.getFullYear(), from.getMonth(), 1), i = 0; d < to; i++) {
+    const next = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    out.push({ key: ymd(d), from: d < from ? new Date(from) : new Date(d), to: next < to ? next : new Date(to), kind: 'month', index: i });
+    d = next;
+  }
+  return out;
+}
+
+/** One category over a period: total, its share of all expenses (or income) and per-bucket totals. */
+export function categoryDetail(txns: Transaction[], currency: string, category: Transaction['category'], p: Period, now = new Date(), weekStart = 1) {
+  const { from, to } = periodRange(p, now, weekStart);
+  const list = inRange(txns, currency, from, to);
+  const mine = list.filter((t) => t.category === category).sort(byDateDesc);
+  const kind: Transaction['kind'] = mine[0]?.kind ?? ((EXPENSE_CATEGORIES as readonly string[]).includes(category) ? 'expense' : 'income');
+  const totalMinor = mine.reduce((a, t) => a + t.amountMinor, 0);
+  const allMinor = list.filter((t) => t.kind === kind).reduce((a, t) => a + t.amountMinor, 0);
+  const bars = buckets(from, to).map((b) => ({ ...b, minor: mine.filter((t) => { const d = new Date(t.date); return d >= b.from && d < b.to; }).reduce((a, t) => a + t.amountMinor, 0) }));
+  return { kind, totalMinor, share: allMinor > 0 ? totalMinor / allMinor : 0, txns: mine, bars };
+}
+
+export type Totals = { incomeMinor: number; expenseMinor: number; savedMinor: number; savingsRate: number | null };
+const totals = (list: Transaction[]): Totals => {
+  const s = statsOf(list);
+  return { incomeMinor: s.incomeMinor, expenseMinor: s.expenseMinor, savedMinor: s.savedMinor, savingsRate: s.savingsRate };
+};
+
+/**
+ * This month (or year) against the previous one. While the period is still running, both sides cover the same
+ * number of days (Dec 1–11 vs Nov 1–11), so a half month is never compared with a full one.
+ */
+export function compare(txns: Transaction[], currency: string, unit: 'month' | 'year', anchor: Date, now = new Date()) {
+  const y = anchor.getFullYear();
+  const m = anchor.getMonth();
+  const curFrom = unit === 'month' ? new Date(y, m, 1) : new Date(y, 0, 1);
+  const curEnd = unit === 'month' ? new Date(y, m + 1, 1) : new Date(y + 1, 0, 1);
+  const prevFrom = unit === 'month' ? new Date(y, m - 1, 1) : new Date(y - 1, 0, 1);
+  const running = now >= curFrom && now < curEnd;
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const curTo = running ? tomorrow : curEnd;
+  let prevTo: Date;
+  if (!running) prevTo = curFrom;
+  else if (unit === 'month') {
+    const last = new Date(y, m, 0).getDate();
+    prevTo = new Date(y, m - 1, Math.min(now.getDate(), last) + 1);
+  } else prevTo = new Date(y - 1, now.getMonth(), now.getDate() + 1);
+  const cur = totals(inRange(txns, currency, curFrom, curTo));
+  const prev = totals(inRange(txns, currency, prevFrom, prevTo));
+  return { cur, prev, running, curFrom, curTo, prevFrom, prevTo };
+}
+
+/** Relative change, or null when there is nothing to compare with. */
+export const change = (cur: number, prev: number) => (prev === 0 ? null : (cur - prev) / Math.abs(prev));
+
+/** Monthly series for Trends (spending, income or saved = income − expenses), oldest first, ending this month. */
+export function trendSeries(txns: Transaction[], currency: string, kind: 'expense' | 'income' | 'saved', count: number, now = new Date()) {
+  const months = Array.from({ length: count }, (_, i) => new Date(now.getFullYear(), now.getMonth() - (count - 1 - i), 1));
+  return months.map((month) => {
+    const list = txns.filter((t) => t.currency === currency && sameMonth(new Date(t.date), month));
+    const inc = list.filter((t) => t.kind === 'income').reduce((a, t) => a + t.amountMinor, 0);
+    const exp = list.filter((t) => t.kind === 'expense').reduce((a, t) => a + t.amountMinor, 0);
+    return { month, minor: kind === 'income' ? inc : kind === 'expense' ? exp : inc - exp, hasData: list.length > 0 };
+  });
+}
+
+/**
+ * Highest / average / lowest over the months that have any data, and last full month against the average of the
+ * full months before it (the running month is left out of the comparison).
+ */
+export function trendStats(series: { month: Date; minor: number; hasData: boolean }[]) {
+  const withData = series.filter((p) => p.hasData);
+  if (!withData.length) return null;
+  const highest = withData.reduce((a, p) => (p.minor > a.minor ? p : a));
+  const lowest = withData.reduce((a, p) => (p.minor < a.minor ? p : a));
+  const averageMinor = Math.round(withData.reduce((a, p) => a + p.minor, 0) / withData.length);
+  const full = series.slice(0, -1);
+  const last = full[full.length - 1];
+  const before = full.slice(0, -1).filter((p) => p.hasData);
+  let vsAverage: number | null = null;
+  if (last?.hasData && before.length >= 1) {
+    const avg = before.reduce((a, p) => a + p.minor, 0) / before.length;
+    vsAverage = avg === 0 ? null : (last.minor - avg) / Math.abs(avg);
+  }
+  return { highest, lowest, averageMinor, vsAverage, months: before.length };
 }
 
 export function goalsSummary(goals: Goal[], currency: string) {
@@ -245,4 +381,21 @@ export function alerts(data: FinanceData, now = new Date()): Alert[] {
     }
   if (on('expenseReminders') && sum.spentTodayMinor === 0) out.push({ id: 'remind', kind: 'expenseReminders', type: 'noExpenseToday' });
   return out;
+}
+
+export type BudgetTip = { type: 'over'; category: ExpenseCategory; overMinor: number } | { type: 'near'; category: ExpenseCategory; perDayMinor: number };
+
+/**
+ * Budget Analysis tip: the category furthest over its limit, otherwise (current month only) the category closest
+ * to its limit with what is left per day until the month ends, today included.
+ */
+export function budgetTip(bv: BudgetView, month: Date, now = new Date()): BudgetTip | null {
+  const limited = bv.rows.filter((r): r is BudgetRow & { limitMinor: number; ratio: number } => r.limitMinor != null && r.ratio != null);
+  const over = limited.filter((r) => r.ratio > 1).sort((a, b) => b.spentMinor - b.limitMinor - (a.spentMinor - a.limitMinor))[0];
+  if (over) return { type: 'over', category: over.category, overMinor: over.spentMinor - over.limitMinor };
+  if (!sameMonth(month, now)) return null;
+  const near = limited.filter((r) => r.ratio >= NEAR_LIMIT).sort((a, b) => b.ratio - a.ratio)[0];
+  if (!near) return null;
+  const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+  return { type: 'near', category: near.category, perDayMinor: Math.floor((near.limitMinor - near.spentMinor) / daysLeft) };
 }

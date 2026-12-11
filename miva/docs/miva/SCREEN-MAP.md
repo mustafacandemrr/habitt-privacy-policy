@@ -11,7 +11,7 @@ script "Miva" logo with heart, outline icons in tinted circles, pink pill primar
 | 3 | Add Transaction (Expense/Income/Transfer) | cat-finance-screenshots (2nd) | ui-collage has separate Add Income / Add Expense with quick-amount chips: pick one. |
 | 4 | Transaction History | cat-finance-screenshots (4th) | app-flow "Expense History" and ui-collage "Expenses" are close variants. |
 | 5 | Transaction Detail | ui-collage / app-flow | Edit + Delete. |
-| 6 | Stats: Overview / Categories / Trends | ui-collage (row 1 #7, row 2 #1–2) | Donut, line and bar charts must use real data (Anti-Slop: no fake charts). |
+| 6 | Stats: Overview / Categories / Category / Income vs Expenses / Comparisons / Budget Analysis / Monthly Report / Savings Rate / Date Range / Trends | latest/stats-dashboard.png; ui-collage (row 1 #7, row 2 #1–2) | Donut, line and bar charts must use real data (Anti-Slop: no fake charts). |
 | 7 | Category detail, Budget Analysis, Monthly Report | app-flow | Proposed extras; confirm scope. |
 | 8 | Savings | app-flow / ui-collage | Earlier savings-goals.png adds Quick Save; latest adds Vaults/Withdraw/History actions. |
 | 9 | Goal Detail, Withdraw, Vaults, Create Vault | app-flow / ui-collage | Goal Detail uses a photo header (Mt. Fuji); DESIGN-SYSTEM says icons, not photos, for goals → needs decision. |

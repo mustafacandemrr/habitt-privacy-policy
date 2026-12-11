@@ -13,7 +13,7 @@ import { StatTile } from '../components/StatTile';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
 import { Text } from '../components/Text';
 import { useFinance } from '../data/FinanceProvider';
-import { monthlyTrend, PERIODS, periodRange, periodStats, summarize, type Period } from '../data/summary';
+import { monthlyTrend, PERIODS, periodRange, periodStats, summarize } from '../data/summary';
 import type { CategoryId, FinanceData } from '../data/types';
 import { fill, useI18n } from '../i18n';
 import { formatMoney, formatMoneyShort, formatPercent } from '../lib/format';
@@ -49,7 +49,7 @@ export default function BalanceDetail() {
 function Ready({ data }: { data: FinanceData }) {
   const { s, locale } = useI18n();
   const [tab, setTab] = useState<Tab>('overview');
-  const [period, setPeriod] = useState<Period>('thisMonth');
+  const [period, setPeriod] = useState<(typeof PERIODS)[number]>('thisMonth');
   const sum = summarize(data);
   const currency = sum.currency;
   const st = useMemo(() => periodStats(data.transactions, currency, period), [data, currency, period]);

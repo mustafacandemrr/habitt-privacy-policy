@@ -1,40 +1,29 @@
 import { ChevronDown } from 'lucide-react-native';
-import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { PERIODS, type Period } from '../data/summary';
+import type { Period } from '../data/summary';
 import { useI18n } from '../i18n';
+import { periodLabel, pickPeriod } from '../lib/period';
 import { colors, elevation, fonts, radius, sizes, spacing } from '../theme/tokens';
-import { OptionList, Sheet } from './Sheet';
 import { Text } from './Text';
 
-/** Centered pill "This Month ⌄" that opens a period sheet (Stats references). */
+/** Centered pill "This Month ⌄" that opens Select Date Range (Stats references). */
 export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
-  const { s } = useI18n();
-  const [open, setOpen] = useState(false);
+  const { s, locale } = useI18n();
+  const label = periodLabel(value, s, locale);
   return (
     <View style={{ alignItems: 'center' }}>
       <Pressable
-        onPress={() => setOpen(true)}
+        onPress={() => pickPeriod(value, onChange)}
         accessibilityRole="button"
-        accessibilityLabel={`${s.stats.period}: ${s.periods[value]}`}
+        accessibilityLabel={`${s.stats.period}: ${label}`}
         style={({ pressed }) => [
-          { minHeight: sizes.minTouch - 4, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.surfaceBorder, paddingHorizontal: spacing.xl, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, opacity: pressed ? 0.8 : 1 },
+          { minHeight: sizes.minTouch - 4, maxWidth: '100%', borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.surfaceBorder, paddingHorizontal: spacing.xl, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, opacity: pressed ? 0.8 : 1 },
           elevation,
         ]}
       >
-        <Text variant="bodyStrong" style={{ fontFamily: fonts.semibold }}>{s.periods[value]}</Text>
+        <Text variant="bodyStrong" numberOfLines={1} style={{ fontFamily: fonts.semibold, flexShrink: 1 }}>{label}</Text>
         <ChevronDown size={18} strokeWidth={sizes.iconStroke} color={colors.text} />
       </Pressable>
-      <Sheet visible={open} onClose={() => setOpen(false)} title={s.stats.period}>
-        <OptionList
-          options={PERIODS.map((p) => ({ value: p, label: s.periods[p] }))}
-          value={value}
-          onSelect={(p) => {
-            onChange(p);
-            setOpen(false);
-          }}
-        />
-      </Sheet>
     </View>
   );
 }

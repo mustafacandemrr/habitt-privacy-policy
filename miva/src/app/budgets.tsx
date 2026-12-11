@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react-native';
+import { Lightbulb, Pencil } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,6 +6,7 @@ import { AmountInput } from '../components/AmountInput';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { CategoryProgress } from '../components/CategoryProgress';
+import { IconCircle } from '../components/IconCircle';
 import { DonutChart } from '../components/DonutChart';
 import { MonthStepper } from '../components/MonthStepper';
 import { ScreenHeader } from '../components/ScreenHeader';
@@ -13,7 +14,7 @@ import { Sheet } from '../components/Sheet';
 import { ErrorState, LoadingState } from '../components/States';
 import { FitText, Text } from '../components/Text';
 import { useFinance } from '../data/FinanceProvider';
-import { budgetView } from '../data/summary';
+import { budgetTip, budgetView } from '../data/summary';
 import type { ExpenseCategory, FinanceData } from '../data/types';
 import { fill, useI18n } from '../i18n';
 import { amountToInput, formatMoney, formatPercent, parseAmount } from '../lib/format';
@@ -55,6 +56,7 @@ function Ready({ data }: { data: FinanceData }) {
   const bv = useMemo(() => budgetView(data, month), [data, month]);
   const m = (v: number) => formatMoney(v, currency, locale);
   const over = bv.remainingMinor < 0;
+  const tip = budgetTip(bv, month);
 
   const open = (e: Editing) => {
     const current = e.target === 'total' ? data.budget.monthlyMinor : data.budget.categoryLimits?.[e.target];
@@ -142,6 +144,20 @@ function Ready({ data }: { data: FinanceData }) {
           />
         ))}
       </Card>
+
+      {tip ? (
+        <Card accessible style={{ padding: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <IconCircle icon={Lightbulb} tone="yellow" size={44} iconSize={22} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="bodyStrong">{s.statsx.budgetTip}</Text>
+            <Text variant="body" numeric style={{ color: colors.text }}>
+              {tip.type === 'over'
+                ? fill(s.statsx.tipOver, { category: s.categories[tip.category], over: m(tip.overMinor) })
+                : fill(s.statsx.tipNear, { category: s.categories[tip.category], perDay: m(tip.perDayMinor) })}
+            </Text>
+          </View>
+        </Card>
+      ) : null}
 
       <Sheet
         visible={editing != null}

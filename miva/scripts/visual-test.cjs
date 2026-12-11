@@ -116,6 +116,14 @@ async function audit(page, label) {
     ['settings-security', '/settings/security?state=fresh', 'Nothing is sent to a server.', 'Hiçbir veri sunucuya gönderilmez.'],
     ['settings-account', '/settings/account?state=fresh', 'Member since', 'Kullanım başlangıcı'],
     ['passcode', '/passcode?state=fresh', 'Create Passcode', 'Şifre Oluştur'],
+    ['categories', '/categories?state=fresh', 'Food & Drinks', 'Yeme & İçme'],
+    ['category', '/category/food?state=fresh', 'See All', 'Tümünü Gör'],
+    ['income-expenses', '/income-expenses?state=fresh', 'Net Balance', 'Net Bakiye'],
+    ['comparisons', '/comparisons?state=fresh', 'vs Last Month', 'Geçen Aya Göre'],
+    ['report', '/report?state=fresh', 'Share Report', 'Raporu Paylaş'],
+    ['savings-rate', '/savings-rate?state=fresh', 'How is it calculated?', 'Nasıl hesaplanır?'],
+    ['trends', '/trends?state=fresh', 'Highest', 'En Yüksek'],
+    ['date-range', '/date-range?state=fresh&value=custom:2026-12-01:2026-12-31', 'Start Date', 'Başlangıç Tarihi'],
   ];
   console.log('Screens × widths × languages');
   for (const [name, url, enWait, trWait] of screens) {
@@ -355,7 +363,9 @@ async function audit(page, label) {
     for (const t of ['$2,500.00', '$760.00', '$1,740.00', '69.6%', 'You saved $1,740.00 of your $2,500.00 income.']) if (!(await visible(page, t))) fail(`stats this month missing "${t}"`);
     ok('stats this month: income, expenses, saved, savings rate');
     await page.getByRole('button', { name: /^Period:/ }).click();
+    if (!(await heading(page, 'Select Date Range'))) fail('period pill did not open Select Date Range');
     await page.getByRole('radio', { name: 'Last Month' }).click();
+    await page.getByRole('button', { name: 'Apply' }).click();
     if (!(await page.locator('[aria-label="Period: Last Month"]').first().waitFor({ timeout: 3000 }).then(() => true, () => false))) fail('period did not change');
     for (const t of ['$400.00', '$12.99', '$387.01']) if (!(await visible(page, t))) fail(`stats last month missing "${t}"`);
     ok('period Last Month recalculates from real data');
@@ -365,6 +375,100 @@ async function audit(page, label) {
     const { ctx, page } = await open('/stats?state=empty');
     if (!(await visible(page, 'No expenses in this period.')) || !(await visible(page, 'Add income to see your savings rate.'))) fail('stats empty state');
     else ok('stats empty state');
+    await ctx.close();
+  }
+
+  console.log('Functional: stats detail screens');
+  {
+    const { ctx, page } = await open('/stats?state=fresh');
+    await visible(page, 'Spending Breakdown');
+    const back = async (marker = 'Spending Breakdown') => {
+      await page.locator('[aria-label="Back"]').last().click();
+      return visible(page, marker);
+    };
+    await page.locator('[aria-label="See All: Categories"]').locator('visible=true').first().click();
+    if (!(await heading(page, 'Categories')) || !(await visible(page, '$212.80'))) fail('See All did not open Categories');
+    else ok('Stats See All → Categories with real totals');
+    await page.locator('[aria-label^="Food & Drinks"]').locator('visible=true').first().click();
+    if (!(await heading(page, 'Food & Drinks')) || !(await visible(page, '28% of total expenses')) || !(await visible(page, 'Transactions (3)'))) fail('category detail');
+    else ok('Categories → Food & Drinks detail (share, 3 transactions)');
+    await page.locator('[aria-label="See All: Food & Drinks"]').locator('visible=true').first().click();
+    if (!(await heading(page, 'Transaction History'))) fail('category See All did not open history');
+    else ok('category See All → filtered history');
+    await back('See All');
+    await back('Food & Drinks');
+    await back();
+    await page.locator('[aria-label^="Shopping 24%"]').locator('visible=true').first().click();
+    if (!(await heading(page, 'Shopping'))) fail('donut legend row did not open category');
+    else ok('donut legend row → category detail');
+    await back();
+    await page.locator('[aria-label^="Income vs Expenses:"]').locator('visible=true').first().click();
+    if (!(await heading(page, 'Income vs Expenses')) || !(await visible(page, '$1,740.00'))) fail('tiles did not open Income vs Expenses');
+    else ok('stat tiles → Income vs Expenses (net balance)');
+    await back();
+    await page.locator('[aria-label^="Savings Rate 69.6%"]').locator('visible=true').first().click();
+    if (!(await heading(page, 'Savings Rate')) || !(await visible(page, '= $1,740.00 ÷ $2,500.00 × 100')) || !(await visible(page, '= 69.6%'))) fail('savings rate detail formula');
+    else ok('Savings Rate detail fills the formula with real values');
+    await back();
+    for (const [row, title, marker] of [['Comparisons', 'Comparisons', 'vs Last Month'], ['Budget Analysis', 'Monthly Budget', 'Category Budgets'], ['Monthly Report', 'Monthly Report', 'Total Income'], ['Trends', 'Trends', 'Highest']]) {
+      await page.getByRole('button', { name: row, exact: true }).locator('visible=true').first().click();
+      if (!(await heading(page, title)) || !(await visible(page, marker))) fail(`Reports → ${row}`);
+      else ok(`Reports → ${row}`);
+      await back();
+    }
+    // Custom range: start after end is refused, a valid range relabels the pill.
+    await page.getByRole('button', { name: /^Period:/ }).locator('visible=true').first().click();
+    await page.getByRole('radio', { name: 'Custom Range' }).click();
+    if (!(await visible(page, 'Start Date'))) fail('custom range fields missing');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    const n = new Date();
+    const f = (d, y) => d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', ...(y ? { year: 'numeric' } : {}) });
+    const want = `Period: ${f(new Date(n.getFullYear(), n.getMonth(), 1), false)} – ${f(new Date(n.getFullYear(), n.getMonth() + 1, 0), true)}`;
+    if (!(await page.locator(`[aria-label="${want}"]`).first().waitFor({ timeout: 3000 }).then(() => true, () => false))) fail(`custom range label, expected "${want}"`);
+    else ok(`custom range applied (${want})`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/comparisons?state=fresh');
+    await visible(page, 'vs Last Month');
+    await page.getByRole('tab', { name: 'Yearly' }).click();
+    if (!(await visible(page, 'vs Last Year'))) fail('comparisons yearly');
+    else ok('comparisons Monthly → Yearly');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/report?state=fresh');
+    await visible(page, 'Share Report');
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    if (!(await visible(page, 'Your November Summary')) || !(await visible(page, '$12.99'))) fail('report previous month');
+    else ok('report steps to November with that month\'s figures');
+    const dl = page.waitForEvent('download', { timeout: 4000 }).catch(() => null);
+    await page.getByRole('button', { name: 'Share Report' }).click();
+    const file = await dl;
+    if (!file || !(await visible(page, 'Report downloaded.'))) fail('report share/download');
+    else ok(`report downloaded as ${file.suggestedFilename()}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/trends?state=fresh');
+    await visible(page, 'Highest');
+    await page.getByRole('tab', { name: 'Income' }).click();
+    await page.getByRole('tab', { name: 'Last 12 Months' }).click();
+    if (!(await visible(page, '$2,500'))) fail('trends income 12 months');
+    else ok('trends Income · 12 months');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/budgets?state=fresh');
+    await visible(page, 'Category Budgets');
+    await page.locator('[aria-label^="Shopping"]').locator('visible=true').first().click();
+    await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('200');
+    await page.getByRole('button', { name: 'Save' }).click();
+    const now = new Date();
+    const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+    const perDay = '$' + (Math.floor(1760 / daysLeft) / 100).toFixed(2);
+    if (!(await visible(page, `You’re close to your Shopping budget. Keep it under ${perDay} a day for the rest of the month.`))) fail(`budget tip (near) missing (${perDay})`);
+    else ok(`budget tip (near): ${perDay} a day`);
     await ctx.close();
   }
 
@@ -463,6 +567,8 @@ async function audit(page, label) {
     await page.getByRole('button', { name: 'Save' }).click();
     if (!(await visible(page, '$212.80 / $200.00')) || !(await visible(page, '106%'))) fail('category limit not updated');
     else ok('edit Food & Drinks limit → over limit 106%');
+    if (!(await visible(page, 'Food & Drinks is $12.80 over its limit this month.'))) fail('budget tip (over) missing');
+    else ok('budget tip names the category over its limit');
     await page.locator('[aria-label^="Personal Care"]').first().click();
     await amt.fill('50');
     await page.getByRole('button', { name: 'Save' }).click();

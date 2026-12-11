@@ -106,3 +106,20 @@ export function amountToInput(minor: number, locale: string) {
   const v = (Math.abs(minor) / 100).toFixed(2).replace(/\.00$/, '');
   return v.replace('.', dec);
 }
+
+/** Signed relative change, "+8%" / "-12%" / "0%". */
+export function formatChange(ratio: number, locale: string) {
+  const text = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(Math.abs(ratio));
+  return ratio > 0 ? `+${text}` : ratio < 0 ? `-${text}` : text;
+}
+
+/** Savings-rate style percentage with one decimal, "12.0%". */
+export function formatRate(ratio: number, locale: string) {
+  return new Intl.NumberFormat(locale, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(ratio);
+}
+
+/** Signed number with one decimal for percentage points, "+3.5". */
+export function formatPoints(points: number, locale: string) {
+  const text = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(points));
+  return points > 0 ? `+${text}` : points < 0 ? `-${text}` : text;
+}
