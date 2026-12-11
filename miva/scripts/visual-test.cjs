@@ -98,7 +98,7 @@ async function audit(page, label) {
     ['edit', '/edit-transaction/t1?state=fresh', 'Save Changes', 'Değişiklikleri Kaydet'],
     ['stats', '/stats?state=fresh', 'Spending Breakdown', 'Harcama Dağılımı'],
     ['savings', '/savings?state=fresh', 'My Savings Goals', 'Birikim Hedeflerim'],
-    ['profile', '/profile?state=fresh', 'Help & Support', 'Yardım ve Destek'],
+    ['profile', '/profile?state=fresh&plus=free', 'Help & Support', 'Yardım ve Destek'],
     ['balance', '/balance?state=fresh', 'Category Breakdown', 'Harcama Dağılımı'],
     ['budgets', '/budgets?state=fresh', 'Category Budgets', 'Kategori Bütçeleri'],
     ['daily', '/daily-limit?state=fresh', 'Last 7 Days', 'Son 7 Gün'],
@@ -112,7 +112,7 @@ async function audit(page, label) {
     ['settings-preferences', '/settings/preferences?state=fresh', 'App Appearance', 'Uygulama Görünümü'],
     ['settings-data', '/settings/data?state=fresh', 'Export as CSV', 'CSV Olarak Dışa Aktar'],
     ['settings-help', '/settings/help?state=fresh', 'About Miva', 'Miva Hakkında'],
-    ['settings-plan', '/settings/plan?state=fresh', 'Current Plan', 'Mevcut Plan'],
+    ['settings-plan', '/settings/plan?state=fresh&plus=free', 'Current Plan', 'Mevcut Plan'],
     ['settings-security', '/settings/security?state=fresh', 'Nothing is sent to a server.', 'Hiçbir veri sunucuya gönderilmez.'],
     ['settings-account', '/settings/account?state=fresh', 'Member since', 'Kullanım başlangıcı'],
     ['passcode', '/passcode?state=fresh', 'Create Passcode', 'Şifre Oluştur'],
@@ -610,7 +610,7 @@ async function audit(page, label) {
 
   console.log('Functional: profile');
   {
-    const { ctx, page } = await open('/profile?state=fresh');
+    const { ctx, page } = await open('/profile?state=fresh&plus=free');
     await visible(page, 'Help & Support');
     for (const t of ['Alex', 'Free Plan', '3', '$3,850', '128', 'Free']) if (!(await visible(page, t))) fail(`profile missing "${t}"`);
     ok('profile header and tiles (3 goals, $3,850 saved, 128 days)');
@@ -624,7 +624,7 @@ async function audit(page, label) {
     await ctx.close();
   }
   {
-    const { ctx, page } = await open('/profile?state=fresh&lang=tr', { locale: 'tr-TR' });
+    const { ctx, page } = await open('/profile?state=fresh&plus=free&lang=tr', { locale: 'tr-TR' });
     for (const t of ['Ücretsiz Plan', '₺3.850', 'Yardım ve Destek']) if (!(await visible(page, t))) fail(`TR profile missing "${t}"`);
     ok('TR profile');
     await ctx.close();
@@ -840,7 +840,7 @@ async function audit(page, label) {
 
   console.log('Functional: profile and settings');
   {
-    const { ctx, page } = await open('/profile?state=fresh');
+    const { ctx, page } = await open('/profile?state=fresh&plus=free');
     await visible(page, 'Free Plan');
     await page.locator('[aria-label="Edit Profile"]').first().click();
     await visible(page, 'Name');
