@@ -1,3 +1,5 @@
 {
-  "NSFaceIDUsageDescription": "Miva usa Face ID para desbloquear la app en lugar de tu código."
+  "ios": {
+    "NSFaceIDUsageDescription": "Miva usa Face ID para desbloquear la app en lugar de tu código."
+  }
 }

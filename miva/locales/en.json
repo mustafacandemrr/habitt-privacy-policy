@@ -1,3 +1,5 @@
 {
-  "NSFaceIDUsageDescription": "Miva uses Face ID to unlock the app instead of your passcode."
+  "ios": {
+    "NSFaceIDUsageDescription": "Miva uses Face ID to unlock the app instead of your passcode."
+  }
 }

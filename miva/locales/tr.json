@@ -1,3 +1,5 @@
 {
-  "NSFaceIDUsageDescription": "Miva, şifren yerine Face ID ile uygulamanın kilidini açar."
+  "ios": {
+    "NSFaceIDUsageDescription": "Miva, şifren yerine Face ID ile uygulamanın kilidini açar."
+  }
 }

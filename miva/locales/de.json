@@ -1,3 +1,5 @@
 {
-  "NSFaceIDUsageDescription": "Miva nutzt Face ID, um die App statt mit deinem Code zu entsperren."
+  "ios": {
+    "NSFaceIDUsageDescription": "Miva nutzt Face ID, um die App statt mit deinem Code zu entsperren."
+  }
 }
