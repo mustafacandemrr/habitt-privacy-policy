@@ -308,6 +308,31 @@ export const de: Strings = {
     save: 'Speichern',
     nameRequired: 'Gib deinen Namen ein.',
   },
+  lock: {
+    title: 'Code eingeben',
+    subtitle: 'Gib deinen 4-stelligen Miva-Code ein.',
+    wrong: 'Falscher Code. Noch {n} Versuche.',
+    wait: 'Zu viele Versuche. Versuche es in {s} s erneut.',
+    forgot: 'Code vergessen?',
+    resetTitle: 'Miva zurücksetzen?',
+    resetBody: 'Ohne den Code kommst du nur wieder hinein, wenn du alle Daten auf diesem Gerät löschst. Das kann nicht rückgängig gemacht werden.',
+    reset: 'Daten löschen und entsperren',
+    delete: 'Löschen',
+    dots: '{n} von 4 Ziffern eingegeben',
+    setTitle: 'Code erstellen',
+    setBody: 'Wähle einen 4-stelligen Code.',
+    confirmTitle: 'Code bestätigen',
+    confirmBody: 'Gib denselben Code noch einmal ein.',
+    mismatch: 'Die Codes stimmen nicht überein. Versuche es erneut.',
+    currentTitle: 'Aktueller Code',
+    currentBody: 'Gib deinen aktuellen Code ein.',
+    newTitle: 'Neuer Code',
+    wrongCurrent: 'Falscher Code. Versuche es erneut.',
+    appPasscode: 'App-Code',
+    appPasscodeBody: 'Beim Öffnen von Miva nach dem Code fragen',
+    change: 'Code ändern',
+    note: 'Miva fragt beim Öffnen und nach mehr als 30 Sekunden im Hintergrund nach dem Code. Er wird nur auf diesem Gerät im sicheren Speicher des Handys abgelegt.',
+  },
   settings: {
     account: {
       name: 'Name',
@@ -350,7 +375,7 @@ export const de: Strings = {
     },
     security: {
       intro: 'Deine Daten bleiben auf diesem Gerät.',
-      points: ['Kein Konto und kein Passwort nötig.', 'Es wird nichts an einen Server gesendet.', 'App-Sperre und biometrische Anmeldung gibt es noch nicht.'],
+      points: ['Kein Konto nötig.', 'Es wird nichts an einen Server gesendet.', 'Entsperren mit Face ID oder Fingerabdruck gibt es noch nicht.'],
     },
     help: {
       faqs: 'Häufige Fragen',
@@ -379,5 +404,6 @@ export const de: Strings = {
     addMoney: 'Einzahlen',
     savingsHistory: 'Sparverlauf',
     editProfile: 'Profil bearbeiten',
+    passcode: 'App-Code',
   },
 };

@@ -309,6 +309,31 @@ export const en = {
     save: 'Save',
     nameRequired: 'Enter your name.',
   },
+  lock: {
+    title: 'Enter Passcode',
+    subtitle: 'Enter your 4-digit Miva passcode.',
+    wrong: 'Wrong passcode. {n} tries left.',
+    wait: 'Too many tries. Try again in {s} s.',
+    forgot: 'Forgot passcode?',
+    resetTitle: 'Reset Miva?',
+    resetBody: 'Without the passcode, the only way back in is to delete all data on this device. This cannot be undone.',
+    reset: 'Delete Data and Unlock',
+    delete: 'Delete',
+    dots: '{n} of 4 digits entered',
+    setTitle: 'Create Passcode',
+    setBody: 'Choose a 4-digit passcode.',
+    confirmTitle: 'Confirm Passcode',
+    confirmBody: 'Enter the same passcode again.',
+    mismatch: 'Passcodes did not match. Try again.',
+    currentTitle: 'Current Passcode',
+    currentBody: 'Enter your current passcode.',
+    newTitle: 'New Passcode',
+    wrongCurrent: 'Wrong passcode. Try again.',
+    appPasscode: 'App Passcode',
+    appPasscodeBody: 'Ask for a passcode when Miva opens',
+    change: 'Change Passcode',
+    note: 'Miva asks for the passcode when it opens and when you come back after 30 seconds. It is stored only on this device, in the phone’s secure storage.',
+  },
   settings: {
     account: {
       name: 'Name',
@@ -351,7 +376,7 @@ export const en = {
     },
     security: {
       intro: 'Your data stays on this device.',
-      points: ['No account or password is needed.', 'Nothing is sent to a server.', 'App lock and biometric login are not available yet.'],
+      points: ['No account is needed.', 'Nothing is sent to a server.', 'Face ID and fingerprint unlock are not available yet.'],
     },
     help: {
       faqs: 'FAQs',
@@ -380,6 +405,7 @@ export const en = {
     addMoney: 'Add Savings',
     savingsHistory: 'Savings History',
     editProfile: 'Edit Profile',
+    passcode: 'Passcode',
   },
 };
 
@@ -692,6 +718,31 @@ export const tr: Strings = {
     save: 'Kaydet',
     nameRequired: 'Adını gir.',
   },
+  lock: {
+    title: 'Şifreni Gir',
+    subtitle: '4 haneli Miva şifreni gir.',
+    wrong: 'Şifre yanlış. {n} deneme hakkın kaldı.',
+    wait: 'Çok fazla deneme. {s} sn sonra tekrar dene.',
+    forgot: 'Şifremi unuttum',
+    resetTitle: 'Miva sıfırlansın mı?',
+    resetBody: 'Şifre olmadan uygulamaya girmenin tek yolu bu cihazdaki tüm verileri silmek. Bu işlem geri alınamaz.',
+    reset: 'Verileri Sil ve Aç',
+    delete: 'Sil',
+    dots: '4 haneden {n} tanesi girildi',
+    setTitle: 'Şifre Oluştur',
+    setBody: '4 haneli bir şifre belirle.',
+    confirmTitle: 'Şifreyi Onayla',
+    confirmBody: 'Aynı şifreyi tekrar gir.',
+    mismatch: 'Şifreler eşleşmedi. Tekrar dene.',
+    currentTitle: 'Mevcut Şifre',
+    currentBody: 'Mevcut şifreni gir.',
+    newTitle: 'Yeni Şifre',
+    wrongCurrent: 'Şifre yanlış. Tekrar dene.',
+    appPasscode: 'Uygulama Şifresi',
+    appPasscodeBody: 'Miva açılırken şifre sor',
+    change: 'Şifreyi Değiştir',
+    note: 'Miva açılırken ve uygulamaya 30 saniyeden sonra döndüğünde şifre sorar. Şifre yalnızca bu cihazda, telefonun güvenli deposunda saklanır.',
+  },
   settings: {
     account: {
       name: 'Ad',
@@ -734,7 +785,7 @@ export const tr: Strings = {
     },
     security: {
       intro: 'Verilerin bu cihazda kalır.',
-      points: ['Hesap veya şifre gerekmez.', 'Hiçbir veri sunucuya gönderilmez.', 'Uygulama kilidi ve biyometrik giriş henüz yok.'],
+      points: ['Hesap açman gerekmez.', 'Hiçbir veri sunucuya gönderilmez.', 'Face ID ve parmak izi ile giriş henüz yok.'],
     },
     help: {
       faqs: 'Sık Sorulan Sorular',
@@ -763,5 +814,6 @@ export const tr: Strings = {
     addMoney: 'Birikim Ekle',
     savingsHistory: 'Birikim Geçmişi',
     editProfile: 'Profili Düzenle',
+    passcode: 'Uygulama Şifresi',
   },
 };

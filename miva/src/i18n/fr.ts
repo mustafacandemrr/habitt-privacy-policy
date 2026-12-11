@@ -308,6 +308,31 @@ export const fr: Strings = {
     save: 'Enregistrer',
     nameRequired: 'Saisissez votre nom.',
   },
+  lock: {
+    title: 'Saisissez le code',
+    subtitle: 'Saisissez votre code Miva à 4 chiffres.',
+    wrong: 'Code incorrect. Encore {n} essais.',
+    wait: 'Trop d’essais. Réessayez dans {s} s.',
+    forgot: 'Code oublié ?',
+    resetTitle: 'Réinitialiser Miva ?',
+    resetBody: 'Sans le code, le seul moyen d’entrer est de supprimer toutes les données de cet appareil. Cette action est irréversible.',
+    reset: 'Supprimer les données et déverrouiller',
+    delete: 'Effacer',
+    dots: '{n} chiffres sur 4 saisis',
+    setTitle: 'Créer un code',
+    setBody: 'Choisissez un code à 4 chiffres.',
+    confirmTitle: 'Confirmer le code',
+    confirmBody: 'Saisissez à nouveau le même code.',
+    mismatch: 'Les codes ne correspondent pas. Réessayez.',
+    currentTitle: 'Code actuel',
+    currentBody: 'Saisissez votre code actuel.',
+    newTitle: 'Nouveau code',
+    wrongCurrent: 'Code incorrect. Réessayez.',
+    appPasscode: 'Code de l’app',
+    appPasscodeBody: 'Demander un code à l’ouverture de Miva',
+    change: 'Modifier le code',
+    note: 'Miva demande le code à l’ouverture et quand vous revenez après 30 secondes. Il est stocké uniquement sur cet appareil, dans le stockage sécurisé du téléphone.',
+  },
   settings: {
     account: {
       name: 'Nom',
@@ -350,7 +375,7 @@ export const fr: Strings = {
     },
     security: {
       intro: 'Vos données restent sur cet appareil.',
-      points: ['Aucun compte ni mot de passe n’est nécessaire.', 'Rien n’est envoyé à un serveur.', 'Le verrouillage de l’app et la connexion biométrique ne sont pas encore disponibles.'],
+      points: ['Aucun compte n’est nécessaire.', 'Rien n’est envoyé à un serveur.', 'Le déverrouillage par Face ID ou empreinte n’est pas encore disponible.'],
     },
     help: {
       faqs: 'FAQ',
@@ -379,5 +404,6 @@ export const fr: Strings = {
     addMoney: 'Épargner',
     savingsHistory: 'Historique de l’épargne',
     editProfile: 'Modifier le profil',
+    passcode: 'Code de l’app',
   },
 };

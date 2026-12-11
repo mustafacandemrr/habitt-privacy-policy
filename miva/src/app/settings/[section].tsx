@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
-  Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileSpreadsheet, Globe, HardDrive, Info, Lock, Palette, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
+  Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileSpreadsheet, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Image, Platform, Pressable, ScrollView, Share, View } from 'react-native';
@@ -10,7 +10,7 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { IconCircle } from '../../components/IconCircle';
 import { MenuRow } from '../../components/MenuRow';
-import { NotificationItem } from '../../components/NotificationRow';
+import { NotificationItem, NotificationToggle } from '../../components/NotificationRow';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { OptionList, Sheet } from '../../components/Sheet';
 import { ErrorState, LoadingState } from '../../components/States';
@@ -19,6 +19,7 @@ import { useFinance } from '../../data/FinanceProvider';
 import type { FinanceData } from '../../data/types';
 import { fill, LANG_CODES, useI18n, type Lang } from '../../i18n';
 import { currencyAffix } from '../../lib/format';
+import { useAppLock } from '../../lock/AppLock';
 import { mascots } from '../../theme/mascots';
 import { colors, fonts, fontSize, radius, sizes, spacing } from '../../theme/tokens';
 
@@ -214,10 +215,26 @@ function DataBackup({ data }: { data: FinanceData }) {
 function Security() {
   const { s } = useI18n();
   const sec = s.settings.security;
-  const icons = [UserRound, ServerOff, Lock];
+  const { enabled } = useAppLock();
+  const icons = [UserRound, ServerOff, Fingerprint];
   return (
     <>
       <Intro icon={ShieldCheck} tone="violet" text={sec.intro} />
+      {/* App passcode: the switch opens the passcode screen (create, or confirm the current one to turn it off). */}
+      <NotificationToggle
+        icon={KeyRound}
+        tone="pink"
+        title={s.lock.appPasscode}
+        body={s.lock.appPasscodeBody}
+        value={!!enabled}
+        onChange={(on) => router.push({ pathname: '/passcode', params: { mode: on ? 'set' : 'off' } })}
+      />
+      {enabled ? (
+        <List>
+          <MenuRow icon={Lock} label={s.lock.change} onPress={() => router.push({ pathname: '/passcode', params: { mode: 'change' } })} showDivider={false} />
+        </List>
+      ) : null}
+      <Text variant="caption" style={{ paddingHorizontal: spacing.xs }}>{s.lock.note}</Text>
       <List>
         {sec.points.map((p, i) => (
           <MenuRow key={p} icon={icons[i] ?? Info} label={p} showDivider={i < sec.points.length - 1} />

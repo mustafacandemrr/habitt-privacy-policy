@@ -308,6 +308,31 @@ export const pt: Strings = {
     save: 'Salvar',
     nameRequired: 'Informe seu nome.',
   },
+  lock: {
+    title: 'Digite a senha',
+    subtitle: 'Digite sua senha de 4 dígitos do Miva.',
+    wrong: 'Senha incorreta. Restam {n} tentativas.',
+    wait: 'Muitas tentativas. Tente de novo em {s} s.',
+    forgot: 'Esqueceu a senha?',
+    resetTitle: 'Redefinir o Miva?',
+    resetBody: 'Sem a senha, a única forma de entrar é excluir todos os dados deste aparelho. Isso não pode ser desfeito.',
+    reset: 'Excluir dados e desbloquear',
+    delete: 'Apagar',
+    dots: '{n} de 4 dígitos digitados',
+    setTitle: 'Criar senha',
+    setBody: 'Escolha uma senha de 4 dígitos.',
+    confirmTitle: 'Confirmar senha',
+    confirmBody: 'Digite a mesma senha novamente.',
+    mismatch: 'As senhas não coincidem. Tente de novo.',
+    currentTitle: 'Senha atual',
+    currentBody: 'Digite sua senha atual.',
+    newTitle: 'Nova senha',
+    wrongCurrent: 'Senha incorreta. Tente de novo.',
+    appPasscode: 'Senha do app',
+    appPasscodeBody: 'Pedir senha ao abrir o Miva',
+    change: 'Alterar senha',
+    note: 'O Miva pede a senha ao abrir e quando você volta depois de 30 segundos. Ela fica salva só neste aparelho, no armazenamento seguro do celular.',
+  },
   settings: {
     account: {
       name: 'Nome',
@@ -350,7 +375,7 @@ export const pt: Strings = {
     },
     security: {
       intro: 'Seus dados ficam neste aparelho.',
-      points: ['Não é preciso conta nem senha.', 'Nada é enviado para um servidor.', 'Bloqueio do app e login por biometria ainda não estão disponíveis.'],
+      points: ['Não é preciso criar conta.', 'Nada é enviado para um servidor.', 'Desbloqueio com Face ID ou digital ainda não está disponível.'],
     },
     help: {
       faqs: 'Perguntas frequentes',
@@ -379,5 +404,6 @@ export const pt: Strings = {
     addMoney: 'Guardar dinheiro',
     savingsHistory: 'Histórico de economias',
     editProfile: 'Editar perfil',
+    passcode: 'Senha do app',
   },
 };

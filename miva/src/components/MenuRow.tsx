@@ -1,6 +1,7 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { colors, fonts, fontSize, radius, sizes, spacing } from '../theme/tokens';
+import { shrinkToFit } from './BalanceSummary';
 import { Text } from './Text';
 
 /**
@@ -24,7 +25,7 @@ export function MenuRow({ icon: Icon, label, badge, value, onPress, showDivider 
           <Text variant="captionStrong" style={{ color: colors.accentText, fontFamily: fonts.semibold }}>{badge}</Text>
         </View>
       ) : null}
-      {value ? <Text variant="body" numeric numberOfLines={1} style={{ flexShrink: 1, textAlign: 'right' }}>{value}</Text> : null}
+      {value ? <Text variant="body" numeric numberOfLines={1} {...shrinkToFit} style={{ flexShrink: 0, maxWidth: '55%', textAlign: 'right' }}>{value}</Text> : null}
       {onPress ? <ChevronRight size={sizes.icon} strokeWidth={sizes.iconStroke} color={colors.text} /> : null}
     </Pressable>
   );

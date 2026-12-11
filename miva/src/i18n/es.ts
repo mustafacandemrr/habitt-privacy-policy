@@ -308,6 +308,31 @@ export const es: Strings = {
     save: 'Guardar',
     nameRequired: 'Introduce tu nombre.',
   },
+  lock: {
+    title: 'Introduce el código',
+    subtitle: 'Introduce tu código de Miva de 4 dígitos.',
+    wrong: 'Código incorrecto. Te quedan {n} intentos.',
+    wait: 'Demasiados intentos. Vuelve a intentarlo en {s} s.',
+    forgot: '¿Has olvidado el código?',
+    resetTitle: '¿Restablecer Miva?',
+    resetBody: 'Sin el código, la única forma de entrar es eliminar todos los datos de este dispositivo. No se puede deshacer.',
+    reset: 'Eliminar datos y desbloquear',
+    delete: 'Borrar',
+    dots: '{n} de 4 dígitos introducidos',
+    setTitle: 'Crear código',
+    setBody: 'Elige un código de 4 dígitos.',
+    confirmTitle: 'Confirmar código',
+    confirmBody: 'Introduce el mismo código otra vez.',
+    mismatch: 'Los códigos no coinciden. Inténtalo de nuevo.',
+    currentTitle: 'Código actual',
+    currentBody: 'Introduce tu código actual.',
+    newTitle: 'Nuevo código',
+    wrongCurrent: 'Código incorrecto. Inténtalo de nuevo.',
+    appPasscode: 'Código de la app',
+    appPasscodeBody: 'Pedir un código al abrir Miva',
+    change: 'Cambiar código',
+    note: 'Miva pide el código al abrirse y al volver después de 30 segundos. Solo se guarda en este dispositivo, en el almacenamiento seguro del teléfono.',
+  },
   settings: {
     account: {
       name: 'Nombre',
@@ -350,7 +375,7 @@ export const es: Strings = {
     },
     security: {
       intro: 'Tus datos se quedan en este dispositivo.',
-      points: ['No necesitas cuenta ni contraseña.', 'No se envía nada a ningún servidor.', 'El bloqueo de la app y el acceso biométrico aún no están disponibles.'],
+      points: ['No necesitas crear una cuenta.', 'No se envía nada a ningún servidor.', 'El desbloqueo con Face ID o huella aún no está disponible.'],
     },
     help: {
       faqs: 'Preguntas frecuentes',
@@ -379,5 +404,6 @@ export const es: Strings = {
     addMoney: 'Añadir ahorro',
     savingsHistory: 'Historial de ahorro',
     editProfile: 'Editar perfil',
+    passcode: 'Código de la app',
   },
 };

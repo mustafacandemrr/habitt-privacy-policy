@@ -41,7 +41,8 @@
             "de"
           ]
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "scheme": "miva",
     "owner": "mustafa.can388",

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text as RNText, View, type TextProps, type TextStyle } from 'react-native';
+import { Text as RNText, useWindowDimensions, View, type TextProps, type TextStyle } from 'react-native';
 import { colors, fonts, fontSize, numeric } from '../theme/tokens';
 
 type Variant = 'display' | 'heading' | 'title' | 'body' | 'bodyStrong' | 'caption' | 'captionStrong';
@@ -24,10 +24,11 @@ export function Text({ variant = 'body', numeric: isNumeric, style, ...rest }: T
  */
 export function FitText({ children, max, min = 11, variant = 'title', style, align = 'left' }: { children: string; max: number; min?: number; variant?: Variant; style?: TextStyle; align?: 'left' | 'center' }) {
   const [w, setW] = useState(0);
-  const size = w ? Math.max(min, Math.min(max, Math.floor(w / (children.length * 0.6)))) : max;
+  const { fontScale } = useWindowDimensions();
+  const size = w ? Math.max(min, Math.min(max, Math.floor(w / (children.length * 0.6 * fontScale)))) : max;
   return (
     <View style={{ alignSelf: 'stretch' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <Text variant={variant} numeric numberOfLines={1} style={[{ fontSize: size, lineHeight: Math.round(size * 1.35), textAlign: align }, style]}>{children}</Text>
+      <Text variant={variant} numeric numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={[{ fontSize: size, lineHeight: Math.round(size * 1.35), textAlign: align }, style]}>{children}</Text>
     </View>
   );
 }

@@ -2,6 +2,8 @@
  * Single token source for Miva (mirrors docs/miva/tokens.json).
  * Do not add per-screen colors or sizes; extend this file instead.
  */
+import { Platform } from 'react-native';
+
 export const colors = {
   background: '#FCE7F0',
   surface: '#FEF1F6',
@@ -71,6 +73,9 @@ export const sizes = {
   categoryTile: 64,
   buttonHeight: 52,
   inputHeight: 48,
+  /** Passcode keypad key (round, surface) and entry dot. */
+  pinKey: 68,
+  pinDot: 14,
 } as const;
 
 /** One subtle elevation used by every surface (Anti-Slop: no stacked/glow shadows). */
@@ -82,5 +87,8 @@ export const elevation = {
   elevation: 2,
 } as const;
 
-/** Tabular numerals for every amount. */
-export const numeric = { fontVariant: ['tabular-nums'] as ('tabular-nums')[] };
+/**
+ * Tabular numerals for every amount. Not on Android: there `fontVariant` with a custom font makes React Native
+ * measure the text too narrow, so amounts were clipped or overflowed on phones (seen 2026-12-11).
+ */
+export const numeric = Platform.OS === 'android' ? {} : { fontVariant: ['tabular-nums'] as ('tabular-nums')[] };

@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FinanceProvider } from '../data/FinanceProvider';
 import { I18nProvider } from '../i18n';
+import { AppLockProvider } from '../lock/AppLock';
 import { colors } from '../theme/tokens';
 
 export default function RootLayout() {
@@ -22,8 +23,10 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <I18nProvider>
       <FinanceProvider>
+      <AppLockProvider>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      </AppLockProvider>
       </FinanceProvider>
       </I18nProvider>
     </SafeAreaProvider>

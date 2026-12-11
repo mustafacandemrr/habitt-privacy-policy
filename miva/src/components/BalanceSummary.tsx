@@ -13,10 +13,14 @@ import { Text } from './Text';
  * Big amounts must stay on one line: shrink to the measured column width instead of wrapping or clipping
  * (react-native-web has no adjustsFontSizeToFit). ≈0.6 em per glyph for Figtree bold tabular digits.
  */
-export function fitSize(text: string, width: number, max: number = fontSize.display) {
+export function fitSize(text: string, width: number, max: number = fontSize.display, fontScale = 1) {
   if (!width) return max;
-  return Math.max(fontSize.title, Math.min(max, Math.floor(width / (text.length * 0.6))));
+  // The phone's text-size setting multiplies every font size, so divide it back out.
+  return Math.max(fontSize.title, Math.min(max, Math.floor(width / (text.length * 0.6 * fontScale))));
 }
+
+/** Native safety net: iOS and Android shrink one-line text that still does not fit (web ignores these props). */
+export const shrinkToFit = { adjustsFontSizeToFit: true, minimumFontScale: 0.5 } as const;
 
 /**
  * Big amount card with "of …" line, progress and a mascot on the right.
@@ -29,9 +33,9 @@ export function BalanceSummary({ availableMinor, budgetMinor, ratio, currency, l
   const of = fill(ofTemplate ?? s.home.ofBudget, { amount: formatMoney(budgetMinor, currency, locale) });
   const pct = formatPercent(ratio, locale);
   const [colWidth, setColWidth] = useState(0);
-  const size = fitSize(amount, colWidth);
   // Narrow windows (small phones, large text, zoom): shrink the mascot so money never truncates.
   const { width, fontScale } = useWindowDimensions();
+  const size = fitSize(amount, colWidth, fontSize.display, fontScale);
   const compact = width / fontScale < 370;
   const a11y = `${title} ${amount}, ${of}, ${pct}`;
   const card = (
@@ -42,6 +46,7 @@ export function BalanceSummary({ availableMinor, budgetMinor, ratio, currency, l
           variant="display"
           numeric
           numberOfLines={1}
+          {...shrinkToFit}
           style={[{ fontSize: size, lineHeight: size + 8 }, availableMinor < 0 ? { color: colors.error } : null]}
         >
           {amount}

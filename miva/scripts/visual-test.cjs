@@ -115,6 +115,7 @@ async function audit(page, label) {
     ['settings-plan', '/settings/plan?state=fresh', 'Current Plan', 'Mevcut Plan'],
     ['settings-security', '/settings/security?state=fresh', 'Nothing is sent to a server.', 'Hiçbir veri sunucuya gönderilmez.'],
     ['settings-account', '/settings/account?state=fresh', 'Member since', 'Kullanım başlangıcı'],
+    ['passcode', '/passcode?state=fresh', 'Create Passcode', 'Şifre Oluştur'],
   ];
   console.log('Screens × widths × languages');
   for (const [name, url, enWait, trWait] of screens) {
@@ -670,6 +671,79 @@ async function audit(page, label) {
     await page.getByRole('button', { name: 'Where is my data stored?' }).click();
     if (!(await visible(page, 'Only on this device. Miva has no server and no account.')) || !(await visible(page, 'Version 1.0.0'))) fail('help FAQ / version');
     else ok('help: FAQ expands, version shown');
+    await ctx.close();
+  }
+
+  console.log('Functional: app passcode');
+  {
+    const { ctx, page } = await open('/settings/security?state=fresh');
+    const type = async (pin) => { for (const d of pin) await page.getByRole('button', { name: d, exact: true }).last().click(); await page.waitForTimeout(250); };
+    const gone = (text) => page.getByText(text, { exact: true }).waitFor({ state: 'hidden', timeout: 4000 }).then(() => true, () => false);
+    await visible(page, 'App Passcode');
+    if (await visible(page, 'Change Passcode')) fail('passcode: "Change Passcode" shown before a passcode exists');
+    await page.getByRole('switch', { name: 'App Passcode' }).click();
+    if (!(await visible(page, 'Create Passcode'))) fail('passcode: create screen did not open');
+    await type('1234');
+    if (!(await visible(page, 'Confirm Passcode'))) fail('passcode: confirm step missing');
+    await type('1235');
+    if (!(await visible(page, 'Passcodes did not match. Try again.'))) fail('passcode: mismatch not rejected');
+    else ok('passcode: mismatching confirmation rejected');
+    await type('1234');
+    await type('1234');
+    if (!(await visible(page, 'Change Passcode'))) fail('passcode: not turned on');
+    else ok('passcode: created, Security shows "Change Passcode"');
+    await page.reload();
+    if (!(await visible(page, 'Enter Passcode'))) fail('passcode: lock screen not shown after reopening');
+    await type('0000');
+    if (!(await visible(page, 'Wrong passcode. 4 tries left.'))) fail('passcode: wrong code not rejected');
+    else ok('passcode: wrong code rejected (4 tries left)');
+    await type('1234');
+    if (!(await gone('Enter Passcode'))) fail('passcode: right code did not unlock');
+    else ok('passcode: lock screen on reopen, right code unlocks');
+    await page.locator('[aria-label="Change Passcode"]').click();
+    await type('9999');
+    if (!(await visible(page, 'Wrong passcode. Try again.'))) fail('passcode: change accepted a wrong current code');
+    await type('1234');
+    await type('5678');
+    await type('5678');
+    await visible(page, 'Change Passcode');
+    await page.reload();
+    await visible(page, 'Enter Passcode');
+    await type('5678');
+    if (!(await gone('Enter Passcode'))) fail('passcode: changed code does not unlock');
+    else ok('passcode: change needs the current code; new code unlocks');
+    // Five wrong tries lock the keypad; "Forgot passcode?" deletes data and removes the passcode.
+    await page.reload();
+    await visible(page, 'Enter Passcode');
+    for (let i = 0; i < 5; i++) await type('0000');
+    if (!(await page.getByText(/^Too many tries\. Try again in \d+ s\.$/).first().waitFor({ timeout: 4000 }).then(() => true, () => false))) fail('passcode: no lockout after 5 wrong tries');
+    else ok('passcode: 5 wrong tries → 30 s lockout');
+    await page.getByRole('button', { name: 'Forgot passcode?' }).click();
+    await page.getByRole('button', { name: 'Delete Data and Unlock' }).click();
+    if (!(await gone('Reset Miva?'))) fail('passcode: reset did not unlock');
+    await page.reload();
+    await page.waitForTimeout(800);
+    if (await page.getByText('Enter Passcode', { exact: true }).count()) fail('passcode: still locked after reset');
+    else ok('passcode: forgot → data deleted, passcode removed');
+    await ctx.close();
+  }
+  {
+    // Turning it off needs the current code.
+    const { ctx, page } = await open('/settings/security?state=fresh');
+    const type = async (pin) => { for (const d of pin) await page.getByRole('button', { name: d, exact: true }).last().click(); await page.waitForTimeout(250); };
+    await visible(page, 'App Passcode');
+    await page.getByRole('switch', { name: 'App Passcode' }).click();
+    await type('2468'); await type('2468');
+    await visible(page, 'Change Passcode');
+    await page.getByRole('switch', { name: 'App Passcode' }).click();
+    if (!(await visible(page, 'Current Passcode'))) fail('passcode: turning off did not ask for the current code');
+    await type('2468');
+    await page.waitForTimeout(500);
+    await page.reload();
+    await page.waitForTimeout(800);
+    if (await page.getByText('Enter Passcode', { exact: true }).count()) fail('passcode: still on after turning off');
+    else ok('passcode: turned off with the current code');
+    await snap(page, 'security-en-390.png');
     await ctx.close();
   }
 
