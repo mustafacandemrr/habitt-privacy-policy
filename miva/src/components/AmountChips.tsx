@@ -13,9 +13,9 @@ const QUICK: Record<string, number[]> = {
 };
 
 /** Pill chips that fill the amount; the chip matching the current amount is filled pink. */
-export function AmountChips({ currency, valueMinor, onPick }: { currency: string; valueMinor: number | null; onPick: (minor: number) => void }) {
+export function AmountChips({ currency, valueMinor, onPick, count = 5 }: { currency: string; valueMinor: number | null; onPick: (minor: number) => void; count?: number }) {
   const { s, locale } = useI18n();
-  const amounts = QUICK[currency] ?? QUICK.USD;
+  const amounts = (QUICK[currency] ?? QUICK.USD).slice(0, count);
   return (
     <View style={{ flexDirection: 'row', gap: spacing.sm }}>
       {amounts.map((a) => {

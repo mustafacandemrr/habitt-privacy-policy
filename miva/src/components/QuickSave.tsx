@@ -59,7 +59,7 @@ export function QuickSave({ goals, currency }: { goals: Goal[]; currency: string
           );
         })}
       </View>
-      <AmountChips currency={currency} valueMinor={amount} onPick={(a) => { setAmount(a); setDone(''); }} />
+      <AmountChips count={4} currency={currency} valueMinor={amount} onPick={(a) => { setAmount(a); setDone(''); }} />
       <Button label={amount ? fill(s.more.quickSaveButton, { amount: m(amount) }) : s.more.quickSave} disabled={!amount} onPress={save} />
       {done ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: colors.positive }}>{done}</Text> : null}
     </Card>
