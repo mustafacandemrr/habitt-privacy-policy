@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.miva.finance",
+      "bundleIdentifier": "com.mivafinance.app",
       "infoPlist": {}
     },
     "android": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.miva.finance"
+      "package": "com.mivafinance.app"
     },
     "web": {
       "favicon": "./assets/favicon.png",
