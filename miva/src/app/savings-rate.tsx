@@ -2,6 +2,8 @@ import { Check, Info } from 'lucide-react-native';
 import { Image, View } from 'react-native';
 import { Card } from '../components/Card';
 import { DetailScreen } from '../components/DetailScreen';
+import { PlusLock } from '../components/PlusLock';
+import { usePlus } from '../data/plus';
 import { PeriodPicker } from '../components/PeriodPicker';
 import { Text } from '../components/Text';
 import { periodStats, type Period } from '../data/summary';
@@ -15,8 +17,9 @@ import { colors, radius, sizes, spacing } from '../theme/tokens';
 /** Savings Rate — reference: latest/stats-dashboard.png (bottom row, third phone). Formula filled with real values. */
 export default function SavingsRate() {
   const { s } = useI18n();
+  const { active } = usePlus();
   const [period, setPeriod] = usePeriodParam();
-  return <DetailScreen title={s.stats.savingsRate}>{(data) => <Body data={data} period={period} setPeriod={setPeriod} />}</DetailScreen>;
+  return <DetailScreen title={s.stats.savingsRate}>{(data) => (active ? <Body data={data} period={period} setPeriod={setPeriod} /> : <PlusLock title={s.plus.lockStatsTitle} body={s.plus.lockStatsBody} />)}</DetailScreen>;
 }
 
 function Body({ data, period, setPeriod }: { data: FinanceData; period: Period; setPeriod: (p: Period) => void }) {

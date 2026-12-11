@@ -17,10 +17,11 @@ import { ErrorState, LoadingState } from '../../components/States';
 import { Text } from '../../components/Text';
 import { useFinance } from '../../data/FinanceProvider';
 import { backupFileName, makeBackup, parseBackup } from '../../data/backup';
+import { PLUS_PRICES, usePlus } from '../../data/plus';
 import type { FinanceData } from '../../data/types';
 import { fill, LANG_CODES, useI18n, type Lang } from '../../i18n';
 import { pickTextFile, saveTextFile } from '../../lib/files';
-import { currencyAffix } from '../../lib/format';
+import { currencyAffix, formatMoney } from '../../lib/format';
 import { useAppLock } from '../../lock/AppLock';
 import { mascots } from '../../theme/mascots';
 import { colors, fonts, fontSize, radius, sizes, spacing } from '../../theme/tokens';
@@ -96,29 +97,38 @@ function Account({ data }: { data: FinanceData }) {
 }
 
 function Plan() {
-  const { s } = useI18n();
+  const { s, locale } = useI18n();
+  const plus = usePlus();
   const p = s.settings.plan;
+  const m = (v: number) => formatMoney(v, PLUS_PRICES.currency, locale);
   return (
     <>
       <Intro icon={Crown} text={p.current} />
       <Card style={{ padding: spacing.lg, gap: spacing.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Text variant="title" style={{ flex: 1 }}>{p.free}</Text>
+          <Text variant="title" style={{ flex: 1 }}>{plus.active ? s.plus.plusPlan : p.free}</Text>
           <View style={{ backgroundColor: colors.tone.green.bg, borderRadius: radius.pill, paddingHorizontal: spacing.sm + 2, paddingVertical: 2 }}>
             <Text variant="captionStrong" style={{ color: colors.positive }}>{p.active}</Text>
           </View>
         </View>
-        {p.includes.map((line) => (
+        {(plus.active ? s.plus.features : p.includes).map((line) => (
           <View key={line} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Check size={18} strokeWidth={2.5} color={colors.accent} />
             <Text variant="body" style={{ color: colors.text, flex: 1 }}>{line}</Text>
           </View>
         ))}
       </Card>
-      <Card style={{ padding: spacing.lg, gap: spacing.xs }}>
-        <Text variant="title">{p.plus}</Text>
-        <Text variant="caption">{p.plusSoon}</Text>
-      </Card>
+      {plus.active ? null : (
+        <Card style={{ padding: spacing.lg, gap: spacing.sm }}>
+          <Text variant="title">{p.plus}</Text>
+          <Text variant="body" numeric style={{ color: colors.text }}>
+            {`${fill(s.plus.perMonth, { amount: m(PLUS_PRICES.monthlyMinor) })} · ${fill(s.plus.perYear, { amount: m(PLUS_PRICES.yearlyMinor) })}`}
+          </Text>
+          <Text variant="caption">{s.plus.trial}</Text>
+          <Button icon={Crown} label={s.plus.seePlus} onPress={() => router.push('/plus')} />
+        </Card>
+      )}
+      {plus.active ? <Button variant="secondary" label={s.plus.title} onPress={() => router.push('/plus')} /> : null}
     </>
   );
 }

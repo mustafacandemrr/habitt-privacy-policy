@@ -5,6 +5,8 @@ import { Card } from '../components/Card';
 import { toneChart } from '../components/categories';
 import { ChangeBadge } from '../components/ChangeBadge';
 import { DetailScreen } from '../components/DetailScreen';
+import { PlusLock } from '../components/PlusLock';
+import { usePlus } from '../data/plus';
 import { GroupedBarChart } from '../components/GroupedBarChart';
 import { IconCircle } from '../components/IconCircle';
 import { SegmentedControl } from '../components/SegmentedControl';
@@ -20,7 +22,8 @@ type Unit = 'month' | 'year';
 /** Comparisons — reference: latest/stats-dashboard.png (top row, fifth phone). */
 export default function Comparisons() {
   const { s } = useI18n();
-  return <DetailScreen title={s.statsx.comparisons}>{(data) => <Body data={data} />}</DetailScreen>;
+  const { active } = usePlus();
+  return <DetailScreen title={s.statsx.comparisons}>{(data) => (active ? <Body data={data} /> : <PlusLock title={s.plus.lockStatsTitle} body={s.plus.lockStatsBody} />)}</DetailScreen>;
 }
 
 function Body({ data }: { data: FinanceData }) {

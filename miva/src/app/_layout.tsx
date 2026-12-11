@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FinanceProvider } from '../data/FinanceProvider';
+import { PlusProvider } from '../data/plus';
 import { I18nProvider } from '../i18n';
 import { PushSync } from '../lib/PushSync';
 import { AppLockProvider } from '../lock/AppLock';
@@ -24,11 +25,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <I18nProvider>
       <FinanceProvider>
+      <PlusProvider>
       <AppLockProvider>
         <StatusBar style="dark" />
         <PushSync />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
       </AppLockProvider>
+      </PlusProvider>
       </FinanceProvider>
       </I18nProvider>
     </SafeAreaProvider>

@@ -15,7 +15,7 @@ const KEY = 'miva.finance.v1';
  */
 export type DemoMode = 'normal' | 'loading' | 'empty' | 'error' | 'stress' | 'fresh' | 'onboarding';
 
-function demoMode(): DemoMode {
+export function demoMode(): DemoMode {
   if (typeof window === 'undefined' || !window.location?.search) return 'normal';
   const v = new URLSearchParams(window.location.search).get('state');
   return v === 'loading' || v === 'empty' || v === 'error' || v === 'stress' || v === 'fresh' || v === 'onboarding' ? v : 'normal';

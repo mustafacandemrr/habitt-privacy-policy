@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Card } from '../components/Card';
 import { DetailScreen } from '../components/DetailScreen';
+import { PlusLock } from '../components/PlusLock';
+import { usePlus } from '../data/plus';
 import { IconCircle } from '../components/IconCircle';
 import { LineChart } from '../components/LineChart';
 import { SegmentedControl } from '../components/SegmentedControl';
@@ -20,7 +22,8 @@ type Kind = 'expense' | 'income' | 'saved';
 /** Trends — reference: latest/stats-dashboard.png (bottom row, fifth phone). */
 export default function Trends() {
   const { s } = useI18n();
-  return <DetailScreen title={s.statsx.trends}>{(data) => <Body data={data} />}</DetailScreen>;
+  const { active } = usePlus();
+  return <DetailScreen title={s.statsx.trends}>{(data) => (active ? <Body data={data} /> : <PlusLock title={s.plus.lockStatsTitle} body={s.plus.lockStatsBody} />)}</DetailScreen>;
 }
 
 function Body({ data }: { data: FinanceData }) {

@@ -1157,6 +1157,64 @@ async function audit(page, label) {
     await ctx.close();
   }
 
+  console.log('Functional: Miva Plus (free plan, paywall, limits)');
+  {
+    for (const lang of ['en', 'tr', 'es', 'pt', 'fr', 'de']) {
+      const { ctx, page } = await open(`/plus?state=fresh&plus=free&lang=${lang}`, { width: 360 });
+      await page.waitForTimeout(600);
+      await snap(page, `plus-free-${lang}-360.png`);
+      await ctx.close();
+    }
+    const { ctx, page } = await open('/plus?state=fresh&plus=free');
+    await heading(page, 'Miva Plus');
+    if (!(await visible(page, '$29.99/year')) || !(await visible(page, '$2.50/month · 7-day free trial')) || !(await visible(page, 'Best value · Save 37%')) || !(await visible(page, '$3.99/month'))) fail('paywall prices');
+    else ok('paywall: $3.99/month, $29.99/year ($2.50/month, save 37%, 7-day trial)');
+    await page.getByRole('button', { name: 'Start Free Trial' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Purchases will open when Miva is on Google Play.'))) fail('paywall buy notice');
+    else ok('buy button explains purchases open with the store release');
+    await page.getByRole('radio', { name: /^Monthly/ }).locator('visible=true').last().click();
+    if (!(await page.getByRole('button', { name: 'Subscribe' }).locator('visible=true').count())) fail('monthly plan button');
+    await page.getByRole('button', { name: 'Turn On Plus (test build)' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Miva Plus is active')) || !(await visible(page, 'Monthly plan'))) fail('test unlock');
+    else ok('monthly selected → Subscribe; test build can turn Plus on');
+    await snap(page, 'plus-active-en-390.png');
+    await ctx.close();
+
+    const locked = async (url, text, label) => {
+      const o = await open(url);
+      const okk = await visible(o.page, text);
+      if (!okk) fail(`${label} not locked on free plan`);
+      else ok(`${label} locked on free plan`);
+      return o;
+    };
+    let o = await locked('/new-goal?state=fresh&plus=free', 'Free plan: up to 3 active goals', 'new goal (3 open goals)');
+    await snap(o.page, 'plus-lock-goals-en-390.png');
+    await o.page.getByRole('button', { name: 'See Miva Plus' }).locator('visible=true').last().click();
+    if (!(await heading(o.page, 'Miva Plus'))) fail('lock → paywall');
+    else ok('"See Miva Plus" opens the paywall');
+    await o.ctx.close();
+    o = await locked('/vault-form?state=fresh&plus=free', 'Free plan: up to 2 vaults', 'new vault (3 vaults)');
+    await o.ctx.close();
+    for (const path of ['/trends', '/comparisons', '/savings-rate', '/savings-stats']) {
+      o = await locked(`${path}?state=fresh&plus=free`, 'A Miva Plus feature', path);
+      await o.ctx.close();
+    }
+    o = await open('/new-goal?state=empty&plus=free');
+    await o.page.waitForTimeout(1200);
+    if (await o.page.getByText('Free plan: up to 3 active goals', { exact: true }).count()) fail('new goal locked with no goals');
+    else ok('new goal stays free under the limit');
+    await o.ctx.close();
+    o = await open('/stats?state=fresh&plus=free');
+    if (!(await o.page.locator('[aria-label="Trends, Plus"]').locator('visible=true').first().waitFor({ timeout: 4000 }).then(() => true, () => false))) fail('Plus badge on Trends');
+    else ok('Stats shows the Plus tag on Trends');
+    await o.ctx.close();
+    o = await open('/settings/plan?state=fresh&plus=free');
+    if (!(await visible(o.page, '$3.99/month · $29.99/year'))) fail('plan section prices');
+    else ok('Plan & Subscription shows the Plus prices');
+    await snap(o.page, 'plus-plan-en-390.png');
+    await o.ctx.close();
+  }
+
   console.log('Functional: persistence (normal mode, localStorage)');
   {
     const { ctx, page } = await open('/');

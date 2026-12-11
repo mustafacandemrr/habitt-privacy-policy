@@ -14,6 +14,7 @@ import { ScreenIntro } from '../../components/ScreenIntro';
 import { SectionHeader } from '../../components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '../../components/States';
 import { useFinance } from '../../data/FinanceProvider';
+import { usePlus } from '../../data/plus';
 import { goalsSummary } from '../../data/summary';
 import { useI18n } from '../../i18n';
 import { colors, spacing } from '../../theme/tokens';
@@ -23,6 +24,7 @@ export default function SavingsScreen() {
   const { s } = useI18n();
   const { state, retry } = useFinance();
   const bottom = useTabBarSpace();
+  const plus = usePlus();
   const data = state.status === 'ready' ? state.data : null;
   const currency = data?.budget.currency ?? 'USD';
   const sum = data ? goalsSummary(data.goals, currency) : null;
@@ -78,7 +80,7 @@ export default function SavingsScreen() {
             <View style={{ gap: spacing.sm }}>
               <SectionHeader title={s.sv.more} />
               <Card style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.xs }}>
-                <MenuRow icon={BarChart3} label={s.sv.savingsStats} onPress={() => router.push('/savings-stats')} showDivider />
+                <MenuRow icon={BarChart3} label={s.sv.savingsStats} badge={plus.active ? undefined : s.plus.badge} onPress={() => router.push('/savings-stats')} showDivider />
                 <MenuRow icon={Clock3} label={s.sv.history} onPress={() => router.push('/savings-history')} showDivider />
                 <MenuRow icon={CircleCheck} label={s.sv.completedGoals} onPress={() => router.push({ pathname: '/goals', params: { tab: 'completed' } })} showDivider={false} />
               </Card>

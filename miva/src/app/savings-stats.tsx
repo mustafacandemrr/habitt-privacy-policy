@@ -5,6 +5,8 @@ import { Image, Pressable, View } from 'react-native';
 import { Card } from '../components/Card';
 import { toneChart } from '../components/categories';
 import { DetailScreen } from '../components/DetailScreen';
+import { PlusLock } from '../components/PlusLock';
+import { usePlus } from '../data/plus';
 import { DonutChart } from '../components/DonutChart';
 import { GoalRow, goalVisual } from '../components/GoalRow';
 import { LineChart } from '../components/LineChart';
@@ -24,7 +26,8 @@ type Tab = 'overview' | 'byGoal';
 /** Savings Statistics — reference: latest/savings-ui-collage.png (bottom row, right phone); growth line from savings-kawaii-mockup "Savings Analytics". */
 export default function SavingsStats() {
   const { s } = useI18n();
-  return <DetailScreen title={s.sstats.title}>{(data) => <Body data={data} />}</DetailScreen>;
+  const { active } = usePlus();
+  return <DetailScreen title={s.sstats.title}>{(data) => (active ? <Body data={data} /> : <PlusLock title={s.plus.lockStatsTitle} body={s.plus.lockStatsBody} />)}</DetailScreen>;
 }
 
 function Body({ data }: { data: FinanceData }) {

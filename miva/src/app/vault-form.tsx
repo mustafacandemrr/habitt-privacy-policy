@@ -10,11 +10,14 @@ import { goalVisual } from '../components/GoalRow';
 import { IconCircle } from '../components/IconCircle';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { OptionList, Sheet } from '../components/Sheet';
+import { DetailScreen } from '../components/DetailScreen';
+import { PlusLock } from '../components/PlusLock';
 import { StatusScreen } from '../components/StatusScreen';
 import { Text } from '../components/Text';
 import { useFinance } from '../data/FinanceProvider';
+import { FREE_LIMITS, usePlus, vaultsLocked } from '../data/plus';
 import type { FinanceData, GoalIcon, Vault } from '../data/types';
-import { useI18n } from '../i18n';
+import { fill, useI18n } from '../i18n';
 import { colors, spacing } from '../theme/tokens';
 
 /** Create Vault / Edit Vault — reference: latest/savings-screen-collage.png (bottom row, third phone). ?id=<vault> edits. */
@@ -22,8 +25,11 @@ export default function VaultForm() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { s } = useI18n();
   const { state, retry } = useFinance();
+  const { active } = usePlus();
   if (state.status !== 'ready') return <StatusScreen title={id ? s.vault.editTitle : s.vault.createTitle} status={state.status} onRetry={retry} />;
   const vault = id ? state.data.vaults?.find((v) => v.id === id) : undefined;
+  if (!vault && vaultsLocked(state.data, active))
+    return <DetailScreen title={s.vault.createTitle}>{() => <PlusLock title={fill(s.plus.lockVaultsTitle, { n: String(FREE_LIMITS.vaults) })} body={s.plus.lockVaultsBody} />}</DetailScreen>;
   return <Form key={vault?.id ?? 'new'} data={state.data} vault={vault} />;
 }
 

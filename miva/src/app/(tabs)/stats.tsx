@@ -15,6 +15,7 @@ import { StatTile } from '../../components/StatTile';
 import { EmptyState, ErrorState, LoadingState } from '../../components/States';
 import { Text } from '../../components/Text';
 import { useFinance } from '../../data/FinanceProvider';
+import { usePlus } from '../../data/plus';
 import { periodStats, type Period } from '../../data/summary';
 import { fill, useI18n } from '../../i18n';
 import { formatMoney } from '../../lib/format';
@@ -33,6 +34,8 @@ export default function StatsScreen() {
   const rate = st?.savingsRate;
   // Detail screens open on the period chosen here.
   const go = (pathname: '/income-expenses' | '/categories' | '/savings-rate') => router.push({ pathname, params: { period } });
+  const plus = usePlus();
+  const plusOnly = new Set(['/comparisons', '/trends']);
   const reports = [
     { path: '/income-expenses', icon: ChartColumn, label: s.statsx.incomeVsExpenses },
     { path: '/comparisons', icon: ArrowLeftRight, label: s.statsx.comparisons },
@@ -115,7 +118,7 @@ export default function StatsScreen() {
             <Text variant="title" accessibilityRole="header" style={{ paddingHorizontal: spacing.xs, marginTop: spacing.xs }}>{s.statsx.reports}</Text>
             <Card style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.xs }}>
               {reports.map((r, i) => (
-                <MenuRow key={r.path} icon={r.icon} label={r.label} onPress={() => (r.path === '/income-expenses' ? go(r.path) : router.push(r.path))} showDivider={i < reports.length - 1} />
+                <MenuRow key={r.path} icon={r.icon} label={r.label} badge={!plus.active && plusOnly.has(r.path) ? s.plus.badge : undefined} onPress={() => (r.path === '/income-expenses' ? go(r.path) : router.push(r.path))} showDivider={i < reports.length - 1} />
               ))}
             </Card>
           </>

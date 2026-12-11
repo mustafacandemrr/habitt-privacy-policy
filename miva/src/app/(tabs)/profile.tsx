@@ -10,6 +10,7 @@ import { MetricTile } from '../../components/MetricTile';
 import { ErrorState, LoadingState } from '../../components/States';
 import { Text } from '../../components/Text';
 import { useFinance } from '../../data/FinanceProvider';
+import { usePlus } from '../../data/plus';
 import { goalsSummary } from '../../data/summary';
 import { useI18n } from '../../i18n';
 import { dayDiff, formatMoneyShort } from '../../lib/format';
@@ -23,6 +24,7 @@ export default function ProfileScreen() {
   const { s, locale } = useI18n();
   const { state, retry } = useFinance();
   const bottom = useTabBarSpace();
+  const plus = usePlus();
   const data = state.status === 'ready' ? state.data : null;
   const currency = data?.budget.currency ?? 'USD';
   const goals = data ? goalsSummary(data.goals, currency) : null;
@@ -30,7 +32,7 @@ export default function ProfileScreen() {
 
   const menu: { key: Section; icon: typeof UserRound; label: string; badge?: string }[] = [
     { key: 'account', icon: UserRound, label: s.profile.account },
-    { key: 'plan', icon: CreditCard, label: s.profile.plan, badge: s.profile.free },
+    { key: 'plan', icon: CreditCard, label: s.profile.plan, badge: plus.active ? s.plus.badge : s.profile.free },
     { key: 'preferences', icon: Settings, label: s.profile.preferences },
     { key: 'data', icon: Database, label: s.profile.dataBackup },
     { key: 'security', icon: ShieldCheck, label: s.profile.security },
@@ -55,7 +57,7 @@ export default function ProfileScreen() {
               <Image source={mascots.avatar} accessible={false} style={{ width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.surfaceBorder }} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Text variant="heading" numberOfLines={2} style={{ fontSize: fontSize.heading + 2, lineHeight: 30 }}>{data.userName}</Text>
-                <Text variant="body">{s.profile.freePlan}</Text>
+                <Text variant="body">{plus.active ? s.plus.plusPlan : s.profile.freePlan}</Text>
                 {data.bio ? <Text variant="caption" numberOfLines={2}>{data.bio}</Text> : null}
               </View>
               <Pressable
