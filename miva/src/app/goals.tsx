@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -24,7 +24,9 @@ type Filter = 'active' | 'completed';
 export default function Goals() {
   const { s } = useI18n();
   const { state, retry } = useFinance();
-  const [filter, setFilter] = useState<Filter>('active');
+  // ?tab=completed opens the Completed list (Savings "Completed Goals").
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [filter, setFilter] = useState<Filter>(params.tab === 'completed' ? 'completed' : 'active');
   const data = state.status === 'ready' ? state.data : null;
   const currency = data?.budget.currency ?? 'USD';
   const mine = data ? data.goals.filter((g) => g.currency === currency) : [];

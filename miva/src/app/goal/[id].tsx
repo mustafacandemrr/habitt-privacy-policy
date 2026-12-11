@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowDownToLine, ArrowUpFromLine, Pencil } from 'lucide-react-native';
+import { ArrowDownToLine, ArrowUpFromLine, ChartColumn, Pencil } from 'lucide-react-native';
 import { Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AmountHero } from '../../components/AmountHero';
@@ -7,6 +7,7 @@ import { Card } from '../../components/Card';
 import { ContributionRow } from '../../components/ContributionRow';
 import { goalVisual } from '../../components/GoalRow';
 import { IconCircle } from '../../components/IconCircle';
+import { MenuRow } from '../../components/MenuRow';
 import { MetricTile } from '../../components/MetricTile';
 import { QuickActions } from '../../components/QuickActions';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -99,6 +100,10 @@ function Ready({ goal, contributions }: { goal: Goal; contributions: Contributio
           { key: 'edit', label: s.goal.edit, icon: Pencil, tone: 'violet', onPress: () => router.push({ pathname: '/edit-goal/[id]', params: { id: goal.id } }) },
         ]}
       />
+
+      <Card style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.xs }}>
+        <MenuRow icon={ChartColumn} label={s.progress.open} onPress={() => router.push({ pathname: '/goal-progress/[id]', params: { id: goal.id } })} showDivider={false} />
+      </Card>
 
       <View style={{ gap: spacing.sm }}>
         <SectionHeader title={s.goal.activity} actionLabel={contributions.length > recent.length ? s.goal.seeAll : undefined} onAction={() => router.push({ pathname: '/savings-history', params: { goal: goal.id } })} />

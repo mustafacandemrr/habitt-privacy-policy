@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BarChart3, Clock3, Coins, PiggyBank, Plus } from 'lucide-react-native';
+import { BarChart3, CircleCheck, Clock3, Coins, PiggyBank, Plus, Trophy, Vault } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../../components/AppHeader';
@@ -7,6 +7,7 @@ import { useTabBarSpace } from '../../components/BottomTabs';
 import { BalanceSummary } from '../../components/BalanceSummary';
 import { Card } from '../../components/Card';
 import { GoalRow } from '../../components/GoalRow';
+import { MenuRow } from '../../components/MenuRow';
 import { QuickActions } from '../../components/QuickActions';
 import { ScreenIntro } from '../../components/ScreenIntro';
 import { SectionHeader } from '../../components/SectionHeader';
@@ -55,8 +56,8 @@ export default function SavingsScreen() {
               actions={[
                 { key: 'new', label: s.savings.newGoal, icon: Plus, tone: 'pink', primary: true, onPress: () => router.push('/new-goal') },
                 { key: 'add', label: s.savings.addMoney, icon: Coins, tone: 'green', onPress: () => router.push('/add-savings') },
-                { key: 'history', label: s.savings.history, icon: Clock3, tone: 'orange', onPress: () => router.push('/savings-history') },
-                { key: 'stats', label: s.savings.stats, icon: BarChart3, tone: 'violet', onPress: () => router.navigate('/stats') },
+                { key: 'vaults', label: s.sv.vaults, icon: Vault, tone: 'orange', onPress: () => router.push('/vaults') },
+                { key: 'challenges', label: s.sv.challenges, icon: Trophy, tone: 'violet', onPress: () => router.push('/challenges') },
               ]}
             />
 
@@ -68,6 +69,15 @@ export default function SavingsScreen() {
                 ) : (
                   goals.map((g, i) => <GoalRow key={g.id} goal={g} showDivider={i < goals.length - 1} onPress={() => router.push({ pathname: '/goal/[id]', params: { id: g.id } })} />)
                 )}
+              </Card>
+            </View>
+
+            <View style={{ gap: spacing.sm }}>
+              <SectionHeader title={s.sv.more} />
+              <Card style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.xs }}>
+                <MenuRow icon={BarChart3} label={s.sv.savingsStats} onPress={() => router.push('/savings-stats')} showDivider />
+                <MenuRow icon={Clock3} label={s.sv.history} onPress={() => router.push('/savings-history')} showDivider />
+                <MenuRow icon={CircleCheck} label={s.sv.completedGoals} onPress={() => router.push({ pathname: '/goals', params: { tab: 'completed' } })} showDivider={false} />
               </Card>
             </View>
           </>

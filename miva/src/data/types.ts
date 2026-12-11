@@ -64,6 +64,48 @@ export type Contribution = {
   note?: string;
 };
 
+/**
+ * A vault is a named pot of money kept apart from goals (savings-screen-collage "My Vaults"). It can point at a goal
+ * for context, but its balance is its own: moving money into a vault never changes a goal.
+ */
+export type Vault = {
+  id: string;
+  name: string;
+  emoji?: string;
+  icon: GoalIcon;
+  balanceMinor: number;
+  currency: string;
+  goalId?: string;
+  createdAt: string;
+};
+
+export type NewVault = Pick<Vault, 'name' | 'emoji' | 'icon' | 'goalId'>;
+
+/** Money moved into or out of a vault. */
+export type VaultMove = {
+  id: string;
+  vaultId: string;
+  kind: 'deposit' | 'withdraw';
+  amountMinor: number;
+  currency: string;
+  date: string;
+  note?: string;
+};
+
+/** Built-in savings challenges (savings-screen-collage "Challenges"). */
+export type ChallengeType = 'noSpend7' | 'save14' | 'daily30' | 'declutter';
+
+/** One attempt at a challenge. Check-ins are per calendar day (yyyy-mm-dd); money is recorded, not moved. */
+export type ChallengeRun = {
+  id: string;
+  type: ChallengeType;
+  startedAt: string;
+  checkIns: { day: string; amountMinor: number }[];
+  completedAt?: string;
+  /** Set when the user stops the challenge early. */
+  stoppedAt?: string;
+};
+
 /** In-app notification types (settings-suite "Notifications"). */
 export type NotificationKind = 'budgetAlerts' | 'dailyLimit' | 'goalUpdates' | 'expenseReminders';
 export const NOTIFICATION_KINDS: NotificationKind[] = ['budgetAlerts', 'dailyLimit', 'goalUpdates', 'expenseReminders'];
@@ -79,6 +121,11 @@ export type FinanceData = {
   contributions?: Contribution[];
   /** Edit Profile "Bio". */
   bio?: string;
+  vaults?: Vault[];
+  /** Vault deposits and withdrawals, newest first. */
+  vaultMoves?: VaultMove[];
+  /** Challenge attempts, newest first. */
+  challenges?: ChallengeRun[];
   /** Off switches for in-app notifications; a missing key means on. */
   notificationPrefs?: Partial<Record<NotificationKind, boolean>>;
 };

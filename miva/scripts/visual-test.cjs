@@ -124,6 +124,15 @@ async function audit(page, label) {
     ['savings-rate', '/savings-rate?state=fresh', 'How is it calculated?', 'Nasıl hesaplanır?'],
     ['trends', '/trends?state=fresh', 'Highest', 'En Yüksek'],
     ['date-range', '/date-range?state=fresh&value=custom:2026-12-01:2026-12-31', 'Start Date', 'Başlangıç Tarihi'],
+    ['vaults', '/vaults?state=fresh', 'Total in Vaults', 'Kasalardaki Toplam'],
+    ['vault-detail', '/vault/v1?state=fresh', 'Linked Goal', 'Bağlı Hedef'],
+    ['vault-form', '/vault-form?state=fresh', 'Vault Name', 'Kasa Adı'],
+    ['vault-move', '/vault-move?state=fresh&vault=v1', 'Add to Vault', 'Kasaya Ekle'],
+    ['challenges', '/challenges?state=fresh', 'Declutter & Save', 'Ayıkla ve Biriktir'],
+    ['challenge', '/challenge/daily30?state=fresh', 'This Week', 'Bu Hafta'],
+    ['challenge-done', '/challenge/noSpend7?state=fresh', 'Challenge Completed!', 'Görev Tamamlandı!'],
+    ['goal-progress', '/goal-progress/g1?state=fresh', 'Est. Completion', 'Tahmini Bitiş'],
+    ['savings-stats', '/savings-stats?state=fresh', 'Savings Growth', 'Birikim Artışı'],
   ];
   console.log('Screens × widths × languages');
   for (const [name, url, enWait, trWait] of screens) {
@@ -154,7 +163,7 @@ async function audit(page, label) {
 
   console.log('States');
   for (const st of ['loading', 'empty', 'error', 'stress']) {
-    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit'], ['notifications', '/notifications'], ['goals', '/goals'], ['goal-detail', '/goal/sg1'], ['savings-history', '/savings-history'], ['add-savings', '/add-savings'], ['new-goal', '/new-goal'], ['edit-profile', '/edit-profile']]) {
+    for (const [name, url] of [['home', '/'], ['history', '/transactions'], ['detail', '/transaction/t1'], ['stats', '/stats'], ['savings', '/savings'], ['profile', '/profile'], ['balance', '/balance'], ['budgets', '/budgets'], ['daily', '/daily-limit'], ['notifications', '/notifications'], ['goals', '/goals'], ['goal-detail', '/goal/sg1'], ['savings-history', '/savings-history'], ['add-savings', '/add-savings'], ['new-goal', '/new-goal'], ['edit-profile', '/edit-profile'], ['vaults', '/vaults'], ['challenges', '/challenges'], ['savings-stats', '/savings-stats']]) {
       const { ctx, page } = await open(`${url}?state=${st}`, { height: 1000 });
       await page.waitForTimeout(500);
       await snap(page, `${name}-state-${st}-390.png`);
@@ -478,22 +487,124 @@ async function audit(page, label) {
     await visible(page, 'My Savings Goals');
     for (const t of ['$3,850.00', 'of $7,500.00', '51%', 'Travel to Japan ✈️', '$800.00 of $1,500.00', '53%']) if (!(await visible(page, t))) fail(`savings missing "${t}"`);
     ok('savings totals and goal rows');
-    for (const [sel, title] of [['[aria-label^="Travel to Japan"]', 'Goal Detail'], ['[aria-label="New Goal"]', 'New Goal'], ['[aria-label="Add Money"]', 'Add Savings'], ['[aria-label="History"]', 'Savings History'], ['[aria-label^="See All"]', 'My Goals']]) {
-      await page.locator(sel).first().click();
+    for (const [sel, title] of [['[aria-label^="Travel to Japan"]', 'Goal Detail'], ['[aria-label="New Goal"]', 'New Goal'], ['[aria-label="Add Money"]', 'Add Savings'], ['[aria-label="Vaults"]', 'My Vaults'], ['[aria-label="Challenges"]', 'Challenges'], ['[aria-label="Savings Statistics"]', 'Savings Statistics'], ['[aria-label="Contribution History"]', 'Savings History'], ['[aria-label^="See All"]', 'My Goals']]) {
+      await page.locator(sel).locator('visible=true').first().click();
       if (!(await heading(page, title))) fail(`savings: ${sel} did not open "${title}"`);
       else ok(`savings → ${title}`);
       await page.locator('[aria-label="Back"]').last().click();
       await visible(page, 'My Savings Goals');
     }
-    await page.locator('[aria-label="Stats"]').filter({ hasNot: page.locator('[role="tab"]') }).locator('visible=true').first().click();
-    if (!(await visible(page, 'Spending Breakdown'))) fail('savings Stats action did not open Stats tab');
-    else ok('savings Stats action → Stats tab');
+    await page.locator('[aria-label="Completed Goals"]').locator('visible=true').first().click();
+    if (!(await heading(page, 'My Goals')) || !(await visible(page, 'No completed goals yet'))) fail('Completed Goals did not open the Completed list');
+    else ok('savings → Completed Goals');
     await ctx.close();
   }
   {
     const { ctx, page } = await open('/savings?state=empty');
     if (!(await visible(page, 'No savings goals yet'))) fail('savings empty state');
     else ok('savings empty state');
+    await ctx.close();
+  }
+
+  console.log('Functional: vaults');
+  {
+    const { ctx, page } = await open('/vaults?state=fresh');
+    await visible(page, 'Total in Vaults');
+    if (!(await visible(page, '$4,500.00'))) fail('vault total');
+    else ok('vaults total $4,500.00');
+    const tap = (sel) => page.locator(sel).locator('visible=true').first().click();
+    await tap('[aria-label^="Vacation Fund"]');
+    if (!(await heading(page, 'Vacation Fund ✈️')) || !(await visible(page, 'Linked Goal')) || !(await visible(page, '+$600.00'))) fail('vault detail');
+    else ok('vault detail: balance, linked goal, activity');
+    await tap('[aria-label="Add Money"]');
+    const amt = () => page.getByLabel('Amount', { exact: true }).locator('visible=true').last();
+    await amt().fill('50');
+    await page.getByRole('button', { name: 'Add to Vault' }).locator('visible=true').last().click();
+    if (!(await visible(page, '$1,250.00')) || !(await visible(page, '+$50.00'))) fail('vault deposit');
+    else ok('add $50 to vault → $1,250.00');
+    await tap('[aria-label="Withdraw"]');
+    await amt().fill('5000');
+    await page.getByRole('button', { name: 'Withdraw from Vault' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'You can withdraw up to $1,250.00.'))) fail('vault over-withdraw not refused');
+    await amt().fill('250');
+    await page.getByRole('button', { name: 'Withdraw from Vault' }).locator('visible=true').last().click();
+    if (!(await visible(page, '$1,000.00')) || !(await visible(page, '-$250.00'))) fail('vault withdraw');
+    else ok('withdraw: too much refused, $250 taken out');
+    await page.locator('[aria-label="Back"]').locator('visible=true').last().click();
+    if (!(await visible(page, '$4,300.00'))) fail('vault total after moves');
+    else ok('vault total updated to $4,300.00');
+    await tap('[aria-label="New Vault"]');
+    await page.getByRole('button', { name: 'Create Vault' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Enter a vault name.'))) fail('empty vault name accepted');
+    await page.getByLabel('Vault Name', { exact: true }).locator('visible=true').last().fill('Bike');
+    await page.getByRole('switch', { name: 'Goal Linked' }).locator('visible=true').last().click();
+    await page.getByRole('button', { name: 'Create Vault' }).locator('visible=true').last().click();
+    if (!(await heading(page, 'Bike')) || !(await visible(page, 'Linked Goal'))) fail('create vault');
+    else ok('create vault "Bike" linked to a goal (empty name refused)');
+    await tap('[aria-label="Edit"]');
+    await page.getByRole('button', { name: 'Delete Vault' }).locator('visible=true').last().click();
+    await page.getByRole('button', { name: 'Delete Vault' }).locator('visible=true').last().click();
+    if (!(await heading(page, 'My Vaults')) || (await page.getByText('Bike', { exact: true }).locator('visible=true').count())) fail('delete vault');
+    else ok('delete vault');
+    await ctx.close();
+  }
+
+  console.log('Functional: challenges');
+  {
+    const { ctx, page } = await open('/challenges?state=fresh');
+    await visible(page, 'Fun saving challenges to build better money habits.');
+    const tap = (sel) => page.locator(sel).locator('visible=true').first().click();
+    await page.getByRole('tab', { name: 'Active' }).click();
+    if (!(await visible(page, '30 Day Savings Challenge')) || (await page.getByText('Declutter & Save', { exact: true }).locator('visible=true').count())) fail('active filter');
+    await page.getByRole('tab', { name: 'Completed' }).click();
+    if (!(await visible(page, 'No Spend 7 Days'))) fail('completed filter');
+    else ok('challenge filters All / Active / Completed');
+    await page.getByRole('tab', { name: 'All' }).click();
+    await tap('[aria-label^="30 Day Savings Challenge"]');
+    if (!(await visible(page, 'Day 12 of 30')) || !(await visible(page, '$110.00 / $300.00'))) fail('daily challenge progress');
+    await page.getByRole('button', { name: /^Add Today’s Savings/ }).locator('visible=true').last().click();
+    if (!(await visible(page, '$120.00 / $300.00')) || !(await visible(page, 'Done for today. See you tomorrow!'))) fail('daily check-in');
+    else ok('30-day challenge: today checked in ($110 → $120), once a day');
+    await page.locator('[aria-label="Back"]').locator('visible=true').last().click();
+    await tap('[aria-label^="Save $100 in 14 Days"]');
+    await page.getByRole('button', { name: 'Start Challenge' }).locator('visible=true').last().click();
+    await page.getByRole('button', { name: 'Add Savings' }).locator('visible=true').last().click();
+    await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('60');
+    await page.getByRole('button', { name: 'Add Savings' }).locator('visible=true').last().click();
+    if (!(await visible(page, '$60.00 / $100.00'))) fail('target challenge add');
+    await page.getByRole('button', { name: 'Add Savings' }).locator('visible=true').last().click();
+    await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('40');
+    await page.getByRole('button', { name: 'Add Savings' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Challenge Completed!')) || !(await visible(page, 'You saved $100.00!'))) fail('target challenge complete');
+    else ok('start "Save $100 in 14 Days", add $60 + $40 → completed');
+    await page.locator('[aria-label="Back"]').locator('visible=true').last().click();
+    await tap('[aria-label^="Declutter & Save"]');
+    await page.getByRole('button', { name: 'Start Challenge' }).locator('visible=true').last().click();
+    await page.getByRole('button', { name: 'Stop Challenge' }).locator('visible=true').last().click();
+    if (!(await page.getByRole('button', { name: 'Start Again' }).locator('visible=true').count())) fail('stop challenge');
+    else ok('start and stop a challenge');
+    await ctx.close();
+  }
+
+  console.log('Functional: goal progress and savings statistics');
+  {
+    const { ctx, page } = await open('/goal/g1?state=fresh');
+    await visible(page, 'Activity');
+    await page.locator('[aria-label="Goal Progress"]').locator('visible=true').first().click();
+    if (!(await heading(page, 'Goal Progress')) || !(await visible(page, '$1,500.00')) || !(await visible(page, '$800.00'))) fail('goal progress');
+    await page.getByRole('tab', { name: 'Weekly' }).click();
+    await page.getByRole('tab', { name: 'Yearly' }).click();
+    if (!(await visible(page, String(new Date().getFullYear())))) fail('goal progress yearly');
+    else ok('goal detail → Goal Progress (monthly, weekly, yearly)');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open('/savings-stats?state=fresh');
+    await visible(page, 'Savings Growth');
+    for (const t of ['$3,850.00', '$7,500.00', 'You’re 51% of the way to your total savings goal! Keep going!']) if (!(await visible(page, t))) fail(`savings stats missing "${t}"`);
+    await page.getByRole('tab', { name: 'By Goal' }).click();
+    if (!(await visible(page, '52% of saved'))) fail('savings stats by goal');
+    else ok('savings statistics overview and by goal');
     await ctx.close();
   }
 

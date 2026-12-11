@@ -1,4 +1,5 @@
-import type { Contribution, FinanceData, Goal, Transaction } from './types';
+import { challengeUnit, dayKey } from './challenges';
+import type { ChallengeRun, Contribution, FinanceData, Goal, Transaction, Vault, VaultMove } from './types';
 
 /**
  * Local demo data (no real financial data, no network). Used on first launch until onboarding exists.
@@ -38,6 +39,9 @@ export function sampleData(currency: string, now = new Date()): FinanceData {
     ],
     goals: sampleGoals(currency, now),
     contributions: sampleContributions(currency, now),
+    vaults: sampleVaults(currency, now),
+    vaultMoves: sampleVaultMoves(currency, now),
+    challenges: sampleChallenges(currency, now),
     memberSince: at(127, 9, 0, now),
   };
 }
@@ -85,4 +89,32 @@ export function stressData(currency: string, now = new Date()): FinanceData {
     ],
     memberSince: at(1200, 9, 0, now),
   };
+}
+
+/** Vaults from the "My Vaults" reference: 4,500.00 in three vaults, the first linked to Travel to Japan. */
+export function sampleVaults(currency: string, now = new Date()): Vault[] {
+  return [
+    { id: 'v1', name: 'Vacation Fund', emoji: '✈️', icon: 'travel', balanceMinor: 120000, currency, goalId: 'g1', createdAt: at(80, 9, 0, now) },
+    { id: 'v2', name: 'Home Renovation', emoji: '🏠', icon: 'home', balanceMinor: 300000, currency, createdAt: at(100, 9, 0, now) },
+    { id: 'v3', name: 'New Car', emoji: '🚗', icon: 'car', balanceMinor: 30000, currency, createdAt: at(30, 9, 0, now) },
+  ];
+}
+
+export function sampleVaultMoves(currency: string, now = new Date()): VaultMove[] {
+  const m = (id: string, vaultId: string, amountMinor: number, daysAgo: number): VaultMove => ({ id, vaultId, kind: 'deposit', amountMinor, currency, date: at(daysAgo, 9, 30, now) });
+  return [m('m1', 'v1', 20000, 2), m('m2', 'v1', 10000, 10), m('m3', 'v1', 30000, 17), m('m4', 'v3', 30000, 25), m('m5', 'v1', 60000, 60), m('m6', 'v2', 300000, 90)];
+}
+
+/** "30 Day Savings Challenge, Day 12 of 30": eleven days done, today still open; a finished no-spend week earlier. */
+export function sampleChallenges(currency: string, now = new Date()): ChallengeRun[] {
+  const unit = challengeUnit(currency);
+  const day = (n: number) => {
+    const d = new Date(now);
+    d.setDate(d.getDate() - n);
+    return dayKey(d);
+  };
+  return [
+    { id: 'ch1', type: 'daily30', startedAt: at(11, 8, 0, now), checkIns: Array.from({ length: 11 }, (_, i) => ({ day: day(11 - i), amountMinor: unit })) },
+    { id: 'ch2', type: 'noSpend7', startedAt: at(40, 8, 0, now), checkIns: Array.from({ length: 7 }, (_, i) => ({ day: day(40 - i), amountMinor: 0 })), completedAt: at(34, 21, 0, now) },
+  ];
 }

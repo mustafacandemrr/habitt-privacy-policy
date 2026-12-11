@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { LANGS, useI18n } from '../i18n';
 import { sampleContributions, sampleData, sampleGoals, stressData } from './sample';
-import type { Budget, Contribution, FinanceData, Goal, LoadState, NewGoal, NewTransaction, NotificationKind } from './types';
+import { challengeDef, checkIn } from './challenges';
+import type { Budget, ChallengeType, Contribution, FinanceData, Goal, LoadState, NewGoal, NewTransaction, NewVault, NotificationKind, VaultMove } from './types';
 
 const KEY = 'miva.finance.v1';
 
@@ -24,7 +25,7 @@ async function load(mode: DemoMode, currency: string): Promise<FinanceData | nul
   if (mode === 'onboarding') return null;
   if (mode === 'error') throw new Error('error');
   if (mode === 'stress') return stressData(currency);
-  if (mode === 'empty') return { ...sampleData(currency), transactions: [], goals: [], contributions: [] };
+  if (mode === 'empty') return { ...sampleData(currency), transactions: [], goals: [], contributions: [], vaults: [], vaultMoves: [], challenges: [] };
   if (mode === 'fresh') return sampleData(currency);
   const raw = await AsyncStorage.getItem(KEY);
   if (raw) {
@@ -66,6 +67,13 @@ type Ctx = {
   removeGoal: (id: string) => void;
   /** Deposit into or withdraw from a goal; withdrawals never take the goal below zero. */
   addContribution: (c: Omit<Contribution, 'id' | 'currency'>) => void;
+  addVault: (v: NewVault) => string;
+  updateVault: (id: string, patch: Partial<NewVault>) => void;
+  removeVault: (id: string) => void;
+  moveVault: (m: Omit<VaultMove, 'id' | 'currency'>) => void;
+  startChallenge: (type: ChallengeType) => void;
+  challengeCheckIn: (runId: string, amountMinor: number) => void;
+  stopChallenge: (runId: string) => void;
   updateProfile: (p: { userName?: string; bio?: string }) => void;
   /** Delete every transaction, goal and contribution (Data & Backup). */
   resetData: () => void;
@@ -172,9 +180,55 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     [mutate],
   );
 
+  const addVault = useCallback(
+    (v: NewVault) => {
+      const id = `v${newId().slice(1)}`;
+      mutate((d) => ({ ...d, vaults: [...(d.vaults ?? []), { ...v, id, balanceMinor: 0, currency: d.budget.currency, createdAt: new Date().toISOString() }] }));
+      return id;
+    },
+    [mutate],
+  );
+  const updateVault = useCallback(
+    (id: string, patch: Partial<NewVault>) => mutate((d) => ({ ...d, vaults: (d.vaults ?? []).map((v) => (v.id === id ? { ...v, ...patch } : v)) })),
+    [mutate],
+  );
+  const removeVault = useCallback(
+    (id: string) => mutate((d) => ({ ...d, vaults: (d.vaults ?? []).filter((v) => v.id !== id), vaultMoves: (d.vaultMoves ?? []).filter((m) => m.vaultId !== id) })),
+    [mutate],
+  );
+  const moveVault = useCallback(
+    (m: Omit<VaultMove, 'id' | 'currency'>) =>
+      mutate((d) => {
+        const vault = (d.vaults ?? []).find((v) => v.id === m.vaultId);
+        if (!vault || m.amountMinor <= 0) return d;
+        const amountMinor = m.kind === 'withdraw' ? Math.min(m.amountMinor, vault.balanceMinor) : m.amountMinor;
+        if (amountMinor <= 0) return d;
+        const balanceMinor = vault.balanceMinor + (m.kind === 'deposit' ? amountMinor : -amountMinor);
+        return {
+          ...d,
+          vaults: (d.vaults ?? []).map((v) => (v.id === vault.id ? { ...v, balanceMinor } : v)),
+          vaultMoves: [{ ...m, amountMinor, id: `m${newId().slice(1)}`, currency: vault.currency }, ...(d.vaultMoves ?? [])],
+        };
+      }),
+    [mutate],
+  );
+  const startChallenge = useCallback(
+    (type: ChallengeType) => mutate((d) => ({ ...d, challenges: [{ id: `ch${newId().slice(1)}`, type, startedAt: new Date().toISOString(), checkIns: [] }, ...(d.challenges ?? [])] })),
+    [mutate],
+  );
+  const challengeCheckIn = useCallback(
+    (runId: string, amountMinor: number) =>
+      mutate((d) => ({ ...d, challenges: (d.challenges ?? []).map((r) => (r.id === runId ? checkIn(r, challengeDef(r.type), amountMinor, d.budget.currency) : r)) })),
+    [mutate],
+  );
+  const stopChallenge = useCallback(
+    (runId: string) => mutate((d) => ({ ...d, challenges: (d.challenges ?? []).map((r) => (r.id === runId && !r.completedAt ? { ...r, stoppedAt: new Date().toISOString() } : r)) })),
+    [mutate],
+  );
+
   const updateProfile = useCallback((p: { userName?: string; bio?: string }) => mutate((d) => ({ ...d, ...p })), [mutate]);
 
-  const resetData = useCallback(() => mutate((d) => ({ ...d, transactions: [], goals: [], contributions: [] })), [mutate]);
+  const resetData = useCallback(() => mutate((d) => ({ ...d, transactions: [], goals: [], contributions: [], vaults: [], vaultMoves: [], challenges: [] })), [mutate]);
   const finishOnboarding = useCallback(
     (o: { name: string; budgetMinor: number; sample: boolean }) => {
       const data = onboardingData(o, currency);
@@ -186,7 +240,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   return (
     <FinanceCtx.Provider
-      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, addGoal, updateGoal, removeGoal, addContribution, updateProfile, resetData, finishOnboarding }}
+      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, addGoal, updateGoal, removeGoal, addContribution, addVault, updateVault, removeVault, moveVault, startChallenge, challengeCheckIn, stopChallenge, updateProfile, resetData, finishOnboarding }}
     >
       {children}
     </FinanceCtx.Provider>

@@ -1,4 +1,4 @@
-import { EXPENSE_CATEGORIES, type ExpenseCategory, type FinanceData, type Goal, type NotificationKind, type Transaction } from './types';
+import { EXPENSE_CATEGORIES, type Contribution, type ExpenseCategory, type FinanceData, type Goal, type NotificationKind, type Transaction } from './types';
 
 export type HomeSummary = {
   currency: string;
@@ -398,4 +398,61 @@ export function budgetTip(bv: BudgetView, month: Date, now = new Date()): Budget
   if (!near) return null;
   const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
   return { type: 'near', category: near.category, perDayMinor: Math.floor((near.limitMinor - near.spentMinor) / daysLeft) };
+}
+
+/**
+ * Goal Progress: the saved amount at the end of each week / month / year, worked back from today's saved amount
+ * through the goal's contributions; the average saved per month since the first contribution; and an estimated
+ * finish date at that pace (null when nothing is being saved).
+ */
+export function goalProgress(goal: Goal, contributions: Contribution[], unit: 'week' | 'month' | 'year', now = new Date(), weekStart = 1) {
+  const mine = contributions.filter((c) => c.goalId === goal.id);
+  const net = (c: Contribution) => (c.kind === 'deposit' ? c.amountMinor : -c.amountMinor);
+  const count = unit === 'week' ? 8 : unit === 'month' ? 6 : 4;
+  const ends: { start: Date; end: Date }[] = [];
+  for (let i = count - 1; i >= 0; i--) {
+    if (unit === 'week') {
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() - weekStart + 7) % 7) - 7 * i);
+      ends.push({ start, end: new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7) });
+    } else if (unit === 'month') ends.push({ start: new Date(now.getFullYear(), now.getMonth() - i, 1), end: new Date(now.getFullYear(), now.getMonth() - i + 1, 1) });
+    else ends.push({ start: new Date(now.getFullYear() - i, 0, 1), end: new Date(now.getFullYear() - i + 1, 0, 1) });
+  }
+  const points = ends.map(({ start, end }) => {
+    const until = end < now ? end : now;
+    const after = mine.filter((c) => new Date(c.date) >= until).reduce((a, c) => a + net(c), 0);
+    return { start, minor: Math.max(0, goal.savedMinor - after) };
+  });
+  const first = mine.reduce<Date | null>((a, c) => (!a || new Date(c.date) < a ? new Date(c.date) : a), null);
+  const months = first ? Math.max(1, (now.getTime() - first.getTime()) / (30.44 * 86400000)) : 0;
+  const total = mine.reduce((a, c) => a + net(c), 0);
+  const avgMonthlyMinor = months ? Math.round(total / months) : 0;
+  const remaining = goal.targetMinor - goal.savedMinor;
+  let estimate: Date | null = null;
+  if (remaining <= 0) estimate = now;
+  else if (avgMonthlyMinor > 0) estimate = new Date(now.getTime() + (remaining / avgMonthlyMinor) * 30.44 * 86400000);
+  return { points, avgMonthlyMinor, estimate };
+}
+
+/** Savings Statistics: totals over goals in one currency and the saved total at the end of each of the last months. */
+export function savingsStats(goals: Goal[], contributions: Contribution[], currency: string, months = 6, now = new Date()) {
+  const list = goals.filter((g) => g.currency === currency);
+  const savedMinor = list.reduce((a, g) => a + g.savedMinor, 0);
+  const targetMinor = list.reduce((a, g) => a + g.targetMinor, 0);
+  const ids = new Set(list.map((g) => g.id));
+  const mine = contributions.filter((c) => ids.has(c.goalId));
+  const growth = Array.from({ length: months }, (_, i) => {
+    const month = new Date(now.getFullYear(), now.getMonth() - (months - 1 - i), 1);
+    const end = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+    const until = end < now ? end : now;
+    const after = mine.filter((c) => new Date(c.date) >= until).reduce((a, c) => a + (c.kind === 'deposit' ? c.amountMinor : -c.amountMinor), 0);
+    return { month, minor: Math.max(0, savedMinor - after) };
+  });
+  return {
+    goals: list,
+    savedMinor,
+    targetMinor,
+    ratio: targetMinor > 0 ? savedMinor / targetMinor : 0,
+    completed: list.filter((g) => g.targetMinor > 0 && g.savedMinor >= g.targetMinor).length,
+    growth,
+  };
 }
