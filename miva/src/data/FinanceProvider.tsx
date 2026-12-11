@@ -10,16 +10,18 @@ const KEY = 'miva.finance.v1';
  * Demo modes let the visual test render every state (web only, from ?state=...).
  * Demo modes never write to storage.
  */
-export type DemoMode = 'normal' | 'loading' | 'empty' | 'error' | 'stress' | 'fresh';
+export type DemoMode = 'normal' | 'loading' | 'empty' | 'error' | 'stress' | 'fresh' | 'onboarding';
 
 function demoMode(): DemoMode {
   if (typeof window === 'undefined' || !window.location?.search) return 'normal';
   const v = new URLSearchParams(window.location.search).get('state');
-  return v === 'loading' || v === 'empty' || v === 'error' || v === 'stress' || v === 'fresh' ? v : 'normal';
+  return v === 'loading' || v === 'empty' || v === 'error' || v === 'stress' || v === 'fresh' || v === 'onboarding' ? v : 'normal';
 }
 
-async function load(mode: DemoMode, currency: string): Promise<FinanceData> {
+/** Resolves to null when nothing is stored yet (first launch → onboarding). */
+async function load(mode: DemoMode, currency: string): Promise<FinanceData | null> {
   if (mode === 'loading') return new Promise(() => {});
+  if (mode === 'onboarding') return null;
   if (mode === 'error') throw new Error('error');
   if (mode === 'stress') return stressData(currency);
   if (mode === 'empty') return { ...sampleData(currency), transactions: [], goals: [], contributions: [] };
@@ -37,9 +39,17 @@ async function load(mode: DemoMode, currency: string): Promise<FinanceData> {
     if (!stored.goals || !stored.memberSince || !stored.contributions) await AsyncStorage.setItem(KEY, JSON.stringify(migrated));
     return migrated;
   }
-  const seeded = sampleData(currency);
-  await AsyncStorage.setItem(KEY, JSON.stringify(seeded));
-  return seeded;
+  // First launch: no demo data any more; onboarding creates the user's own (or sample) data.
+  return null;
+}
+
+/** Data the onboarding creates: the user's name and budget, empty lists, or the sample set if they want to explore. */
+export function onboardingData(o: { name: string; budgetMinor: number; sample: boolean }, currency: string): FinanceData {
+  if (o.sample) {
+    const d = sampleData(currency);
+    return { ...d, userName: o.name, budget: { ...d.budget, monthlyMinor: o.budgetMinor } };
+  }
+  return { userName: o.name, budget: { monthlyMinor: o.budgetMinor, currency }, transactions: [], goals: [], contributions: [], memberSince: new Date().toISOString() };
 }
 
 type Ctx = {
@@ -59,6 +69,8 @@ type Ctx = {
   updateProfile: (p: { userName?: string; bio?: string }) => void;
   /** Delete every transaction, goal and contribution (Data & Backup). */
   resetData: () => void;
+  /** Last onboarding step: saves the new data and opens the app. */
+  finishOnboarding: (o: { name: string; budgetMinor: number; sample: boolean }) => void;
 };
 
 const FinanceCtx = createContext<Ctx | null>(null);
@@ -77,7 +89,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     let alive = true;
     setState({ status: 'loading' });
     load(mode, currency)
-      .then((data) => alive && setState({ status: 'ready', data }))
+      .then((data) => alive && setState(data ? { status: 'ready', data } : { status: 'onboarding' }))
       .catch(() => alive && setState({ status: 'error', message: '' }));
     return () => {
       alive = false;
@@ -163,10 +175,18 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const updateProfile = useCallback((p: { userName?: string; bio?: string }) => mutate((d) => ({ ...d, ...p })), [mutate]);
 
   const resetData = useCallback(() => mutate((d) => ({ ...d, transactions: [], goals: [], contributions: [] })), [mutate]);
+  const finishOnboarding = useCallback(
+    (o: { name: string; budgetMinor: number; sample: boolean }) => {
+      const data = onboardingData(o, currency);
+      if (mode === 'normal') AsyncStorage.setItem(KEY, JSON.stringify(data)).catch(() => {});
+      setState({ status: 'ready', data });
+    },
+    [mode, currency],
+  );
 
   return (
     <FinanceCtx.Provider
-      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, addGoal, updateGoal, removeGoal, addContribution, updateProfile, resetData }}
+      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, addGoal, updateGoal, removeGoal, addContribution, updateProfile, resetData, finishOnboarding }}
     >
       {children}
     </FinanceCtx.Provider>

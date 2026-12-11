@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fingerprint, ScanFace } from 'lucide-react-native';
 import { AppState, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../components/Button';
@@ -7,6 +8,7 @@ import { PinPad } from '../components/PinPad';
 import { Text } from '../components/Text';
 import { useFinance } from '../data/FinanceProvider';
 import { fill, useI18n } from '../i18n';
+import { authenticate, biometricInfo, isBiometricOn, setBiometricOn, type BiometricInfo } from '../lib/biometric';
 import { checkPasscode, hasPasscode, LOCKOUT_MS, MAX_TRIES, PASSCODE_LENGTH, readTries, RELOCK_AFTER_MS, removePasscode, savePasscode, writeTries } from '../lib/passcode';
 import { colors, fonts, spacing } from '../theme/tokens';
 
@@ -16,6 +18,11 @@ type Ctx = {
   turnOn: (pin: string) => Promise<void>;
   turnOff: () => Promise<void>;
   verify: (pin: string) => Promise<boolean>;
+  /** What the phone supports (null while reading) and whether biometric unlock is switched on. */
+  bio: BiometricInfo | null;
+  bioOn: boolean;
+  /** Turning on asks for the fingerprint / face once, so a phone that cannot read it is never switched on. */
+  setBio: (on: boolean) => Promise<boolean>;
 };
 const LockCtx = createContext<Ctx | null>(null);
 
@@ -27,6 +34,19 @@ export function AppLockProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [locked, setLocked] = useState(false);
   const backgroundAt = useRef<number | null>(null);
+  const [bio, setBioInfo] = useState<BiometricInfo | null>(null);
+  const [bioOn, setBioOn] = useState(false);
+  const { s } = useI18n();
+
+  useEffect(() => {
+    biometricInfo().then(setBioInfo);
+    isBiometricOn().then(setBioOn).catch(() => {});
+  }, []);
+  // Re-read when the app comes back: the user may have added a fingerprint in phone settings.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && biometricInfo().then(setBioInfo));
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     hasPasscode()
@@ -57,15 +77,26 @@ export function AppLockProvider({ children }: { children: ReactNode }) {
     await removePasscode();
     setEnabled(false);
     setLocked(false);
+    setBioOn(false);
   }, []);
+  const setBio = useCallback(
+    async (on: boolean) => {
+      if (on && !(await authenticate(s.lock.bioPrompt, s.common.cancel))) return false;
+      await setBiometricOn(on);
+      setBioOn(on);
+      return true;
+    },
+    [s],
+  );
+  const bioReady = !!(bioOn && bio?.hardware && bio.enrolled);
 
   return (
-    <LockCtx.Provider value={{ enabled, turnOn, turnOff, verify: checkPasscode }}>
+    <LockCtx.Provider value={{ enabled, turnOn, turnOff, verify: checkPasscode, bio, bioOn, setBio }}>
       {children}
       {/* Cover the app until we know whether it is locked, so nothing flashes before the lock screen. */}
       {enabled === null ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.background }} /> : null}
       <Modal visible={locked} animationType="fade" onRequestClose={() => {}} statusBarTranslucent>
-        <LockScreen onUnlock={() => setLocked(false)} onReset={turnOff} />
+        <LockScreen onUnlock={() => setLocked(false)} onReset={turnOff} bioKind={bioReady ? bio!.kind : null} />
       </Modal>
     </LockCtx.Provider>
   );
@@ -77,7 +108,7 @@ export function useAppLock() {
   return v;
 }
 
-function LockScreen({ onUnlock, onReset }: { onUnlock: () => void; onReset: () => Promise<void> }) {
+function LockScreen({ onUnlock, onReset, bioKind }: { onUnlock: () => void; onReset: () => Promise<void>; bioKind: BiometricInfo['kind'] | null }) {
   const { s } = useI18n();
   const { resetData } = useFinance();
   const [pin, setPin] = useState('');
@@ -97,6 +128,17 @@ function LockScreen({ onUnlock, onReset }: { onUnlock: () => void; onReset: () =
     return () => clearInterval(id);
   }, [waitUntil, now]);
   const waiting = waitUntil > now;
+
+  // Fingerprint / face first; the keypad stays underneath as the fallback.
+  const tryBio = useCallback(async () => {
+    if (bioKind && (await authenticate(s.lock.bioPrompt, s.lock.usePasscode))) {
+      await writeTries({ failed: 0, lockedUntil: 0 });
+      onUnlock();
+    }
+  }, [bioKind, s, onUnlock]);
+  useEffect(() => {
+    tryBio();
+  }, [tryBio]);
 
   useEffect(() => {
     if (pin.length !== PASSCODE_LENGTH) return;
@@ -165,6 +207,9 @@ function LockScreen({ onUnlock, onReset }: { onUnlock: () => void; onReset: () =
                 if (v) setError(false);
               }}
             />
+            {bioKind ? (
+              <Button label={bioKind === 'face' ? s.lock.useFace : s.lock.useFingerprint} variant="soft" icon={bioKind === 'face' ? ScanFace : Fingerprint} onPress={tryBio} />
+            ) : null}
             <Pressable accessibilityRole="button" onPress={() => setConfirmReset(true)} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.lg }}>
               <Text variant="body" style={{ color: colors.accentText, fontFamily: fonts.semibold }}>{s.lock.forgot}</Text>
             </Pressable>

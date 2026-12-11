@@ -7,9 +7,9 @@ import { Text } from './Text';
 const box = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.card - 6, borderWidth: 1, borderColor: colors.surfaceBorder, paddingVertical: spacing.md, paddingHorizontal: spacing.lg };
 
 /** Notification settings row: tinted icon, title, caption, switch (settings-suite "Notifications"). */
-export function NotificationToggle({ icon, tone, title, body, value, onChange }: { icon: LucideIcon; tone: Tone; title: string; body: string; value: boolean; onChange: (v: boolean) => void }) {
+export function NotificationToggle({ icon, tone, title, body, value, onChange, disabled = false }: { icon: LucideIcon; tone: Tone; title: string; body: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <View style={[box, elevation]}>
+    <View style={[box, elevation, disabled ? { opacity: 0.6 } : null]}>
       <IconCircle icon={icon} tone={tone} size={40} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text variant="bodyStrong">{title}</Text>
@@ -18,6 +18,7 @@ export function NotificationToggle({ icon, tone, title, body, value, onChange }:
       <Switch
         value={value}
         onValueChange={onChange}
+        disabled={disabled}
         accessibilityLabel={title}
         trackColor={{ false: colors.progressTrack, true: colors.accent }}
         thumbColor={colors.onAccent}

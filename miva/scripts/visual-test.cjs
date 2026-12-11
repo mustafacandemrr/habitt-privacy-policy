@@ -674,6 +674,77 @@ async function audit(page, label) {
     await ctx.close();
   }
 
+  console.log('Onboarding: every step × languages (360 px)');
+  {
+    const ONB = {
+      en: ['Get Started', 'Next', 'Your name', 'Continue', 'Set a monthly budget', 'Start Using Miva'],
+      tr: ['Başlayalım', 'İleri', 'Adın', 'Devam', 'Aylık bütçeni belirle', 'Miva’yı Kullanmaya Başla'],
+      es: ['Empezar', 'Siguiente', 'Tu nombre', 'Continuar', 'Fija un presupuesto mensual', 'Empezar a usar Miva'],
+      pt: ['Começar', 'Próximo', 'Seu nome', 'Continuar', 'Defina um orçamento mensal', 'Começar a usar o Miva'],
+      fr: ['Commencer', 'Suivant', 'Votre prénom', 'Continuer', 'Fixez un budget mensuel', 'Commencer avec Miva'],
+      de: ['Los geht’s', 'Weiter', 'Dein Name', 'Weiter', 'Leg ein Monatsbudget fest', 'Miva jetzt nutzen'],
+    };
+    const LOC = { en: 'en-US', tr: 'tr-TR', es: 'es-ES', pt: 'pt-BR', fr: 'fr-FR', de: 'de-DE' };
+    for (const [lang, [start, nextL, nameL, cont, budgetL, finishL]] of Object.entries(ONB)) {
+      for (const w of lang === 'en' || lang === 'tr' ? [360, 390, 430] : [360]) {
+        const { ctx, page } = await open(`/?state=onboarding&lang=${lang}`, { width: w, height: 760, locale: LOC[lang] });
+        const btn = (name) => page.getByRole('button', { name, exact: true }).last();
+        if (!(await btn(start).waitFor({ timeout: 5000 }).then(() => true, () => false))) { fail(`onboarding/${lang}/${w}: welcome did not render`); await ctx.close(); continue; }
+        await snap(page, `onboarding-1-welcome-${lang}-${w}.png`);
+        await btn(start).click();
+        for (let k = 0; k < 3; k++) { await page.waitForTimeout(200); await snap(page, `onboarding-${k + 2}-slide-${lang}-${w}.png`); await btn(nextL).click(); }
+        await page.getByLabel(nameL).waitFor({ timeout: 4000 }).catch(() => {});
+        await page.getByLabel(nameL).fill('Ayşe Nur');
+        await snap(page, `onboarding-5-name-${lang}-${w}.png`);
+        await btn(cont).click();
+        await page.getByLabel(budgetL).fill('2000');
+        await snap(page, `onboarding-6-budget-${lang}-${w}.png`);
+        await btn(cont).click();
+        if (!(await btn(finishL).waitFor({ timeout: 4000 }).then(() => true, () => false))) fail(`onboarding/${lang}/${w}: done step missing`);
+        await snap(page, `onboarding-7-done-${lang}-${w}.png`);
+        await ctx.close();
+      }
+    }
+  }
+  console.log('Functional: onboarding');
+  {
+    const { ctx, page } = await open('/?state=onboarding');
+    await visible(page, 'Get Started');
+    // Language picker on the welcome page switches the whole flow.
+    await page.locator('[aria-label="Language, English"]').click();
+    await page.getByRole('radio', { name: 'Türkçe' }).click();
+    if (!(await visible(page, 'Başlayalım'))) fail('onboarding: language picker');
+    else ok('onboarding: language picker switches to Turkish');
+    await page.locator('[aria-label="Dil, Türkçe"]').click();
+    await page.getByRole('radio', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'Get Started' }).click();
+    if (!(await visible(page, 'Track every expense'))) fail('onboarding: first slide');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
+    if (!(await visible(page, 'Track every expense'))) fail('onboarding: back button');
+    await page.getByRole('button', { name: 'Skip' }).click();
+    if (!(await visible(page, 'What should we call you?'))) fail('onboarding: skip goes to name');
+    else ok('onboarding: slides, back and skip');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    if (!(await visible(page, 'Enter your name.'))) fail('onboarding: empty name accepted');
+    await page.getByLabel('Your name').fill('  Ayşe  ');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    if (!(await visible(page, 'Enter a budget greater than zero.'))) fail('onboarding: empty budget accepted');
+    else ok('onboarding: name and budget are required');
+    await page.getByLabel('Set a monthly budget').fill('3100');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    const days = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+    const daily = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Math.floor(310000 / days) / 100);
+    if (!(await visible(page, 'You’re all set, Ayşe!')) || !(await page.getByText(`Your daily limit is ${daily}.`, { exact: false }).first().isVisible().catch(() => false))) fail(`onboarding: done step (expected daily ${daily})`);
+    else ok(`onboarding: done step shows name and daily limit ${daily}`);
+    await page.getByRole('button', { name: 'Start Using Miva' }).click();
+    if (!(await visible(page, 'Good morning, Ayşe 👋') || await visible(page, 'Good afternoon, Ayşe 👋') || await visible(page, 'Good evening, Ayşe 👋'))) fail('onboarding: Home greeting');
+    if (!(await visible(page, 'No transactions yet')) || !(await visible(page, '$3,100.00'))) fail('onboarding: fresh start should be empty with the chosen budget');
+    else ok('onboarding: fresh start → empty Home, budget $3,100.00');
+    await ctx.close();
+  }
+
   console.log('Functional: app passcode');
   {
     const { ctx, page } = await open('/settings/security?state=fresh');
@@ -750,7 +821,18 @@ async function audit(page, label) {
   console.log('Functional: persistence (normal mode, localStorage)');
   {
     const { ctx, page } = await open('/');
+    // Fresh install: onboarding first (sample data path), then Home.
+    if (!(await visible(page, 'Get Started'))) fail('first launch did not open onboarding');
+    await page.getByRole('button', { name: 'Get Started' }).click();
+    await page.getByRole('button', { name: 'Skip' }).click();
+    await page.getByLabel('Your name').fill('Sam');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByLabel('Set a monthly budget').fill('2000');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Explore with sample data' }).click();
     await visible(page, 'Recent Transactions');
+    if (!(await page.getByText(/, Sam 👋$/).first().waitFor({ timeout: 4000 }).then(() => true, () => false))) fail('onboarding name not on Home');
+    else ok('first launch: onboarding → sample data → Home greets "Sam"');
     await page.locator('[aria-label="Add Expense"]').click();
     await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('7');
     await page.getByLabel('Note').fill('Persist check');

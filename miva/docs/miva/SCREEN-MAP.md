@@ -5,7 +5,7 @@ script "Miva" logo with heart, outline icons in tinted circles, pink pill primar
 
 | # | Screen | Best latest reference | Notes / conflicts to decide |
 |---|---|---|---|
-| 0 | Welcome / onboarding | ui-collage (1st) | Logo, "Your finance buddy for a brighter life.", cat, Create Account, Sign In, Apple/Google/Mail. No onboarding exists in code yet ("preserve onboarding" has nothing to preserve). |
+| 0 | Welcome / onboarding | ui-collage (1st) + Drive mascots | Built 2026-12-11 (`src/app/onboarding.tsx`). Order to preserve: Welcome → 3 slides → name → monthly budget → all set. No account buttons (no accounts). |
 | 1 | Home | pastel-finance-dashboard (left) | **Built.** 4 Home variants in latest agree on: cat balance card, 4 round quick actions, Recent Transactions. They differ in the last block (Daily Limit / Goal / This Month). No Spending Overview. |
 | 2 | Balance Detail | pastel-finance-dashboard (right) | Has Category Breakdown — fine off Home. |
 | 3 | Add Transaction (Expense/Income/Transfer) | cat-finance-screenshots (2nd) | ui-collage has separate Add Income / Add Expense with quick-amount chips: pick one. |

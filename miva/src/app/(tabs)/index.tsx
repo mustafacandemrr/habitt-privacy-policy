@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { ArrowDownToLine, Goal, Plus, Wallet } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,6 +26,8 @@ export default function HomeScreen() {
   const { state, retry } = useFinance();
   const bottom = useTabBarSpace();
   const hello = greeting(s);
+  // First launch: nothing stored yet.
+  if (state.status === 'onboarding') return <Redirect href="/onboarding" />;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>

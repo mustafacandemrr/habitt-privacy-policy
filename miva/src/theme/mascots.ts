@@ -13,6 +13,12 @@ export const mascots = {
   megaphone: require('../../assets/mascots/cat-megaphone.png'),
   coins: require('../../assets/mascots/cat-coins.png'),
   plane: require('../../assets/mascots/cat-plane.png'),
+  // Drive "MIVA – Development/…/mascots" set (first-pass crops, cleaned by scripts/clean-drive-mascots.py). Onboarding only.
+  welcome: require('../../assets/mascots/cat-welcome.png'),
+  shopping: require('../../assets/mascots/cat-shopping.png'),
+  saving: require('../../assets/mascots/cat-saving.png'),
+  laptop: require('../../assets/mascots/cat-laptop.png'),
+  celebrate: require('../../assets/mascots/cat-celebrate.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type MascotKey = keyof typeof mascots;

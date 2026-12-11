@@ -86,6 +86,8 @@ export type FinanceData = {
 export type LoadState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; data: FinanceData };
+  | { status: 'ready'; data: FinanceData }
+  /** First launch: nothing stored yet, the onboarding screen collects name and budget. */
+  | { status: 'onboarding' };
 
 export const signed = (t: Transaction) => (t.kind === 'expense' ? -t.amountMinor : t.amountMinor);

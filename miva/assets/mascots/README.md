@@ -14,6 +14,16 @@ Replace each file with the final transparent PNG using the same file name; no co
 | megaphone | cat-megaphone.png | latest/settings-suite.png (Notifications) | Notifications intro |
 | coins | cat-coins.png | latest/savings-ui-collage.png (Add Contribution) | Add / withdraw savings |
 | plane | cat-plane.png | latest/savings-ui-collage.png (Goal detail) | Goal detail |
+| welcome | cat-welcome.png | Drive mascots/welcome.png | Onboarding welcome |
+| shopping | cat-shopping.png | Drive mascots/shopping.png | Onboarding: track expenses |
+| saving | cat-saving.png | Drive mascots/saving.png | Onboarding: savings goals |
+| laptop | cat-laptop.png | Drive mascots/laptop.png | Onboarding: private by design, setup steps |
+| celebrate | cat-celebrate.png | Drive mascots/celebrate.png | Onboarding: all set |
+
+The Drive set ("MIVA – Development/…/mascots", 12 crops from one generated sheet) is a different cat (beige tabby, green
+accents) from the pink reference cut-outs above. Its README calls the crops first-pass, not final. They are cleaned with
+`python3 -I scripts/clean-drive-mascots.py <downloaded dir> <out dir>` (drops neighbour fragments, trims). Some crops are
+cut flat at the bottom or right edge by the original sheet crop; final art should replace them with the same file names.
 
 Recommended export for final art: transparent PNG, at least 3x the display size (e.g. 360 x 360 px for a 120 pt mascot).
 

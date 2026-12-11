@@ -17,7 +17,7 @@ export const RELOCK_AFTER_MS = 30_000;
 const KEY = 'miva.passcode';
 const TRIES_KEY = 'miva.passcode.tries';
 
-const store = {
+export const store = {
   get: (k: string) => (Platform.OS === 'web' ? AsyncStorage.getItem(k) : SecureStore.getItemAsync(k)),
   set: (k: string, v: string) => (Platform.OS === 'web' ? AsyncStorage.setItem(k, v) : SecureStore.setItemAsync(k, v)),
   del: (k: string) => (Platform.OS === 'web' ? AsyncStorage.removeItem(k) : SecureStore.deleteItemAsync(k)),
@@ -40,7 +40,11 @@ export async function savePasscode(pin: string) {
 export async function removePasscode() {
   await store.del(KEY);
   await store.del(TRIES_KEY);
+  // Biometric unlock only makes sense on top of a passcode.
+  await store.del(BIOMETRIC_KEY);
 }
+
+export const BIOMETRIC_KEY = 'miva.biometric';
 
 export async function checkPasscode(pin: string) {
   const raw = await store.get(KEY);

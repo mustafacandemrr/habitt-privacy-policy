@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
-  Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileSpreadsheet, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
+  Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileSpreadsheet, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Image, Platform, Pressable, ScrollView, Share, View } from 'react-native';
@@ -215,7 +215,7 @@ function DataBackup({ data }: { data: FinanceData }) {
 function Security() {
   const { s } = useI18n();
   const sec = s.settings.security;
-  const { enabled } = useAppLock();
+  const { enabled, bio, bioOn, setBio } = useAppLock();
   const icons = [UserRound, ServerOff, Fingerprint];
   return (
     <>
@@ -233,6 +233,18 @@ function Security() {
         <List>
           <MenuRow icon={Lock} label={s.lock.change} onPress={() => router.push({ pathname: '/passcode', params: { mode: 'change' } })} showDivider={false} />
         </List>
+      ) : null}
+      {/* Fingerprint / Face ID: only on phones that have it, and only on top of a passcode. */}
+      {enabled && bio?.hardware ? (
+        <NotificationToggle
+          icon={bio.kind === 'face' ? ScanFace : Fingerprint}
+          tone="green"
+          title={bio.kind === 'face' ? s.lock.bioFaceTitle : s.lock.bioFingerprintTitle}
+          body={bio.enrolled ? s.lock.bioBody : s.lock.bioNotEnrolled}
+          value={bioOn && bio.enrolled}
+          disabled={!bio.enrolled}
+          onChange={(on) => setBio(on)}
+        />
       ) : null}
       <Text variant="caption" style={{ paddingHorizontal: spacing.xs }}>{s.lock.note}</Text>
       <List>
