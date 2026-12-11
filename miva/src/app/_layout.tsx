@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FinanceProvider } from '../data/FinanceProvider';
 import { I18nProvider } from '../i18n';
+import { PushSync } from '../lib/PushSync';
 import { AppLockProvider } from '../lock/AppLock';
 import { colors } from '../theme/tokens';
 
@@ -25,6 +26,7 @@ export default function RootLayout() {
       <FinanceProvider>
       <AppLockProvider>
         <StatusBar style="dark" />
+        <PushSync />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
       </AppLockProvider>
       </FinanceProvider>

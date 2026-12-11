@@ -13,6 +13,6 @@ script "Miva" logo with heart, outline icons in tinted circles, pink pill primar
 | 5 | Transaction Detail | ui-collage / app-flow | Edit + Delete. |
 | 6 | Stats: Overview / Categories / Category / Income vs Expenses / Comparisons / Budget Analysis / Monthly Report / Savings Rate / Date Range / Trends | latest/stats-dashboard.png; ui-collage (row 1 #7, row 2 #1–2) | Donut, line and bar charts must use real data (Anti-Slop: no fake charts). |
 | 7 | Category detail, Budget Analysis, Monthly Report | app-flow | Proposed extras; confirm scope. |
-| 8 | Savings | app-flow / ui-collage | Earlier savings-goals.png adds Quick Save; latest adds Vaults/Withdraw/History actions. |
-| 9 | Goal Detail, Withdraw, Goal Progress, Savings Statistics, Vaults (list, create/edit, detail, add/withdraw), Challenges (list, detail) | savings-screen-collage, savings-ui-collage, savings-kawaii-mockup; app-flow / ui-collage | Goal Detail uses a photo header (Mt. Fuji); DESIGN-SYSTEM says icons, not photos, for goals → needs decision. |
+| 8 | Savings | app-flow / ui-collage | Earlier savings-goals.png adds Quick Save (built 2026-12-11, card under My Savings Goals); latest adds Vaults/Withdraw/History actions. |
+| 9 | Goal Detail, Withdraw, Goal Progress, Savings Statistics, Vaults (list, create/edit, detail, add/withdraw), Challenges (list, detail, incl. 52-Week) | savings-screen-collage, savings-ui-collage, savings-kawaii-mockup; app-flow / ui-collage | Goal Detail uses a photo header (Mt. Fuji); DESIGN-SYSTEM says icons, not photos, for goals → needs decision. |
 | 10 | Profile, Preferences, Plan & Subscription | app-flow / ui-collage | Subscription = paid feature; needs product decision. |

@@ -8,6 +8,7 @@ import { BalanceSummary } from '../../components/BalanceSummary';
 import { Card } from '../../components/Card';
 import { GoalRow } from '../../components/GoalRow';
 import { MenuRow } from '../../components/MenuRow';
+import { QuickSave } from '../../components/QuickSave';
 import { QuickActions } from '../../components/QuickActions';
 import { ScreenIntro } from '../../components/ScreenIntro';
 import { SectionHeader } from '../../components/SectionHeader';
@@ -71,6 +72,8 @@ export default function SavingsScreen() {
                 )}
               </Card>
             </View>
+
+            <QuickSave goals={goals} currency={currency} />
 
             <View style={{ gap: spacing.sm }}>
               <SectionHeader title={s.sv.more} />

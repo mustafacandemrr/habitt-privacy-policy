@@ -73,7 +73,7 @@ export default function TransactionDetail() {
     { key: 'date', icon: CalendarDays, label: s.txn.date, value: formatDateTime(txn.date, locale) },
     ...(txn.paymentMethod && !isIncome ? [{ key: 'pay', icon: CreditCard, label: s.txn.paymentMethod, value: s.payment[txn.paymentMethod] }] : []),
     { key: 'cat', icon: Wallet, label: s.detail.category, value: catName },
-    { key: 'rec', icon: Repeat, label: s.detail.recurring, value: txn.recurring ? s.detail.yes : s.detail.no },
+    { key: 'rec', icon: Repeat, label: s.detail.recurring, value: txn.recurringFrom ? s.more.autoCopy : txn.recurring ? s.detail.yes : s.detail.no },
     ...(txn.note ? [{ key: 'note', icon: FileText, label: s.txn.note, value: txn.note, stacked: true }] : []),
   ];
 

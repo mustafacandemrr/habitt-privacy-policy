@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { PiggyBank, Share2, Sprout, TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react-native';
+import { FileDown, PiggyBank, Share2, Sprout, TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, Platform, Share, View } from 'react-native';
 import { Button } from '../components/Button';
@@ -13,12 +13,13 @@ import { change, compare } from '../data/summary';
 import type { FinanceData } from '../data/types';
 import { fill, useI18n } from '../i18n';
 import { formatChange, formatMoney, formatMonth, formatPoints, formatRate } from '../lib/format';
+import { exportPdf, reportHtml } from '../lib/pdf';
 import { mascots } from '../theme/mascots';
 import { colors, fontSize, spacing, type Tone } from '../theme/tokens';
 
 /**
  * Monthly Report — reference: latest/stats-dashboard.png (bottom row, second phone).
- * "Download PDF" is left out (no PDF engine in the app yet); Share Report sends the same figures as text.
+ * Download PDF: expo-print on phones (share sheet), the browser's print dialog on web. Share Report sends the same figures as text.
  */
 export default function Report() {
   const { s } = useI18n();
@@ -26,7 +27,7 @@ export default function Report() {
 }
 
 function Body({ data }: { data: FinanceData }) {
-  const { s, locale } = useI18n();
+  const { s, locale, lang } = useI18n();
   const params = useLocalSearchParams<{ month?: string }>();
   const [month, setMonth] = useState(() => {
     const [y, mo] = (params.month ?? '').split('-').map(Number);
@@ -72,6 +73,19 @@ function Body({ data }: { data: FinanceData }) {
     await Share.share({ title, message: text });
   };
 
+  const pdf = async () => {
+    const title = fill(s.statsx.reportTitle, { month: formatMonth(month, locale) });
+    const html = reportHtml({
+      title,
+      heading: fill(s.statsx.summaryOf, { month: month.toLocaleDateString(locale, { month: 'long' }) }),
+      rows: rows.map((r) => ({ label: r.label, value: r.value, change: r.text })),
+      footnote: c.running ? fill(s.statsx.sameDays, { prev: prevName }) : fill(s.statsx.vsPrev, { prev: prevName }),
+      lang,
+    });
+    const ok = await exportPdf(html, title).catch(() => false);
+    if (ok && Platform.OS !== 'web') setNotice(s.more.pdfReady);
+  };
+
   return (
     <>
       <MonthStepper month={month} onChange={(d) => { setMonth(d); setNotice(''); router.setParams({ month: `${d.getFullYear()}-${d.getMonth() + 1}` }); }} />
@@ -94,6 +108,7 @@ function Body({ data }: { data: FinanceData }) {
         ))}
       </View>
       <Text variant="caption" style={{ textAlign: 'center' }}>{c.running ? fill(s.statsx.sameDays, { prev: prevName }) : fill(s.statsx.vsPrev, { prev: prevName })}</Text>
+      <Button label={s.more.downloadPdf} icon={FileDown} onPress={pdf} />
       <Button label={s.statsx.shareReport} variant="secondary" icon={Share2} onPress={share} />
       {notice ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: colors.positive }}>{notice}</Text> : null}
     </>

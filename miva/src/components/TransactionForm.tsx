@@ -13,6 +13,7 @@ import { Button } from './Button';
 import { CalendarSheet } from './CalendarSheet';
 import { CategoryGrid } from './CategoryGrid';
 import { FieldLabel, PickerRow, TextField, ToggleRow } from './FormRow';
+import { Text } from './Text';
 import { ScreenHeader } from './ScreenHeader';
 import { SegmentedControl } from './SegmentedControl';
 import { OptionList, Sheet } from './Sheet';
@@ -108,7 +109,12 @@ export function TransactionForm({ initialKind, existing, title, saveLabel }: { i
           <FieldLabel hint={s.common.optional}>{s.txn.note}</FieldLabel>
           <TextField label={s.txn.note} value={note} onChange={setNote} placeholder={isIncome ? s.txn.notePlaceholderIncome : s.txn.notePlaceholderExpense} />
           {!isIncome ? <PickerRow icon={CreditCard} label={s.txn.paymentMethod} value={s.payment[payment]} showLabel onPress={() => setSheet('payment')} /> : null}
-          <ToggleRow label={isIncome ? s.txn.recurringIncome : s.txn.recurringExpense} value={recurring} onChange={setRecurring} />
+          {existing?.recurringFrom ? null : (
+            <>
+              <ToggleRow label={isIncome ? s.txn.recurringIncome : s.txn.recurringExpense} value={recurring} onChange={setRecurring} />
+              {recurring ? <Text variant="caption">{s.more.recurringHint}</Text> : null}
+            </>
+          )}
         </ScrollView>
         <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.md }}>
           <Button label={saveLabel ?? (isIncome ? s.txn.saveIncome : s.txn.saveExpense)} onPress={save} />

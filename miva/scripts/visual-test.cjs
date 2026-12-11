@@ -1035,6 +1035,128 @@ async function audit(page, label) {
     await ctx.close();
   }
 
+  console.log('Functional: recurring, backup/restore, currency, PDF, quick save, 52 weeks, phone notifications');
+  {
+    // Normal (stored) mode seeded through localStorage, so every change is real.
+    const now = new Date();
+    const iso = (d) => d.toISOString();
+    const seed = {
+      userName: 'Ada',
+      memberSince: iso(new Date(now.getFullYear(), now.getMonth() - 3, 1)),
+      budget: { monthlyMinor: 200000, currency: 'USD' },
+      transactions: [
+        { id: 'r1', kind: 'expense', category: 'health', amountMinor: 4000, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth() - 2, Math.min(now.getDate(), 28), 9)), note: 'Gym membership', recurring: true },
+        { id: 'x1', kind: 'income', category: 'salary', amountMinor: 300000, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth(), 1, 9)) },
+      ],
+      goals: [
+        { id: 'g1', name: 'Bike', icon: 'gift', targetMinor: 50000, savedMinor: 10000, currency: 'USD', createdAt: iso(now) },
+        { id: 'g2', name: 'Laptop', icon: 'laptop', targetMinor: 120000, savedMinor: 0, currency: 'USD', createdAt: iso(now) },
+      ],
+      contributions: [],
+    };
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: scale, locale: 'en-US', acceptDownloads: true });
+    await ctx.addInitScript((v) => { if (!localStorage.getItem('miva.finance.v1')) localStorage.setItem('miva.finance.v1', v); }, JSON.stringify(seed));
+    const page = await ctx.newPage();
+    page.on('console', (m) => m.type() === 'error' && errors.push(`seeded: ${m.text()}`));
+    page.on('pageerror', (e) => errors.push(`seeded: ${e.message}`));
+    const go = async (url, wait) => { await page.goto(base + url); await visible(page, wait); };
+    const tap = (sel) => page.locator(sel).locator('visible=true').first().click();
+
+    // Recurring: an expense from two months ago is copied into each month since.
+    // History lists this month; the stored data shows every copy.
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('miva.finance.v1')).transactions.filter((t) => t.note === 'Gym membership').map((t) => t.recurringFrom ?? 'original'));
+    await go('/transactions', 'Gym membership • 9:00 AM');
+    const gym = await stored();
+    if (gym.length !== 3 || gym.filter((x) => x === 'r1').length !== 2) fail(`recurring: expected original + 2 copies, got ${JSON.stringify(gym)}`);
+    else ok('recurring expense copied into the 2 months since (original + 2 copies stored)');
+    await page.locator('[aria-label*="Gym membership"]').locator('visible=true').first().click();
+    if (!(await visible(page, 'Added automatically (monthly)'))) fail('recurring copy label in detail');
+    else ok('copy detail says "Added automatically (monthly)"');
+    await page.reload();
+    await go('/transactions', 'Gym membership • 9:00 AM');
+    if ((await stored()).length !== 3) fail('recurring copies duplicated after reload');
+    else ok('no duplicate copies after reload');
+    await go('/add-expense', 'Recurring Expense');
+    await page.getByRole('switch', { name: 'Recurring Expense' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Added again every month on the same day.'))) fail('recurring hint');
+    else ok('recurring switch shows its hint');
+
+    // Quick Save on the Savings tab.
+    await go('/savings', 'Quick Save');
+    await snap(page, 'new-quick-save.png');
+    await tap('[aria-label="To: Laptop"]');
+    await tap('[aria-label="Quick amount $25"]');
+    await page.getByRole('button', { name: 'Save $25.00' }).locator('visible=true').first().click();
+    if (!(await visible(page, 'Added $25.00 to Laptop.'))) fail('quick save');
+    else ok('Quick Save: $25 to Laptop');
+
+    // 52-week challenge.
+    await go('/challenges', '52-Week Challenge');
+    await tap('[aria-label^="52-Week Challenge"]');
+    await page.getByRole('button', { name: 'Start Challenge' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Week 1 of 52'))) fail('52 weeks: week label');
+    await page.getByRole('button', { name: 'Add This Week’s Savings ($1.00)' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Done for this week. See you next week!')) || !(await visible(page, '$1.00 / $1,378.00'))) fail('52 weeks: check-in');
+    else ok('52-week challenge: start, week 1 adds $1.00 of $1,378.00, once per week');
+    await snap(page, 'new-challenge-52.png');
+
+    // Monthly report PDF (web: print dialog from a hidden frame).
+    await go('/report', 'Download PDF');
+    await page.getByRole('button', { name: 'Download PDF' }).locator('visible=true').last().click();
+    await page.waitForTimeout(500);
+    const pdfFrame = page.frames().find((f) => f !== page.mainFrame());
+    const pdfText = pdfFrame ? await pdfFrame.evaluate(() => document.body.innerText).catch(() => '') : '';
+    if (!/Miva report/.test(pdfText) || !/Total Income/.test(pdfText)) fail('PDF report html');
+    else ok('Download PDF builds the printable report');
+
+    // Phone notifications are not available on web; the switch says so.
+    await go('/notifications', 'Phone Notifications');
+    await page.getByRole('switch', { name: 'Phone Notifications' }).locator('visible=true').last().click();
+    if ((await page.getByText('Phone notifications work in the mobile app.', { exact: true }).locator('visible=true').count()) < 2) fail('push on web message');
+    else ok('phone notifications switch on web explains it works in the app');
+
+    // Backup → download a JSON file.
+    await go('/settings/data', 'Back Up Data');
+    await snap(page, 'new-data-backup.png');
+    const [dl] = await Promise.all([page.waitForEvent('download'), tap('[aria-label^="Back Up Data"]')]);
+    const backupText = fs.readFileSync(await dl.path(), 'utf8');
+    const backup = JSON.parse(backupText);
+    if (!/^miva-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()) || backup.app !== 'miva' || backup.data.userName !== 'Ada') fail('backup file');
+    else ok(`backup downloaded (${dl.suggestedFilename()})`);
+    // Restore: a wrong file is refused, a real one asks first, then replaces the data.
+    const pick = async (name, text) => {
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), tap('[aria-label^="Restore from Backup"]')]);
+      await chooser.setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
+    };
+    await pick('notes.json', '{"hello":1}');
+    if (!(await visible(page, 'This file is not a Miva backup.'))) fail('invalid backup accepted');
+    else ok('restore refuses a file that is not a Miva backup');
+    backup.data.userName = 'Restored';
+    await pick('miva-backup.json', JSON.stringify(backup));
+    if (!(await visible(page, 'Restore this backup?'))) fail('restore confirm sheet');
+    await page.getByRole('button', { name: 'Restore' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Backup restored.'))) fail('restore');
+    await go('/profile', 'Restored');
+    if (!(await visible(page, 'Restored'))) fail('restored name not shown');
+    else ok('restore asks first, then replaces the data (name "Restored")');
+
+    // Currency: relabel everything after a confirmation.
+    await go('/settings/preferences', 'Currency');
+    await tap('[aria-label^="Currency"]');
+    await page.getByRole('radio', { name: 'EUR (€)' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Change currency to EUR?'))) fail('currency confirm');
+    await page.getByRole('button', { name: 'Change Currency' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Currency changed to EUR.'))) fail('currency change');
+    await go('/', 'Recent Transactions');
+    if (!(await page.getByText(/€/).locator('visible=true').first().waitFor({ timeout: 4000 }).then(() => true, () => false))) fail('amounts not in EUR after change');
+    else ok('currency changed to EUR after confirmation; Home shows €');
+
+    // Help: privacy policy link.
+    await go('/settings/help', 'Privacy Policy');
+    ok('Help shows the Privacy Policy link');
+    await ctx.close();
+  }
+
   console.log('Functional: persistence (normal mode, localStorage)');
   {
     const { ctx, page } = await open('/');

@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { LANGS, useI18n } from '../i18n';
 import { sampleContributions, sampleData, sampleGoals, stressData } from './sample';
 import { challengeDef, checkIn } from './challenges';
+import { applyRecurring } from './recurring';
+import { relabelCurrency } from './backup';
 import type { Budget, ChallengeType, Contribution, FinanceData, Goal, LoadState, NewGoal, NewTransaction, NewVault, NotificationKind, VaultMove } from './types';
 
 const KEY = 'miva.finance.v1';
@@ -37,8 +39,10 @@ async function load(mode: DemoMode, currency: string): Promise<FinanceData | nul
       contributions: stored.contributions ?? (stored.goals ? [] : sampleContributions(stored.budget.currency)),
       memberSince: stored.memberSince ?? stored.transactions.reduce((min, t) => (t.date < min ? t.date : min), new Date().toISOString()),
     };
-    if (!stored.goals || !stored.memberSince || !stored.contributions) await AsyncStorage.setItem(KEY, JSON.stringify(migrated));
-    return migrated;
+    // Monthly copies of recurring transactions that came due while the app was closed.
+    const withRecurring = applyRecurring(migrated);
+    if (!stored.goals || !stored.memberSince || !stored.contributions || withRecurring !== migrated) await AsyncStorage.setItem(KEY, JSON.stringify(withRecurring));
+    return withRecurring;
   }
   // First launch: no demo data any more; onboarding creates the user's own (or sample) data.
   return null;
@@ -61,6 +65,11 @@ type Ctx = {
   removeTransaction: (id: string) => void;
   updateBudget: (patch: Partial<Pick<Budget, 'monthlyMinor' | 'categoryLimits'>>) => void;
   setNotificationPref: (kind: NotificationKind, on: boolean) => void;
+  setPushOn: (on: boolean) => void;
+  /** Replaces everything with a backup file's data (Data & Backup → Restore). */
+  restoreData: (data: FinanceData) => void;
+  /** Relabels every amount with a new currency; numbers are kept, nothing is converted. */
+  changeCurrency: (currency: string) => void;
   /** Creates a goal (its starting amount becomes the first deposit) and returns its id. */
   addGoal: (g: NewGoal) => string;
   updateGoal: (id: string, patch: Partial<Omit<Goal, 'id' | 'currency' | 'createdAt' | 'savedMinor'>>) => void;
@@ -120,13 +129,13 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const addTransaction = useCallback(
     (t: NewTransaction) => {
       const id = newId();
-      mutate((d) => ({ ...d, transactions: [{ ...t, id, currency: d.budget.currency }, ...d.transactions] }));
+      mutate((d) => applyRecurring({ ...d, transactions: [{ ...t, id, currency: d.budget.currency }, ...d.transactions] }));
     },
     [mutate],
   );
 
   const updateTransaction = useCallback(
-    (id: string, patch: Partial<NewTransaction>) => mutate((d) => ({ ...d, transactions: d.transactions.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
+    (id: string, patch: Partial<NewTransaction>) => mutate((d) => applyRecurring({ ...d, transactions: d.transactions.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
     [mutate],
   );
 
@@ -138,6 +147,10 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     (kind: NotificationKind, on: boolean) => mutate((d) => ({ ...d, notificationPrefs: { ...d.notificationPrefs, [kind]: on } })),
     [mutate],
   );
+
+  const setPushOn = useCallback((on: boolean) => mutate((d) => ({ ...d, pushOn: on })), [mutate]);
+  const restoreData = useCallback((data: FinanceData) => mutate(() => applyRecurring(data)), [mutate]);
+  const changeCurrency = useCallback((currency: string) => mutate((d) => relabelCurrency(d, currency)), [mutate]);
 
   const addGoal = useCallback(
     (g: NewGoal) => {
@@ -240,7 +253,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   return (
     <FinanceCtx.Provider
-      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, addGoal, updateGoal, removeGoal, addContribution, addVault, updateVault, removeVault, moveVault, startChallenge, challengeCheckIn, stopChallenge, updateProfile, resetData, finishOnboarding }}
+      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, setPushOn, restoreData, changeCurrency, addGoal, updateGoal, removeGoal, addContribution, addVault, updateVault, removeVault, moveVault, startChallenge, challengeCheckIn, stopChallenge, updateProfile, resetData, finishOnboarding }}
     >
       {children}
     </FinanceCtx.Provider>

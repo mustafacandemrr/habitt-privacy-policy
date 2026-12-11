@@ -19,8 +19,12 @@ export type Transaction = {
   date: string; // ISO 8601
   note?: string;
   paymentMethod?: PaymentMethod;
-  /** Stored preference only; automatic repetition is not implemented yet. */
+  /** Repeats monthly on the same day (see data/recurring.ts). */
   recurring?: boolean;
+  /** On the original: months ("2026-12") it has already been copied into. */
+  recurringDone?: string[];
+  /** On an automatic monthly copy: the original's id. */
+  recurringFrom?: string;
 };
 
 export type NewTransaction = Omit<Transaction, 'id' | 'currency'>;
@@ -93,7 +97,7 @@ export type VaultMove = {
 };
 
 /** Built-in savings challenges (savings-screen-collage "Challenges"). */
-export type ChallengeType = 'noSpend7' | 'save14' | 'daily30' | 'declutter';
+export type ChallengeType = 'noSpend7' | 'save14' | 'daily30' | 'declutter' | 'w52';
 
 /** One attempt at a challenge. Check-ins are per calendar day (yyyy-mm-dd); money is recorded, not moved. */
 export type ChallengeRun = {
@@ -126,6 +130,8 @@ export type FinanceData = {
   vaultMoves?: VaultMove[];
   /** Challenge attempts, newest first. */
   challenges?: ChallengeRun[];
+  /** Phone (local) notifications switched on by the user; permission is asked when it is turned on. */
+  pushOn?: boolean;
   /** Off switches for in-app notifications; a missing key means on. */
   notificationPrefs?: Partial<Record<NotificationKind, boolean>>;
 };

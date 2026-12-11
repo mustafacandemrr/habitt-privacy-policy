@@ -1,10 +1,10 @@
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
-  Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileSpreadsheet, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
+  ArchiveRestore, Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileDown, FileSpreadsheet, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { Image, Platform, Pressable, ScrollView, Share, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -16,8 +16,10 @@ import { OptionList, Sheet } from '../../components/Sheet';
 import { ErrorState, LoadingState } from '../../components/States';
 import { Text } from '../../components/Text';
 import { useFinance } from '../../data/FinanceProvider';
+import { backupFileName, makeBackup, parseBackup } from '../../data/backup';
 import type { FinanceData } from '../../data/types';
 import { fill, LANG_CODES, useI18n, type Lang } from '../../i18n';
+import { pickTextFile, saveTextFile } from '../../lib/files';
 import { currencyAffix } from '../../lib/format';
 import { useAppLock } from '../../lock/AppLock';
 import { mascots } from '../../theme/mascots';
@@ -124,21 +126,52 @@ function Plan() {
 function Preferences({ data }: { data: FinanceData }) {
   const { s, lang, setLang, locale } = useI18n();
   const p = s.settings.prefs;
+  const { changeCurrency } = useFinance();
   const [picking, setPicking] = useState(false);
+  const [pickCur, setPickCur] = useState(false);
+  const [confirmCur, setConfirmCur] = useState<string>();
+  const [curDone, setCurDone] = useState<string>();
   const cur = data.budget.currency;
+  const m = s.more;
   return (
     <>
       <Text variant="title" accessibilityRole="header" style={{ paddingHorizontal: spacing.xs }}>{p.appearance}</Text>
       <List>
         <MenuRow icon={Palette} label={p.theme} value={p.themePink} showDivider />
         <MenuRow icon={Globe} label={p.language} value={p.languages[lang]} onPress={() => setPicking(true)} showDivider />
-        <MenuRow icon={Coins} label={p.currency} value={`${cur} (${currencyAffix(cur, locale).symbol})`} showDivider />
+        <MenuRow icon={Coins} label={p.currency} value={`${cur} (${currencyAffix(cur, locale).symbol})`} onPress={() => setPickCur(true)} showDivider />
         <MenuRow icon={CalendarDays} label={p.dateFormat} value={new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date())} showDivider={false} />
       </List>
-      <Text variant="caption" style={{ paddingHorizontal: spacing.xs }}>{p.currencyNote}</Text>
+      <Text variant="caption" style={{ paddingHorizontal: spacing.xs }}>{m.currencyNote}</Text>
+      {curDone ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: colors.positive }}>{curDone}</Text> : null}
       <List>
         <MenuRow icon={Bell} label={p.notifications} onPress={() => router.push('/notifications')} showDivider={false} />
       </List>
+      <Sheet visible={pickCur} onClose={() => setPickCur(false)} title={m.currencyTitle}>
+        <OptionList<string>
+          options={CURRENCIES.map((c) => ({ value: c, label: `${c} (${currencyAffix(c, locale).symbol})` }))}
+          value={cur}
+          onSelect={(c) => {
+            setPickCur(false);
+            if (c !== cur) setConfirmCur(c);
+          }}
+        />
+      </Sheet>
+      <Sheet visible={!!confirmCur} onClose={() => setConfirmCur(undefined)} title={fill(m.currencyConfirmTitle, { code: confirmCur ?? '' })}>
+        <View style={{ gap: spacing.md }}>
+          <Text variant="body" style={{ textAlign: 'center' }}>{fill(m.currencyConfirmBody, { code: confirmCur ?? '' })}</Text>
+          <Button
+            label={m.currencyChange}
+            onPress={() => {
+              if (!confirmCur) return;
+              changeCurrency(confirmCur);
+              setCurDone(fill(m.currencyChanged, { code: confirmCur }));
+              setConfirmCur(undefined);
+            }}
+          />
+          <Button variant="secondary" label={s.common.cancel} onPress={() => setConfirmCur(undefined)} />
+        </View>
+      </Sheet>
       <Sheet visible={picking} onClose={() => setPicking(false)} title={p.language}>
         <OptionList<Lang>
           options={LANG_CODES.map((l) => ({ value: l, label: p.languages[l] }))}
@@ -153,14 +186,35 @@ function Preferences({ data }: { data: FinanceData }) {
   );
 }
 
+/** Public privacy policy (repository root, served by GitHub Pages once merged to the default branch). */
+const PRIVACY_URL = 'https://mustafacandemrr.github.io/habitt-privacy-policy/miva-privacy.html';
+
+/** Currencies offered in Preferences (the languages' home currencies plus GBP). */
+const CURRENCIES = ['USD', 'EUR', 'GBP', 'TRY', 'BRL'];
+
 const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
 function DataBackup({ data }: { data: FinanceData }) {
-  const { s } = useI18n();
-  const { resetData } = useFinance();
+  const { s, locale } = useI18n();
+  const { resetData, restoreData } = useFinance();
   const d = s.settings.data;
+  const m = s.more;
   const [confirm, setConfirm] = useState(false);
-  const [done, setDone] = useState<string>();
+  const [done, setDone] = useState<{ text: string; ok: boolean }>();
+  const [restore, setRestore] = useState<{ data: FinanceData; exportedAt: string }>();
+
+  const backup = async () => {
+    const ok = await saveTextFile(backupFileName(), makeBackup(data), 'application/json').catch(() => false);
+    if (ok) setDone({ text: m.backupDone, ok: true });
+  };
+  const pickBackup = async () => {
+    const text = await pickTextFile().catch(() => null);
+    if (text == null) return;
+    const parsed = parseBackup(text);
+    if (!parsed) return setDone({ text: m.restoreBad, ok: false });
+    setDone(undefined);
+    setRestore(parsed);
+  };
 
   const exportCsv = async () => {
     const rows = [...data.transactions]
@@ -171,26 +225,19 @@ function DataBackup({ data }: { data: FinanceData }) {
           .join(','),
       );
     const csv = [d.csvHeader, ...rows].join('\n');
-    if (Platform.OS === 'web') {
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `miva-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } else {
-      await Share.share({ title: 'miva.csv', message: csv }).catch(() => {});
-    }
-    setDone(d.exported);
+    const ok = await saveTextFile(`miva-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv').catch(() => false);
+    if (ok) setDone({ text: d.exported, ok: true });
   };
 
   return (
     <>
       <Image source={mascots.sleep} accessible={false} resizeMode="contain" style={{ width: 150, height: 100, alignSelf: 'center' }} />
       <Text variant="bodyStrong" style={{ textAlign: 'center', fontSize: fontSize.title }}>{d.intro}</Text>
+      <NotificationItem icon={FileDown} tone="violet" title={m.backup} body={m.backupBody} onPress={backup} />
+      <NotificationItem icon={ArchiveRestore} tone="orange" title={m.restore} body={m.restoreBody} onPress={pickBackup} />
       <NotificationItem icon={FileSpreadsheet} tone="green" title={d.exportCsv} body={d.exportCsvBody} onPress={exportCsv} />
       <NotificationItem icon={Trash2} tone="pink" title={d.deleteAll} body={d.deleteAllBody} onPress={() => setConfirm(true)} />
-      {done ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: colors.positive }}>{done}</Text> : null}
+      {done ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: done.ok ? colors.positive : colors.error }}>{done.text}</Text> : null}
       <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{d.local}</Text>
       <Sheet visible={confirm} onClose={() => setConfirm(false)} title={d.deleteConfirm}>
         <View style={{ gap: spacing.md }}>
@@ -202,10 +249,28 @@ function DataBackup({ data }: { data: FinanceData }) {
             onPress={() => {
               resetData();
               setConfirm(false);
-              setDone(d.deleted);
+              setDone({ text: d.deleted, ok: true });
             }}
           />
           <Button variant="secondary" label={s.common.cancel} onPress={() => setConfirm(false)} />
+        </View>
+      </Sheet>
+      <Sheet visible={!!restore} onClose={() => setRestore(undefined)} title={m.restoreTitle}>
+        <View style={{ gap: spacing.md }}>
+          <Text variant="body" style={{ textAlign: 'center' }}>
+            {fill(m.restoreConfirm, { date: restore ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(restore.exportedAt)) : '' })}
+          </Text>
+          <Button
+            icon={ArchiveRestore}
+            label={m.restoreButton}
+            onPress={() => {
+              if (!restore) return;
+              restoreData(restore.data);
+              setRestore(undefined);
+              setDone({ text: m.restoreDone, ok: true });
+            }}
+          />
+          <Button variant="secondary" label={s.common.cancel} onPress={() => setRestore(undefined)} />
         </View>
       </Sheet>
     </>
@@ -285,6 +350,9 @@ function Help() {
             </Pressable>
           );
         })}
+      </List>
+      <List>
+        <MenuRow icon={ShieldCheck} label={s.more.privacy} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} showDivider={false} />
       </List>
       <Card style={{ padding: spacing.lg, alignItems: 'center', gap: spacing.xs }}>
         <Text variant="title" accessibilityRole="header">{h.about}</Text>

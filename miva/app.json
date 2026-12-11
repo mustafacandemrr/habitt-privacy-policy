@@ -9,7 +9,9 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.mivafinance.app",
-      "infoPlist": {}
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -48,6 +50,13 @@
         {
           "faceIDPermission": "Miva uses Face ID to unlock the app instead of your passcode."
         }
+      ],
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#E85A90"
+        }
       ]
     ],
     "scheme": "miva",
@@ -61,6 +70,14 @@
       "eas": {
         "projectId": "96199065-658f-4c0f-a90f-d83730b8212c"
       }
+    },
+    "locales": {
+      "en": "./locales/en.json",
+      "tr": "./locales/tr.json",
+      "es": "./locales/es.json",
+      "pt-BR": "./locales/pt-BR.json",
+      "fr": "./locales/fr.json",
+      "de": "./locales/de.json"
     }
   }
 }

@@ -11,7 +11,12 @@ export function challengeText(type: ChallengeType, s: Strings, currency: string,
   const vals = {
     amount: formatMoneyShort((def.targetUnits ?? 0) * unit, currency, locale),
     perDay: formatMoneyShort((def.perDayUnits ?? 0) * unit, currency, locale),
+    // 52-week steps: week 1, week 2 and week 52 amounts.
+    unit: formatMoneyShort(Math.round((def.perDayUnits ?? 0) * unit), currency, locale),
+    unit2: formatMoneyShort(Math.round((def.perDayUnits ?? 0) * unit) * 2, currency, locale),
+    unit52: formatMoneyShort(Math.round((def.perDayUnits ?? 0) * unit) * 52, currency, locale),
   };
+  if (def.targetUnits) vals.amount = formatMoneyShort(Math.round(def.targetUnits * unit), currency, locale);
   const c = s.challenge;
   return {
     name: fill(c.names[type], vals),

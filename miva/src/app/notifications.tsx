@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { BellRing, CalendarCheck, Flag, PiggyBank, Wallet, type LucideIcon } from 'lucide-react-native';
+import { BellRing, CalendarCheck, Flag, PiggyBank, Smartphone, Wallet, type LucideIcon } from 'lucide-react-native';
+import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '../components/Card';
@@ -12,6 +13,7 @@ import { alerts, type Alert } from '../data/summary';
 import { NOTIFICATION_KINDS, type FinanceData, type NotificationKind } from '../data/types';
 import { fill, useI18n } from '../i18n';
 import { formatMoney, formatPercent } from '../lib/format';
+import { pushSupported, requestPush } from '../lib/push';
 import { mascots } from '../theme/mascots';
 import { colors, spacing, type Tone } from '../theme/tokens';
 
@@ -49,7 +51,20 @@ export default function Notifications() {
 
 function Ready({ data }: { data: FinanceData }) {
   const { s, locale } = useI18n();
-  const { setNotificationPref } = useFinance();
+  const { setNotificationPref, setPushOn } = useFinance();
+  const [pushMsg, setPushMsg] = useState<{ text: string; ok: boolean }>();
+  const togglePush = async (on: boolean) => {
+    if (!on) {
+      setPushOn(false);
+      setPushMsg(undefined);
+      return;
+    }
+    const res = await requestPush();
+    if (res === 'granted') {
+      setPushOn(true);
+      setPushMsg({ text: s.more.pushOnBody, ok: true });
+    } else setPushMsg({ text: res === 'unsupported' ? s.more.pushWeb : s.more.pushDenied, ok: false });
+  };
   const items = alerts(data);
   const m = (v: number, c = data.budget.currency) => formatMoney(v, c, locale);
   const pct = (r: number) => formatPercent(r, locale);
@@ -111,6 +126,15 @@ function Ready({ data }: { data: FinanceData }) {
         <Text variant="caption">{s.notif.settingsIntro}</Text>
       </View>
       <View style={{ gap: spacing.sm }}>
+        <NotificationToggle
+          icon={Smartphone}
+          tone="violet"
+          title={s.more.push}
+          body={pushSupported ? s.more.pushHint : s.more.pushWeb}
+          value={!!data.pushOn && pushSupported}
+          onChange={togglePush}
+        />
+        {pushMsg ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: pushMsg.ok ? colors.positive : colors.text }}>{pushMsg.text}</Text> : null}
         {NOTIFICATION_KINDS.map((k) => (
           <NotificationToggle
             key={k}

@@ -1,4 +1,4 @@
-import { CalendarDays, Coins, Recycle, ShoppingBag, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, CalendarRange, Coins, Recycle, ShoppingBag, type LucideIcon } from 'lucide-react-native';
 import type { ChallengeType } from '../data/types';
 import type { Tone } from '../theme/tokens';
 
@@ -8,4 +8,5 @@ export const challengeVisual: Record<ChallengeType, { icon: LucideIcon; tone: To
   save14: { icon: Coins, tone: 'yellow' },
   daily30: { icon: CalendarDays, tone: 'pink' },
   declutter: { icon: Recycle, tone: 'green' },
+  w52: { icon: CalendarRange, tone: 'violet' },
 };

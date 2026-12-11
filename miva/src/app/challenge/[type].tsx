@@ -81,9 +81,11 @@ function Body({ data, type }: { data: FinanceData; type: ChallengeType }) {
 
       {run && v.status === 'active' ? (
         <Card style={{ padding: spacing.lg, gap: spacing.sm }}>
-          <Text variant="title">{fill(c.dayOf, { day: String(v.day), days: String(def.days) })}</Text>
+          <Text variant="title">{def.mode === 'weekly' ? fill(c.weekOf, { week: String(v.week) }) : fill(c.dayOf, { day: String(v.day), days: String(def.days) })}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <FitText variant="title" max={fontSize.title + 4} style={{ flex: 1 }}>{progressText}</FitText>
+            <View style={{ flex: 1 }}>
+              <FitText variant="title" max={fontSize.title + 4}>{progressText}</FitText>
+            </View>
             <Text variant="bodyStrong" numeric style={{ color: colors.accentText }}>{formatPercent(v.ratio, locale)}</Text>
           </View>
           <View style={{ flexDirection: 'row' }}>
@@ -92,7 +94,7 @@ function Body({ data, type }: { data: FinanceData; type: ChallengeType }) {
         </Card>
       ) : null}
 
-      {run && v.status === 'active' ? <Week run={run} weekStart={weekStart} locale={locale} title={c.thisWeek} /> : null}
+      {run && v.status === 'active' && def.mode !== 'weekly' ? <Week run={run} weekStart={weekStart} locale={locale} title={c.thisWeek} /> : null}
 
       {run && v.status === 'ended' ? (
         <Card style={{ padding: spacing.lg }}>
@@ -111,11 +113,17 @@ function Body({ data, type }: { data: FinanceData; type: ChallengeType }) {
             <Text variant="body" style={{ flex: 1, color: colors.text }}>{r}</Text>
           </View>
         ))}
-        <Text variant="caption">{c.duration}: {fill(c.days, { n: String(def.days) })}</Text>
+        <Text variant="caption">{c.duration}: {def.mode === 'weekly' ? s.more.weeks52 : fill(c.days, { n: String(def.days) })}</Text>
       </Card>
 
       {!run || v.status !== 'active' ? (
         <Button label={run ? c.startAgain : c.start} onPress={() => startChallenge(type)} />
+      ) : def.mode === 'weekly' ? (
+        v.today ? (
+          <Text variant="bodyStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: colors.positive }}>{s.more.weekDone}</Text>
+        ) : (
+          <Button label={`${c.addWeek} (${m(v.perDayMinor)})`} onPress={() => challengeCheckIn(run.id, 0)} />
+        )
       ) : def.mode === 'daily' ? (
         v.today ? (
           <Text variant="bodyStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: colors.positive }}>{c.doneToday}</Text>

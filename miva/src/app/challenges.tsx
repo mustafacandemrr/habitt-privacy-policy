@@ -12,6 +12,7 @@ import { Text } from '../components/Text';
 import { CHALLENGES, challengeDef, challengeView, latestRun } from '../data/challenges';
 import type { ChallengeType, FinanceData } from '../data/types';
 import { fill, useI18n } from '../i18n';
+import type { Strings } from '../i18n/strings';
 import { challengeText } from '../lib/challengeText';
 import { mascots } from '../theme/mascots';
 import { colors, elevation, radius, sizes, spacing } from '../theme/tokens';
@@ -36,9 +37,9 @@ function Body({ data }: { data: FinanceData }) {
   const completedRuns = runs.filter((r) => r.completedAt);
   const shown =
     filter === 'all'
-      ? rows.map((r) => ({ key: r.type, type: r.type, sub: r.view.status === 'active' ? fill(s.challenge.inProgress, { day: String(r.view.day), days: String(challengeDef(r.type).days) }) : undefined }))
+      ? rows.map((r) => ({ key: r.type, type: r.type, sub: r.view.status === 'active' ? progressLabel(s, r.type, r.view.day, r.view.week) : undefined }))
       : filter === 'active'
-        ? rows.filter((r) => r.view.status === 'active').map((r) => ({ key: r.type, type: r.type, sub: fill(s.challenge.inProgress, { day: String(r.view.day), days: String(challengeDef(r.type).days) }) }))
+        ? rows.filter((r) => r.view.status === 'active').map((r) => ({ key: r.type, type: r.type, sub: progressLabel(s, r.type, r.view.day, r.view.week) }))
         : completedRuns.map((r) => ({ key: r.id, type: r.type, sub: fill(s.challenge.completedOn, { date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(r.completedAt!)) }) }));
 
   return (
@@ -95,4 +96,10 @@ function Row({ type, sub, currency, locale }: { type: ChallengeType; sub?: strin
       <ChevronRight size={sizes.icon} strokeWidth={sizes.iconStroke} color={colors.text} />
     </Pressable>
   );
+}
+
+/** "Day 12 of 30", or "Week 3 of 52" for the weekly challenge. */
+function progressLabel(s: Strings, type: ChallengeType, day: number, week: number) {
+  const def = challengeDef(type);
+  return def.mode === 'weekly' ? fill(s.challenge.weekOf, { week: String(week) }) : fill(s.challenge.inProgress, { day: String(day), days: String(def.days) });
 }
