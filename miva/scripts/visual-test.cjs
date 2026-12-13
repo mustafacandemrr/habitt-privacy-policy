@@ -1047,6 +1047,8 @@ async function audit(page, label) {
       transactions: [
         { id: 'r1', kind: 'expense', category: 'health', amountMinor: 4000, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth() - 2, Math.min(now.getDate(), 28), 9)), note: 'Gym membership', recurring: true },
         { id: 'x1', kind: 'income', category: 'salary', amountMinor: 300000, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth(), 1, 9)) },
+        { id: 'w1', kind: 'expense', category: 'food', amountMinor: 1500, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 20, 9)), note: 'Weekly groceries', recurring: true, repeat: 'weekly' },
+        { id: 'y1', kind: 'expense', category: 'personal', amountMinor: 9900, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 400, 9)), note: 'Yearly app plan', recurring: true, repeat: 'yearly' },
       ],
       goals: [
         { id: 'g1', name: 'Bike', icon: 'gift', targetMinor: 50000, savedMinor: 10000, currency: 'USD', createdAt: iso(now) },
@@ -1072,6 +1074,9 @@ async function audit(page, label) {
     await page.locator('[aria-label*="Gym membership"]').locator('visible=true').first().click();
     if (!(await visible(page, 'Added automatically (monthly)'))) fail('recurring copy label in detail');
     else ok('copy detail says "Added automatically (monthly)"');
+    const copies = (note) => page.evaluate((n) => JSON.parse(localStorage.getItem('miva.finance.v1')).transactions.filter((t) => t.note === n).length, note);
+    if ((await copies('Weekly groceries')) !== 3 || (await copies('Yearly app plan')) !== 2) fail(`weekly/yearly copies: ${await copies('Weekly groceries')} / ${await copies('Yearly app plan')}`);
+    else ok('weekly repeat: 2 copies in 20 days; yearly repeat: 1 copy after 400 days');
     await page.reload();
     await go('/transactions', 'Gym membership • 9:00 AM');
     if ((await stored()).length !== 3) fail('recurring copies duplicated after reload');
@@ -1079,7 +1084,9 @@ async function audit(page, label) {
     await go('/add-expense', 'Recurring Expense');
     await page.getByRole('switch', { name: 'Recurring Expense' }).locator('visible=true').last().click();
     if (!(await visible(page, 'Added again every month on the same day.'))) fail('recurring hint');
-    else ok('recurring switch shows its hint');
+    await page.getByRole('tab', { name: 'Yearly' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Added again every year on the same date.'))) fail('yearly hint');
+    else ok('recurring switch shows Weekly / Monthly / Yearly with the matching hint');
 
     // Quick Save on the Savings tab.
     await go('/savings', 'Quick Save');
@@ -1111,6 +1118,10 @@ async function audit(page, label) {
 
     // Phone notifications are not available on web; the switch says so.
     await go('/notifications', 'Phone Notifications');
+    await page.locator('[aria-label^="Reminder Time"]').locator('visible=true').first().click();
+    await page.getByRole('radio', { name: '9:00 PM' }).locator('visible=true').last().click();
+    if (!(await visible(page, 'Expense reminder every day at 9:00 PM.'))) fail('reminder time');
+    else ok('reminder time changed to 9:00 PM');
     await page.getByRole('switch', { name: 'Phone Notifications' }).locator('visible=true').last().click();
     if ((await page.getByText('Phone notifications work in the mobile app.', { exact: true }).locator('visible=true').count()) < 2) fail('push on web message');
     else ok('phone notifications switch on web explains it works in the app');

@@ -15,8 +15,9 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/States';
 import { Text } from '../../components/Text';
 import { useFinance } from '../../data/FinanceProvider';
 import { sameMonth } from '../../data/summary';
-import { type ExpenseCategory, signed } from '../../data/types';
+import { type ExpenseCategory, signed, type Transaction } from '../../data/types';
 import { fill, useI18n } from '../../i18n';
+import type { Strings } from '../../i18n/strings';
 import { formatDateTime, formatMoney, formatPercent } from '../../lib/format';
 import { colors, fontSize, spacing } from '../../theme/tokens';
 
@@ -73,7 +74,7 @@ export default function TransactionDetail() {
     { key: 'date', icon: CalendarDays, label: s.txn.date, value: formatDateTime(txn.date, locale) },
     ...(txn.paymentMethod && !isIncome ? [{ key: 'pay', icon: CreditCard, label: s.txn.paymentMethod, value: s.payment[txn.paymentMethod] }] : []),
     { key: 'cat', icon: Wallet, label: s.detail.category, value: catName },
-    { key: 'rec', icon: Repeat, label: s.detail.recurring, value: txn.recurringFrom ? s.more.autoCopy : txn.recurring ? s.detail.yes : s.detail.no },
+    { key: 'rec', icon: Repeat, label: s.detail.recurring, value: txn.recurringFrom ? copyLabel(s, txn.recurringFrom, data?.transactions ?? []) : txn.recurring ? s.more[txn.repeat ?? 'monthly'] : s.detail.no },
     ...(txn.note ? [{ key: 'note', icon: FileText, label: s.txn.note, value: txn.note, stacked: true }] : []),
   ];
 
@@ -132,4 +133,10 @@ export default function TransactionDetail() {
       </Sheet>
     </SafeAreaView>
   );
+}
+
+/** "Added automatically (weekly)" etc., using the original's repeat (monthly when the original is gone). */
+function copyLabel(s: Strings, originalId: string, all: Transaction[]) {
+  const r = all.find((t) => t.id === originalId)?.repeat ?? 'monthly';
+  return r === 'weekly' ? s.more.autoCopyWeekly : r === 'yearly' ? s.more.autoCopyYearly : s.more.autoCopy;
 }

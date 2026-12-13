@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { BellRing, CalendarCheck, Flag, PiggyBank, Smartphone, Wallet, type LucideIcon } from 'lucide-react-native';
+import { AlarmClock, BellRing, CalendarCheck, Flag, PiggyBank, Smartphone, Wallet, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '../components/Card';
+import { MenuRow } from '../components/MenuRow';
 import { NotificationItem, NotificationToggle } from '../components/NotificationRow';
+import { OptionList, Sheet } from '../components/Sheet';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
 import { Text } from '../components/Text';
@@ -12,10 +14,13 @@ import { useFinance } from '../data/FinanceProvider';
 import { alerts, type Alert } from '../data/summary';
 import { NOTIFICATION_KINDS, type FinanceData, type NotificationKind } from '../data/types';
 import { fill, useI18n } from '../i18n';
-import { formatMoney, formatPercent } from '../lib/format';
+import { formatHour, formatMoney, formatPercent } from '../lib/format';
 import { pushSupported, requestPush } from '../lib/push';
 import { mascots } from '../theme/mascots';
 import { colors, spacing, type Tone } from '../theme/tokens';
+
+/** Hours offered for the daily reminder. */
+const REMINDER_HOURS = [8, 9, 12, 18, 19, 20, 21, 22];
 
 const kindVisual: Record<NotificationKind, { icon: LucideIcon; tone: Tone }> = {
   budgetAlerts: { icon: Wallet, tone: 'pink' },
@@ -51,7 +56,9 @@ export default function Notifications() {
 
 function Ready({ data }: { data: FinanceData }) {
   const { s, locale } = useI18n();
-  const { setNotificationPref, setPushOn } = useFinance();
+  const { setNotificationPref, setPushOn, setReminderHour } = useFinance();
+  const [pickHour, setPickHour] = useState(false);
+  const hour = data.reminderHour ?? 20;
   const [pushMsg, setPushMsg] = useState<{ text: string; ok: boolean }>();
   const togglePush = async (on: boolean) => {
     if (!on) {
@@ -62,7 +69,7 @@ function Ready({ data }: { data: FinanceData }) {
     const res = await requestPush();
     if (res === 'granted') {
       setPushOn(true);
-      setPushMsg({ text: s.more.pushOnBody, ok: true });
+      setPushMsg({ text: fill(s.more.pushOnAt, { time: formatHour(data.reminderHour ?? 20, locale) }), ok: true });
     } else setPushMsg({ text: res === 'unsupported' ? s.more.pushWeb : s.more.pushDenied, ok: false });
   };
   const items = alerts(data);
@@ -135,6 +142,10 @@ function Ready({ data }: { data: FinanceData }) {
           onChange={togglePush}
         />
         {pushMsg ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: pushMsg.ok ? colors.positive : colors.text }}>{pushMsg.text}</Text> : null}
+        <Card style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.xs }}>
+          <MenuRow icon={AlarmClock} label={s.more.reminderTime} value={formatHour(hour, locale)} onPress={() => setPickHour(true)} showDivider={false} />
+        </Card>
+        <Text variant="caption" style={{ paddingHorizontal: spacing.xs }}>{fill(s.more.reminderTimeHint, { time: formatHour(hour, locale) })}</Text>
         {NOTIFICATION_KINDS.map((k) => (
           <NotificationToggle
             key={k}
@@ -148,6 +159,16 @@ function Ready({ data }: { data: FinanceData }) {
         ))}
       </View>
       <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{s.notif.inAppNote}</Text>
+      <Sheet visible={pickHour} onClose={() => setPickHour(false)} title={s.more.reminderTime}>
+        <OptionList<string>
+          options={REMINDER_HOURS.map((h) => ({ value: String(h), label: formatHour(h, locale) }))}
+          value={String(hour)}
+          onSelect={(h) => {
+            setReminderHour(Number(h));
+            setPickHour(false);
+          }}
+        />
+      </Sheet>
     </ScrollView>
   );
 }

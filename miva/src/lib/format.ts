@@ -123,3 +123,8 @@ export function formatPoints(points: number, locale: string) {
   const text = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(points));
   return points > 0 ? `+${text}` : points < 0 ? `-${text}` : text;
 }
+
+/** "8:00 PM" / "20:00" for a whole hour in the user's locale. */
+export function formatHour(hour: number, locale: string) {
+  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date(2026, 0, 1, hour, 0));
+}

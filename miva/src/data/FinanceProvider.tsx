@@ -66,6 +66,7 @@ type Ctx = {
   updateBudget: (patch: Partial<Pick<Budget, 'monthlyMinor' | 'categoryLimits'>>) => void;
   setNotificationPref: (kind: NotificationKind, on: boolean) => void;
   setPushOn: (on: boolean) => void;
+  setReminderHour: (hour: number) => void;
   /** Replaces everything with a backup file's data (Data & Backup → Restore). */
   restoreData: (data: FinanceData) => void;
   /** Relabels every amount with a new currency; numbers are kept, nothing is converted. */
@@ -149,6 +150,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   );
 
   const setPushOn = useCallback((on: boolean) => mutate((d) => ({ ...d, pushOn: on })), [mutate]);
+  const setReminderHour = useCallback((hour: number) => mutate((d) => ({ ...d, reminderHour: Math.min(23, Math.max(0, Math.round(hour))) })), [mutate]);
   const restoreData = useCallback((data: FinanceData) => mutate(() => applyRecurring(data)), [mutate]);
   const changeCurrency = useCallback((currency: string) => mutate((d) => relabelCurrency(d, currency)), [mutate]);
 
@@ -253,7 +255,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
 
   return (
     <FinanceCtx.Provider
-      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, setPushOn, restoreData, changeCurrency, addGoal, updateGoal, removeGoal, addContribution, addVault, updateVault, removeVault, moveVault, startChallenge, challengeCheckIn, stopChallenge, updateProfile, resetData, finishOnboarding }}
+      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, setPushOn, setReminderHour, restoreData, changeCurrency, addGoal, updateGoal, removeGoal, addContribution, addVault, updateVault, removeVault, moveVault, startChallenge, challengeCheckIn, stopChallenge, updateProfile, resetData, finishOnboarding }}
     >
       {children}
     </FinanceCtx.Provider>

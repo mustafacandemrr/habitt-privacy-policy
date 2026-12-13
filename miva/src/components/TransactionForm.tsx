@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFinance } from '../data/FinanceProvider';
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type CategoryId, type NewTransaction, type PaymentMethod, type Transaction, type TxnKind } from '../data/types';
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type CategoryId, type NewTransaction, type PaymentMethod, type Repeat, type Transaction, type TxnKind } from '../data/types';
 import { useI18n } from '../i18n';
 import { amountToInput, formatDayHeader, parseAmount, startOfDay } from '../lib/format';
 import { colors, spacing } from '../theme/tokens';
@@ -36,6 +36,7 @@ export function TransactionForm({ initialKind, existing, title, saveLabel }: { i
   const [note, setNote] = useState(existing?.note ?? '');
   const [payment, setPayment] = useState<PaymentMethod>(existing?.paymentMethod ?? 'card');
   const [recurring, setRecurring] = useState(existing?.recurring ?? false);
+  const [repeat, setRepeat] = useState<Repeat>(existing?.repeat ?? 'monthly');
   const [error, setError] = useState<string>();
   const [sheet, setSheet] = useState<'date' | 'payment' | null>(null);
 
@@ -58,6 +59,7 @@ export function TransactionForm({ initialKind, existing, title, saveLabel }: { i
       note: note.trim() || undefined,
       paymentMethod: kind === 'expense' ? payment : undefined,
       recurring,
+      repeat: recurring ? repeat : undefined,
     };
     if (existing) updateTransaction(existing.id, tx);
     else addTransaction(tx);
@@ -112,7 +114,21 @@ export function TransactionForm({ initialKind, existing, title, saveLabel }: { i
           {existing?.recurringFrom ? null : (
             <>
               <ToggleRow label={isIncome ? s.txn.recurringIncome : s.txn.recurringExpense} value={recurring} onChange={setRecurring} />
-              {recurring ? <Text variant="caption">{s.more.recurringHint}</Text> : null}
+              {recurring ? (
+                <>
+                  <SegmentedControl
+                    label={s.more.repeat}
+                    value={repeat}
+                    onChange={setRepeat}
+                    segments={[
+                      { value: 'weekly', label: s.more.weekly },
+                      { value: 'monthly', label: s.more.monthly },
+                      { value: 'yearly', label: s.more.yearly },
+                    ]}
+                  />
+                  <Text variant="caption">{repeat === 'weekly' ? s.more.hintWeekly : repeat === 'yearly' ? s.more.hintYearly : s.more.recurringHint}</Text>
+                </>
+              ) : null}
             </>
           )}
         </ScrollView>

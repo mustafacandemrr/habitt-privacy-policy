@@ -11,8 +11,8 @@ import { challengeText } from './challengeText';
 
 /**
  * Local phone notifications (nothing goes through a server):
- * - expense reminder every day at 20:00 (when "Expense Reminders" is on),
- * - challenge reminder every day at 19:00 while a daily or weekly challenge is active,
+ * - expense reminder every day at the chosen hour, 20:00 by default (when "Expense Reminders" is on),
+ * - challenge reminder one hour earlier while a daily or weekly challenge is active,
  * - one budget alert per month and level (near 80 % / over 100 %) when "Budget Alerts" is on.
  * The schedule is rebuilt from the data whenever it changes; turning phone notifications off cancels everything.
  */
@@ -47,7 +47,7 @@ export async function requestPush(): Promise<PushPermission> {
 export function pushSignature(data: FinanceData, lang: string) {
   const active = CHALLENGES.filter((d) => d.mode !== 'target' && challengeView(latestRun(data.challenges ?? [], d.type), d, data.budget.currency).status === 'active').map((d) => d.type);
   const budget = alerts(data).find((a) => a.type === 'budgetOver' || a.type === 'budgetNear');
-  return JSON.stringify([data.pushOn ?? false, data.notificationPrefs ?? {}, active, budget?.type ?? '', lang]);
+  return JSON.stringify([data.pushOn ?? false, data.reminderHour ?? 20, data.notificationPrefs ?? {}, active, budget?.type ?? '', lang]);
 }
 
 export async function syncPush(data: FinanceData, s: Strings, locale: string) {
@@ -64,9 +64,10 @@ export async function syncPush(data: FinanceData, s: Strings, locale: string) {
         content: { title: m.reminderTitle, body },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute: 0, channelId: CHANNEL },
       });
-    if (on('expenseReminders')) await daily(20, m.reminderBody);
+    const hour = data.reminderHour ?? 20;
+    if (on('expenseReminders')) await daily(hour, m.reminderBody);
     const active = CHALLENGES.find((d) => d.mode !== 'target' && challengeView(latestRun(data.challenges ?? [], d.type), d, data.budget.currency).status === 'active');
-    if (active) await daily(19, fill(m.challengeBody, { name: challengeText(active.type, s, data.budget.currency, locale).name }));
+    if (active) await daily((hour + 23) % 24, fill(m.challengeBody, { name: challengeText(active.type, s, data.budget.currency, locale).name }));
 
     const budget = alerts(data).find((a) => a.type === 'budgetOver' || a.type === 'budgetNear');
     if (budget && budget.kind === 'budgetAlerts' && 'ratio' in budget) {

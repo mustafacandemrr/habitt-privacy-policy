@@ -19,13 +19,18 @@ export type Transaction = {
   date: string; // ISO 8601
   note?: string;
   paymentMethod?: PaymentMethod;
-  /** Repeats monthly on the same day (see data/recurring.ts). */
+  /** Repeats on the same weekday / day of month / date (see data/recurring.ts). */
   recurring?: boolean;
-  /** On the original: months ("2026-12") it has already been copied into. */
+  /** How often a recurring transaction repeats; missing means monthly (older data). */
+  repeat?: Repeat;
+  /** On the original: periods it has already been copied into ("2026-12-07" weekly, "2026-12" monthly, "2026" yearly). */
   recurringDone?: string[];
   /** On an automatic monthly copy: the original's id. */
   recurringFrom?: string;
 };
+
+export type Repeat = 'weekly' | 'monthly' | 'yearly';
+export const REPEATS: Repeat[] = ['weekly', 'monthly', 'yearly'];
 
 export type NewTransaction = Omit<Transaction, 'id' | 'currency'>;
 
@@ -132,6 +137,8 @@ export type FinanceData = {
   challenges?: ChallengeRun[];
   /** Phone (local) notifications switched on by the user; permission is asked when it is turned on. */
   pushOn?: boolean;
+  /** Hour (0–23) of the daily expense reminder; missing means 20:00. */
+  reminderHour?: number;
   /** Off switches for in-app notifications; a missing key means on. */
   notificationPrefs?: Partial<Record<NotificationKind, boolean>>;
 };
