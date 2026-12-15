@@ -44,7 +44,8 @@
     "export:web": "expo export -p web",
     "visual": "node scripts/visual-test.cjs",
     "check:native": "expo export -p ios -p android --output-dir .native-check && expo-doctor",
-    "check:i18n": "npx --yes tsx scripts/check-i18n.ts"
+    "check:i18n": "npx --yes tsx scripts/check-i18n.ts",
+    "test": "npx --yes tsx --test tests/*.test.ts"
   },
   "private": true
 }

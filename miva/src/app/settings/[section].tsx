@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
-  ArchiveRestore, Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileDown, FileSpreadsheet, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
+  ArchiveRestore, Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileDown, FileSpreadsheet, FileText, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Image, Linking, Pressable, ScrollView, View } from 'react-native';
@@ -21,6 +21,7 @@ import { PLUS_PRICES, usePlus } from '../../data/plus';
 import type { FinanceData } from '../../data/types';
 import { fill, LANG_CODES, useI18n, type Lang } from '../../i18n';
 import { pickTextFile, saveTextFile } from '../../lib/files';
+import { PRIVACY_URL, TERMS_URL } from '../../lib/links';
 import { currencyAffix, formatMoney } from '../../lib/format';
 import { useAppLock } from '../../lock/AppLock';
 import { mascots } from '../../theme/mascots';
@@ -196,9 +197,6 @@ function Preferences({ data }: { data: FinanceData }) {
   );
 }
 
-/** Public privacy policy (repository root, served by GitHub Pages once merged to the default branch). */
-const PRIVACY_URL = 'https://mustafacandemrr.github.io/habitt-privacy-policy/miva-privacy.html';
-
 /** Currencies offered in Preferences (the languages' home currencies plus GBP). */
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'TRY', 'BRL'];
 
@@ -362,7 +360,8 @@ function Help() {
         })}
       </List>
       <List>
-        <MenuRow icon={ShieldCheck} label={s.more.privacy} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} showDivider={false} />
+        <MenuRow icon={ShieldCheck} label={s.more.privacy} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})} showDivider />
+        <MenuRow icon={FileText} label={s.more.terms} onPress={() => Linking.openURL(TERMS_URL).catch(() => {})} showDivider={false} />
       </List>
       <Card style={{ padding: spacing.lg, alignItems: 'center', gap: spacing.xs }}>
         <Text variant="title" accessibilityRole="header">{h.about}</Text>

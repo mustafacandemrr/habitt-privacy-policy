@@ -187,6 +187,16 @@ async function audit(page, label) {
   }
 
   // ---------- Functional ----------
+  console.log('Tablet widths (centred column)');
+  for (const width of [820, 1024]) for (const [name, url] of [['home', '/?state=fresh'], ['stats', '/stats?state=fresh'], ['savings', '/savings?state=fresh'], ['profile', '/profile?state=fresh&plus=free'], ['add-expense', '/add-expense?state=fresh'], ['plus', '/plus?state=fresh&plus=free']]) {
+    const { ctx, page } = await open(url, { width, height: width === 820 ? 1180 : 1366 });
+    await page.waitForTimeout(900);
+    await snap(page, `tablet-${name}-${width}.png`);
+    const wide = await page.evaluate(() => Math.max(...[...document.querySelectorAll('div')].filter((d) => getComputedStyle(d).backgroundColor === 'rgb(254, 241, 246)').map((d) => d.getBoundingClientRect().width), 0));
+    if (wide > 601) fail(`tablet-${name}-${width}: a card is ${Math.round(wide)} px wide (max 600)`);
+    await ctx.close();
+  }
+
   console.log('Functional: navigation');
   {
     const { ctx, page } = await open('/?state=fresh');

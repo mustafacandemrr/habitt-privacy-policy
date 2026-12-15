@@ -63,6 +63,8 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as cons
 export const radius = { control: 12, card: 24, pill: 999 } as const;
 
 export const sizes = {
+  /** Widest the app content gets (tablets, desktop web): a centred phone-like column. */
+  maxContent: 600,
   iconCircle: 40,
   actionCircle: 44,
   tabBarHeight: 64,

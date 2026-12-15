@@ -23,7 +23,7 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
             paddingBottom: Math.max(insets.bottom, spacing.lg),
             maxHeight: '85%',
             width: '100%',
-            maxWidth: 560,
+            maxWidth: sizes.maxContent,
             alignSelf: 'center',
           }}
         >

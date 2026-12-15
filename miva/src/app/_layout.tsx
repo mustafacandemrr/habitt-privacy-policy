@@ -10,7 +10,7 @@ import { PlusProvider } from '../data/plus';
 import { I18nProvider } from '../i18n';
 import { PushSync } from '../lib/PushSync';
 import { AppLockProvider } from '../lock/AppLock';
-import { colors } from '../theme/tokens';
+import { colors, sizes } from '../theme/tokens';
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -29,7 +29,12 @@ export default function RootLayout() {
       <AppLockProvider>
         <StatusBar style="dark" />
         <PushSync />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+        {/* Tablets and wide web windows: keep a centred phone-width column instead of stretching every card. */}
+        <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center' }}>
+          <View style={{ flex: 1, width: '100%', maxWidth: sizes.maxContent }}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+          </View>
+        </View>
       </AppLockProvider>
       </PlusProvider>
       </FinanceProvider>

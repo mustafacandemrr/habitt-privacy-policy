@@ -2,8 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { demoMode } from './FinanceProvider';
-import { goalRatio } from './summary';
-import type { FinanceData } from './types';
+import type { PlusPlan } from './plusRules';
 
 /**
  * Miva Plus (owner decision 2026-12-11): $3.99 a month or $29.99 a year with a 7-day free trial on the yearly plan.
@@ -14,13 +13,7 @@ import type { FinanceData } from './types';
  * `active` can only be switched on in test builds (EXPO_PUBLIC_PLUS_TEST=1, eas.json "preview") and on web.
  * The entitlement is kept apart from the finance data, so restoring a backup never unlocks Plus.
  */
-export const PLUS_PRICES = { currency: 'USD', monthlyMinor: 399, yearlyMinor: 2999, trialDays: 7 } as const;
-export const FREE_LIMITS = { goals: 3, vaults: 2 } as const;
-export const PLUS_PRODUCTS = { monthly: 'miva_plus_monthly', yearly: 'miva_plus_yearly' } as const;
-export type PlusPlan = keyof typeof PLUS_PRODUCTS;
-
-/** Share saved by paying yearly instead of 12 × monthly (≈ 37 %). */
-export const yearlySaving = 1 - PLUS_PRICES.yearlyMinor / (PLUS_PRICES.monthlyMinor * 12);
+export { FREE_LIMITS, PLUS_PRICES, PLUS_PRODUCTS, goalsLocked, openGoals, vaultsLocked, yearlySaving, type PlusPlan } from './plusRules';
 export const storeName = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
 export const plusTestAllowed = process.env.EXPO_PUBLIC_PLUS_TEST === '1' || Platform.OS === 'web';
 
@@ -62,8 +55,3 @@ export function usePlus() {
   if (!v) throw new Error('usePlus must be used inside PlusProvider');
   return v;
 }
-
-/** Unfinished goals count toward the free limit; completed ones do not. */
-export const openGoals = (d: FinanceData) => d.goals.filter((g) => goalRatio(g) < 1).length;
-export const goalsLocked = (d: FinanceData, plus: boolean) => !plus && openGoals(d) >= FREE_LIMITS.goals;
-export const vaultsLocked = (d: FinanceData, plus: boolean) => !plus && (d.vaults?.length ?? 0) >= FREE_LIMITS.vaults;

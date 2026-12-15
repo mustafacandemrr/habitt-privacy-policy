@@ -478,6 +478,7 @@ export const en = {
     plusPlan: 'Miva Plus',
   },
   more: {
+    terms: 'Terms of Use',
     repeat: 'Repeats',
     weekly: 'Weekly',
     monthly: 'Monthly',
@@ -1205,6 +1206,7 @@ export const tr: Strings = {
     plusPlan: 'Miva Plus',
   },
   more: {
+    terms: 'Kullanım Koşulları',
     repeat: 'Tekrar',
     weekly: 'Haftalık',
     monthly: 'Aylık',

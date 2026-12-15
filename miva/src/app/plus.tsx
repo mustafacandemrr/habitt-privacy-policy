@@ -1,6 +1,6 @@
 import { Check, Crown } from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Image, Linking, Pressable, View } from 'react-native';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { DetailScreen } from '../components/DetailScreen';
@@ -8,6 +8,7 @@ import { Text } from '../components/Text';
 import { PLUS_PRICES, plusTestAllowed, storeName, usePlus, yearlySaving, type PlusPlan } from '../data/plus';
 import { fill, useI18n } from '../i18n';
 import { formatMoney, formatPercent } from '../lib/format';
+import { PRIVACY_URL, TERMS_URL } from '../lib/links';
 import { mascots } from '../theme/mascots';
 import { colors, fonts, radius, sizes, spacing } from '../theme/tokens';
 
@@ -96,6 +97,7 @@ function Body() {
         <Text variant="bodyStrong" style={{ color: colors.accentText }}>{p.restore}</Text>
       </Pressable>
       <Text variant="caption" style={{ textAlign: 'center' }}>{fill(p.terms, { store: storeName })}</Text>
+      <Legal />
     </>
   );
 }
@@ -111,4 +113,15 @@ function Features({ items }: { items: string[] }) {
       ))}
     </Card>
   );
+}
+
+/** Terms of Use and Privacy Policy links (required next to subscription offers). */
+function Legal() {
+  const { s } = useI18n();
+  const link = (label: string, url: string) => (
+    <Pressable key={url} onPress={() => Linking.openURL(url).catch(() => {})} accessibilityRole="link" accessibilityLabel={label} style={{ minHeight: sizes.minTouch, justifyContent: 'center', paddingHorizontal: spacing.sm }}>
+      <Text variant="captionStrong" style={{ color: colors.accentText, textDecorationLine: 'underline' }}>{label}</Text>
+    </Pressable>
+  );
+  return <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' }}>{[link(s.more.terms, TERMS_URL), link(s.more.privacy, PRIVACY_URL)]}</View>;
 }

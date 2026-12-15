@@ -477,6 +477,7 @@ export const fr: Strings = {
     plusPlan: 'Miva Plus',
   },
   more: {
+    terms: 'Conditions d’utilisation',
     repeat: 'Répétition',
     weekly: 'Hebdomadaire',
     monthly: 'Mensuel',
