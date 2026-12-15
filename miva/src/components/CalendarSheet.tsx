@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight } from './icons';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useI18n } from '../i18n';

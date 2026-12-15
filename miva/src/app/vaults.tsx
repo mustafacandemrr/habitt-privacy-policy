@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { Plus } from '../components/icons';
 import { Image, View } from 'react-native';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';

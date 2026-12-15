@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { AlarmClock, BellRing, CalendarCheck, Flag, PiggyBank, Smartphone, Wallet, type LucideIcon } from 'lucide-react-native';
+import { AlarmClock, BellRing, CalendarCheck, Flag, PiggyBank, Smartphone, Wallet } from '../components/icons';
+import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

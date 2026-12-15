@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { ChevronLeft, type LucideIcon } from 'lucide-react-native';
+import { ChevronLeft } from './icons';
+import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { useI18n } from '../i18n';
 import { colors, fontSize, sizes, spacing } from '../theme/tokens';

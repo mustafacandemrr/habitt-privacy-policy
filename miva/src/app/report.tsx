@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { FileDown, PiggyBank, Share2, Sprout, TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react-native';
+import { FileDown, PiggyBank, Share2, Sprout, TrendingDown, TrendingUp } from '../components/icons';
+import type { LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, Platform, Share, View } from 'react-native';
 import { Button } from '../components/Button';

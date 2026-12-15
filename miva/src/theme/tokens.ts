@@ -47,15 +47,15 @@ export const fonts = {
 
 export const fontSize = {
   logo: 44,
-  display: 36,
+  display: 32,
   /** Transaction Details hero amount (tr-finance-screens İşlem Detayı, E). */
-  amountHero: 42,
-  heading: 22,
-  screenTitle: 21,
-  title: 17,
-  statValue: 22,
-  body: 15,
-  caption: 13,
+  amountHero: 38,
+  heading: 20,
+  screenTitle: 19,
+  title: 16,
+  statValue: 20,
+  body: 14,
+  caption: 12,
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
@@ -67,7 +67,9 @@ export const sizes = {
   maxContent: 600,
   iconCircle: 40,
   actionCircle: 44,
-  tabBarHeight: 64,
+  tabBarHeight: 60,
+  /** Bottom tab icon (smaller than the reference 24 px, owner 2026-12-15). */
+  tabIcon: 22,
   progressHeight: 8,
   minTouch: 44,
   icon: 20,

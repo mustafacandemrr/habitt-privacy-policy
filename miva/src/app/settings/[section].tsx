@@ -1,8 +1,7 @@
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
-import {
-  ArchiveRestore, Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileDown, FileSpreadsheet, FileText, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound, type LucideIcon,
-} from 'lucide-react-native';
+import { ArchiveRestore, Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileDown, FileSpreadsheet, FileText, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound } from '../../components/icons';
+import type { LucideIcon } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Image, Linking, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

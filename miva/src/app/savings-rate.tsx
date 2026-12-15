@@ -1,4 +1,4 @@
-import { Check, Info } from 'lucide-react-native';
+import { Check, Info } from '../components/icons';
 import { Image, View } from 'react-native';
 import { Card } from '../components/Card';
 import { DetailScreen } from '../components/DetailScreen';

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BarChart3, CircleCheck, Clock3, Coins, PiggyBank, Plus, Trophy, Vault } from 'lucide-react-native';
+import { BarChart3, CircleCheck, Clock3, Coins, PiggyBank, Plus, Trophy, Vault } from '../../components/icons';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../../components/AppHeader';

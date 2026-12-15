@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowDownToLine, ArrowUp, PiggyBank } from 'lucide-react-native';
+import { ArrowDownToLine, ArrowUp, PiggyBank } from '../components/icons';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

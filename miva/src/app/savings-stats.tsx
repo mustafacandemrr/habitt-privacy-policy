@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CircleCheck, PiggyBank, Target } from 'lucide-react-native';
+import { CircleCheck, PiggyBank, Target } from '../components/icons';
 import { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Card } from '../components/Card';

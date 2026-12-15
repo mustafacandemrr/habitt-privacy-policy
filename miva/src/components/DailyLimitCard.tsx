@@ -1,5 +1,5 @@
 import { mascots } from '../theme/mascots';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight } from './icons';
 import { Image, Pressable, View } from 'react-native';
 import { fill, useI18n } from '../i18n';
 import { formatMoney } from '../lib/format';

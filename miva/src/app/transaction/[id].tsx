@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, CreditCard, FileText, Pencil, Repeat, Trash2, Wallet } from 'lucide-react-native';
+import { CalendarDays, CreditCard, FileText, Pencil, Repeat, Trash2, Wallet } from '../../components/icons';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

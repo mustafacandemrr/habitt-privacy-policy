@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Info } from 'lucide-react-native';
+import { Info } from '../components/icons';
 import { useMemo } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

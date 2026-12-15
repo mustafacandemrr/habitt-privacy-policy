@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CircleHelp, CreditCard, Database, Pencil, Settings, ShieldCheck, UserRound } from 'lucide-react-native';
+import { CircleHelp, CreditCard, Database, Pencil, Settings, ShieldCheck, UserRound } from '../../components/icons';
 import { Image, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../../components/AppHeader';

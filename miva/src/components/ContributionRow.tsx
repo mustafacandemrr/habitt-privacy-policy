@@ -1,4 +1,4 @@
-import { Coins, HandCoins } from 'lucide-react-native';
+import { Coins, HandCoins } from './icons';
 import { View } from 'react-native';
 import type { Contribution } from '../data/types';
 import { useI18n } from '../i18n';

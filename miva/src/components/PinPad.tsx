@@ -1,4 +1,4 @@
-import { Delete } from 'lucide-react-native';
+import { Delete } from './icons';
 import { Image, Pressable, View } from 'react-native';
 import { fill, useI18n } from '../i18n';
 import { PASSCODE_LENGTH } from '../lib/passcode';

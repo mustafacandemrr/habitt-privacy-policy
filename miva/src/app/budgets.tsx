@@ -1,4 +1,4 @@
-import { Lightbulb, Pencil } from 'lucide-react-native';
+import { Lightbulb, Pencil } from '../components/icons';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

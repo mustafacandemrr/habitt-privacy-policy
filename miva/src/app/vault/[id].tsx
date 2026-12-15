@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowDownToLine, ArrowUpFromLine, Pencil } from 'lucide-react-native';
+import { ArrowDownToLine, ArrowUpFromLine, Pencil } from '../../components/icons';
 import { View } from 'react-native';
 import { Card } from '../../components/Card';
 import { DetailScreen } from '../../components/DetailScreen';

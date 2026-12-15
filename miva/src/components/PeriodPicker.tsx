@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react-native';
+import { ChevronDown } from './icons';
 import { Pressable, View } from 'react-native';
 import type { Period } from '../data/summary';
 import { useI18n } from '../i18n';

@@ -1,4 +1,5 @@
-import { Camera, Car, Gift, Heart, House, Laptop, Plane, ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import { Camera, Car, Gift, Heart, House, Laptop, Plane, ShieldCheck } from './icons';
+import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import type { Goal, GoalIcon } from '../data/types';
 import { goalRatio } from '../data/summary';

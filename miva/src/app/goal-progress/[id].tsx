@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { CalendarCheck, Coins, Target, TrendingUp } from 'lucide-react-native';
+import { CalendarCheck, Coins, Target, TrendingUp } from '../../components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { BarChart } from '../../components/BarChart';

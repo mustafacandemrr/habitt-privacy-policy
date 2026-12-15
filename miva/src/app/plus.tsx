@@ -1,4 +1,4 @@
-import { Check, Crown } from 'lucide-react-native';
+import { Check, Crown } from '../components/icons';
 import { useState } from 'react';
 import { Image, Linking, Pressable, View } from 'react-native';
 import { Button } from '../components/Button';

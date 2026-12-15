@@ -1,4 +1,4 @@
-import { Zap } from 'lucide-react-native';
+import { Zap } from './icons';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useFinance } from '../data/FinanceProvider';

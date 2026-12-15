@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowLeftRight, ChartColumn, ChartLine, ChevronRight, FileText, PiggyBank, Sprout, TrendingDown, TrendingUp, Wallet } from 'lucide-react-native';
+import { ArrowLeftRight, ChartColumn, ChartLine, ChevronRight, FileText, PiggyBank, Sprout, TrendingDown, TrendingUp, Wallet } from '../../components/icons';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

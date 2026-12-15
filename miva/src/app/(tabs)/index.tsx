@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { ArrowDownToLine, Goal, Plus, Wallet } from 'lucide-react-native';
+import { ArrowDownToLine, Goal, Plus, Wallet } from '../../components/icons';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../../components/AppHeader';

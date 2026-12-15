@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { CalendarDays, ChevronLeft, ChevronRight } from './icons';
 import { Pressable, View } from 'react-native';
 import { useI18n } from '../i18n';
 import { formatMonth } from '../lib/format';

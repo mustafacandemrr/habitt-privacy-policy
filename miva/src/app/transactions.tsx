@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowDownToLine, ArrowUp, Check, Filter } from 'lucide-react-native';
+import { ArrowDownToLine, ArrowUp, Check, Filter } from '../components/icons';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

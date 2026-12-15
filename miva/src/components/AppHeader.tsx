@@ -1,4 +1,4 @@
-import { Bell, Heart } from 'lucide-react-native';
+import { Bell, Heart } from './icons';
 import { Pressable, View } from 'react-native';
 import { colors, elevation, fonts, fontSize, radius, sizes, spacing } from '../theme/tokens';
 import { useI18n } from '../i18n';

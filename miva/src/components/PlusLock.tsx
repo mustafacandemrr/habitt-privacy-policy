@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Crown } from 'lucide-react-native';
+import { Crown } from './icons';
 import { View } from 'react-native';
 import { useI18n } from '../i18n';
 import { colors, spacing } from '../theme/tokens';

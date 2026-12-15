@@ -1,4 +1,4 @@
-import { Plane, ShoppingBag, TrendingDown, TrendingUp, Trophy } from 'lucide-react-native';
+import { Plane, ShoppingBag, TrendingDown, TrendingUp, Trophy } from '../components/icons';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Card } from '../components/Card';

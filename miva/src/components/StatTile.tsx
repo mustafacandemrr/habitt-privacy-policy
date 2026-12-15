@@ -20,8 +20,8 @@ export function StatTile({ icon: Icon, tone, label, value, surface = false, valu
       >
         <IconCircle icon={Icon} tone={tone} size={36} iconSize={18} />
         <Text variant="caption" numberOfLines={1} style={{ marginTop: 2 }}>{label}</Text>
-        <Text variant="title" numeric style={{ fontSize: value.length > 11 ? 13 : value.length > 9 ? 15 : 18, lineHeight: 24, textAlign: 'center', color: valueColor ?? colors.text }}>{value}</Text>
-        {caption ? <Text variant="caption" numberOfLines={1} style={{ fontSize: 12 }}>{caption}</Text> : null}
+        <Text variant="title" numeric style={{ fontSize: value.length > 11 ? 13 : value.length > 9 ? 14 : 17, lineHeight: 22, textAlign: 'center', color: valueColor ?? colors.text }}>{value}</Text>
+        {caption ? <Text variant="caption" numberOfLines={1} style={{ fontSize: 11 }}>{caption}</Text> : null}
       </View>
     );
   return (

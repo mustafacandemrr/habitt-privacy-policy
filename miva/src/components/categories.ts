@@ -1,7 +1,5 @@
-import {
-  ArrowLeftRight, BarChart3, Briefcase, Bus, Ellipsis, Gift, Heart, House, Laptop, ShoppingBag, Sparkles, Ticket, Utensils, Wallet,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { ArrowLeftRight, BarChart3, Briefcase, Bus, Ellipsis, Gift, Heart, House, Laptop, ShoppingBag, Sparkles, Ticket, Utensils, Wallet } from './icons';
+import type { LucideIcon } from 'lucide-react-native';
 import type { CategoryId } from '../data/types';
 import type { Tone } from '../theme/tokens';
 

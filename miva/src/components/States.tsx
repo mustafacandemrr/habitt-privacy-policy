@@ -1,4 +1,4 @@
-import { CircleAlert, Inbox } from 'lucide-react-native';
+import { CircleAlert, Inbox } from './icons';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { colors, fonts, radius, sizes, spacing } from '../theme/tokens';
 import { useI18n } from '../i18n';

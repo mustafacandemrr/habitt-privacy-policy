@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react-native';
+import { Check } from './icons';
 import { Pressable, View } from 'react-native';
 import type { GoalIcon } from '../data/types';
 import { useI18n } from '../i18n';

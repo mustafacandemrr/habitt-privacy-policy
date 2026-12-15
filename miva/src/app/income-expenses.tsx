@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowUp } from 'lucide-react-native';
+import { ArrowDownToLine, ArrowUp } from '../components/icons';
 import { Image, View } from 'react-native';
 import { Card } from '../components/Card';
 import { toneChart } from '../components/categories';

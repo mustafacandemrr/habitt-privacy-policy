@@ -1,4 +1,4 @@
-import { CalendarDays, Trash2 } from 'lucide-react-native';
+import { CalendarDays, Trash2 } from './icons';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

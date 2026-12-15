@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowDownToLine, ArrowUpFromLine, ChartColumn, Pencil } from 'lucide-react-native';
+import { ArrowDownToLine, ArrowUpFromLine, ChartColumn, Pencil } from '../../components/icons';
 import { Image, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AmountHero } from '../../components/AmountHero';

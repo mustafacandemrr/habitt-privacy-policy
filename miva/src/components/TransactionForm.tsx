@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarDays, CreditCard } from 'lucide-react-native';
+import { CalendarDays, CreditCard } from './icons';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

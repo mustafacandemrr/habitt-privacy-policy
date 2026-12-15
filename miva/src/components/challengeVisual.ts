@@ -1,4 +1,5 @@
-import { CalendarDays, CalendarRange, Coins, Recycle, ShoppingBag, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, CalendarRange, Coins, Recycle, ShoppingBag } from './icons';
+import type { LucideIcon } from 'lucide-react-native';
 import type { ChallengeType } from '../data/types';
 import type { Tone } from '../theme/tokens';
 

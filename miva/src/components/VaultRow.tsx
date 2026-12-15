@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight } from './icons';
 import { Pressable, View } from 'react-native';
 import type { Vault } from '../data/types';
 import { useI18n } from '../i18n';

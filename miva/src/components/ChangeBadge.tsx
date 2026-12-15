@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from 'lucide-react-native';
+import { ArrowDown, ArrowUp } from './icons';
 import { View } from 'react-native';
 import { colors } from '../theme/tokens';
 import { Text } from './Text';

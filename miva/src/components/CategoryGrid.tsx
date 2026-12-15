@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react-native';
+import { Check } from './icons';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { CategoryId } from '../data/types';

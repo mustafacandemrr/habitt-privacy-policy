@@ -1,5 +1,6 @@
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { ChartColumn, House, PiggyBank, User, type LucideIcon } from 'lucide-react-native';
+import { ChartColumn, House, PiggyBank, User } from './icons';
+import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, elevation, fonts, radius, sizes, spacing } from '../theme/tokens';
@@ -58,8 +59,8 @@ export function BottomTabs({ state, navigateToTab }: BottomTabBarProps) {
                 backgroundColor: focused ? colors.tabActiveBg : 'transparent',
               }}
             >
-              <Icon size={24} strokeWidth={sizes.iconStroke} color={tint} />
-              <Text variant="caption" style={{ color: tint, fontFamily: focused ? fonts.semibold : fonts.medium, lineHeight: 16 }}>{s.tabs[m.label]}</Text>
+              <Icon size={sizes.tabIcon} strokeWidth={sizes.iconStroke} color={tint} />
+              <Text variant="caption" style={{ color: tint, fontFamily: focused ? fonts.semibold : fonts.medium, fontSize: 11, lineHeight: 14 }}>{s.tabs[m.label]}</Text>
             </Pressable>
           );
         })}

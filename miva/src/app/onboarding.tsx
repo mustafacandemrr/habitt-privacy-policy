@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { ChevronDown, ChevronLeft, Globe, Heart } from 'lucide-react-native';
+import { ChevronDown, ChevronLeft, Globe, Heart } from '../components/icons';
 import { useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
