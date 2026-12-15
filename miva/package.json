@@ -46,7 +46,8 @@
     "visual": "node scripts/visual-test.cjs",
     "check:native": "expo export -p ios -p android --output-dir .native-check && expo-doctor",
     "check:i18n": "npx --yes tsx scripts/check-i18n.ts",
-    "test": "npx --yes tsx --test tests/*.test.ts"
+    "test": "npx --yes tsx --test tests/*.test.ts",
+    "store:graphics": "NODE_PATH=$(npm root -g) node scripts/store-graphics.cjs"
   },
   "private": true
 }

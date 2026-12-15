@@ -28,3 +28,5 @@ cut flat at the bottom or right edge by the original sheet crop; final art shoul
 Recommended export for final art: transparent PNG, at least 3x the display size (e.g. 360 x 360 px for a 120 pt mascot).
 
 Cut-outs are made reproducibly with `python3 scripts/cutout.py`.
+
+After replacing any file, run `python3 scripts/optimize-mascots.py` (max 600 px, 256-colour palette; keeps the app small).

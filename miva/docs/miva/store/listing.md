@@ -255,3 +255,10 @@ Unbegrenzt viele Ziele und Tresore sowie detaillierte Statistiken: Trends, Vergl
 
 Verfügbar auf English, Türkçe, Español, Português (Brasil), Français und Deutsch.
 ```
+
+## Graphics (`store-graphics/`, made with `npm run store:graphics` from the web build, demo data only)
+- `icon-512.png`: 512 x 512, 32-bit PNG (from `assets/icon.png`).
+- `<lang>/feature-graphic.png`: 1024 x 500, logo + welcome tagline + heart cat, one per language.
+- `<lang>/phone-1..6.png`: 1080 x 1920 phone screenshots with a caption: Home, Add expense, Statistics, Budget,
+  Savings, Challenges. Upload them under each language's store listing.
+- Mascots are still the provisional cut-outs; run the script again when the final mascots arrive.
