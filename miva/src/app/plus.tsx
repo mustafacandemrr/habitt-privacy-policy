@@ -5,7 +5,7 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { DetailScreen } from '../components/DetailScreen';
 import { Text } from '../components/Text';
-import { PLUS_PRICES, plusTestAllowed, storeName, usePlus, yearlySaving, type PlusPlan } from '../data/plus';
+import { manageSubscriptionUrl, PLUS_PRICES, plusTestAllowed, storeName, usePlus, yearlySaving, type PlusPlan } from '../data/plus';
 import { fill, useI18n } from '../i18n';
 import { formatMoney, formatPercent } from '../lib/format';
 import { PRIVACY_URL, TERMS_URL } from '../lib/links';
@@ -13,8 +13,9 @@ import { mascots } from '../theme/mascots';
 import { colors, fonts, radius, sizes, spacing } from '../theme/tokens';
 
 /**
- * Miva Plus paywall. Prices: owner decision 2026-12-11. Store billing is not connected yet, so the buy button
- * explains that purchases open with the store release; test builds can switch Plus on to try the locked features.
+ * Miva Plus paywall. Prices: owner decision 2026-12-11. With store billing (RevenueCat key set) the prices are the
+ * store's own (local currency) and the buttons buy / restore; without it the buy button explains that purchases
+ * open with the store release, and test builds can switch Plus on to try the locked features.
  */
 export default function PlusScreen() {
   const { s } = useI18n();
@@ -27,7 +28,25 @@ function Body() {
   const p = s.plus;
   const [plan, setPlan] = useState<PlusPlan>('yearly');
   const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
   const m = (v: number) => formatMoney(v, PLUS_PRICES.currency, locale);
+  const store = plus.billing ? plus.offers : {};
+  const run = async (task: () => Promise<string>) => {
+    if (busy) return;
+    setBusy(true);
+    setNotice('');
+    try {
+      setNotice(await task());
+    } finally {
+      setBusy(false);
+    }
+  };
+  const buy = () =>
+    plus.billing ? run(async () => ((await plus.purchase(plan)) === 'error' ? p.buyError : '')) : setNotice(fill(p.notYet, { store: storeName }));
+  const restore = () =>
+    plus.billing
+      ? run(async () => ({ restored: p.restored, none: p.restoreNone, error: p.buyError })[await plus.restore()])
+      : setNotice(fill(p.notYet, { store: storeName }));
   const planName = (x: PlusPlan) => (x === 'yearly' ? p.yearly : p.monthly);
 
   if (plus.active) {
@@ -41,14 +60,19 @@ function Body() {
           <Text variant="caption" style={{ textAlign: 'center' }}>{fill(p.manage, { store: storeName })}</Text>
         </Card>
         <Features items={p.features} />
+        {plus.billing ? <Button variant="secondary" label={p.manageButton} onPress={() => Linking.openURL(manageSubscriptionUrl).catch(() => {})} /> : null}
         {plusTestAllowed ? <Button variant="secondary" label={p.testOff} onPress={() => plus.setTestPlus(null)} /> : null}
       </>
     );
   }
 
+  const y = store.yearly;
+  const mo = store.monthly;
+  const yearlyPerMonth = y ? formatMoney(Math.round(y.priceMinor / 12), y.currency, locale) : m(Math.round(PLUS_PRICES.yearlyMinor / 12));
+  const saving = y && mo && mo.currency === y.currency && mo.priceMinor > 0 ? 1 - y.priceMinor / (mo.priceMinor * 12) : yearlySaving;
   const options: { key: PlusPlan; price: string; sub: string; badge?: string }[] = [
-    { key: 'yearly', price: fill(p.perYear, { amount: m(PLUS_PRICES.yearlyMinor) }), sub: `${fill(p.perMonth, { amount: m(Math.round(PLUS_PRICES.yearlyMinor / 12)) })} · ${p.trial}`, badge: fill(p.save, { pct: formatPercent(yearlySaving, locale) }) },
-    { key: 'monthly', price: fill(p.perMonth, { amount: m(PLUS_PRICES.monthlyMinor) }), sub: '' },
+    { key: 'yearly', price: fill(p.perYear, { amount: y?.priceString ?? m(PLUS_PRICES.yearlyMinor) }), sub: `${fill(p.perMonth, { amount: yearlyPerMonth })} · ${p.trial}`, badge: saving > 0.05 ? fill(p.save, { pct: formatPercent(saving, locale) }) : undefined },
+    { key: 'monthly', price: fill(p.perMonth, { amount: mo?.priceString ?? m(PLUS_PRICES.monthlyMinor) }), sub: '' },
   ];
 
   return (
@@ -90,10 +114,10 @@ function Body() {
           );
         })}
       </View>
-      <Button icon={Crown} label={plan === 'yearly' ? p.startTrial : p.subscribe} onPress={() => setNotice(fill(p.notYet, { store: storeName }))} />
+      <Button icon={Crown} label={plan === 'yearly' ? p.startTrial : p.subscribe} disabled={busy} onPress={buy} />
       {notice ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: colors.text }}>{notice}</Text> : null}
       {plusTestAllowed ? <Button variant="secondary" label={p.testOn} onPress={() => plus.setTestPlus(plan)} /> : null}
-      <Pressable onPress={() => setNotice(fill(p.notYet, { store: storeName }))} accessibilityRole="button" accessibilityLabel={p.restore} style={{ alignSelf: 'center', minHeight: sizes.minTouch, justifyContent: 'center', paddingHorizontal: spacing.md }}>
+      <Pressable onPress={restore} disabled={busy} accessibilityRole="button" accessibilityLabel={p.restore} style={{ alignSelf: 'center', minHeight: sizes.minTouch, justifyContent: 'center', paddingHorizontal: spacing.md }}>
         <Text variant="bodyStrong" style={{ color: colors.accentText }}>{p.restore}</Text>
       </Pressable>
       <Text variant="caption" style={{ textAlign: 'center' }}>{fill(p.terms, { store: storeName })}</Text>

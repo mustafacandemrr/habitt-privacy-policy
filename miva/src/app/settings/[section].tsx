@@ -122,7 +122,7 @@ function Plan() {
         <Card style={{ padding: spacing.lg, gap: spacing.sm }}>
           <Text variant="title">{p.plus}</Text>
           <Text variant="body" numeric style={{ color: colors.text }}>
-            {`${fill(s.plus.perMonth, { amount: m(PLUS_PRICES.monthlyMinor) })} · ${fill(s.plus.perYear, { amount: m(PLUS_PRICES.yearlyMinor) })}`}
+            {`${fill(s.plus.perMonth, { amount: (plus.billing && plus.offers.monthly?.priceString) || m(PLUS_PRICES.monthlyMinor) })} · ${fill(s.plus.perYear, { amount: (plus.billing && plus.offers.yearly?.priceString) || m(PLUS_PRICES.yearlyMinor) })}`}
           </Text>
           <Text variant="caption">{s.plus.trial}</Text>
           <Button icon={Crown} label={s.plus.seePlus} onPress={() => router.push('/plus')} />
