@@ -33,14 +33,15 @@ export default function HomeScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: bottom, gap: spacing.md }}>
         <View style={{ gap: spacing.sm, marginBottom: spacing.xs }}>
-          <AppHeader onBellPress={() => router.push('/notifications')} />
-          <View style={{ gap: spacing.xs, paddingHorizontal: spacing.xs }}>
-            {/* 👋 is part of every reference greeting (owner decision 2026-12-09). */}
-            <Text variant="heading" accessibilityRole="header">
-              {state.status === 'ready' ? `${hello}, ${state.data.userName} 👋` : `${hello} 👋`}
-            </Text>
-            <Text variant="body">{s.home.subtitle}</Text>
-          </View>
+          <AppHeader onBellPress={() => router.push('/notifications')}>
+            <View style={{ gap: spacing.xs, paddingHorizontal: spacing.xs, paddingTop: spacing.xs }}>
+              {/* 👋 is part of every reference greeting (owner decision 2026-12-09). */}
+              <Text variant="heading" accessibilityRole="header">
+                {state.status === 'ready' ? `${hello}, ${state.data.userName} 👋` : `${hello} 👋`}
+              </Text>
+              <Text variant="body">{s.home.subtitle}</Text>
+            </View>
+          </AppHeader>
         </View>
 
         {state.status === 'loading' ? <LoadingState /> : null}

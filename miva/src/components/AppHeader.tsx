@@ -1,19 +1,18 @@
-import { Bell, Heart } from './icons';
+import type { ReactNode } from 'react';
+import { Bell } from './icons';
 import { Pressable, View } from 'react-native';
-import { colors, elevation, fonts, fontSize, radius, sizes, spacing } from '../theme/tokens';
+import { colors, elevation, radius, sizes, spacing } from '../theme/tokens';
 import { useI18n } from '../i18n';
-import { Text } from './Text';
 
-/** Miva logo + bell. `centered` puts the logo in the middle (Profile reference). */
-export function AppHeader({ onBellPress, centered = false }: { onBellPress: () => void; centered?: boolean }) {
+/**
+ * Top of each tab: the screen's first block (greeting or title) with the bell on its right.
+ * The "Miva" logo row was removed at the owner's request (2026-12-16); without children only the bell shows.
+ */
+export function AppHeader({ onBellPress, children }: { onBellPress: () => void; children?: ReactNode }) {
   const { s } = useI18n();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      {centered ? <View style={{ width: sizes.minTouch }} /> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }} accessibilityRole="header" accessibilityLabel="Miva">
-        <Text style={{ fontFamily: fonts.logo, fontSize: fontSize.logo, lineHeight: 56, color: colors.brand }}>Miva</Text>
-        <Heart size={26} strokeWidth={sizes.iconStroke} color={colors.progressFill} />
-      </View>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: children ? 'space-between' : 'flex-end', gap: spacing.sm }}>
+      {children ? <View style={{ flex: 1 }}>{children}</View> : null}
       <Pressable
         onPress={onBellPress}
         accessibilityRole="button"

@@ -47,8 +47,9 @@ export default function StatsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: bottom, gap: spacing.md }}>
-        <AppHeader onBellPress={() => router.push('/notifications')} />
-        <ScreenIntro title={s.stats.title} subtitle={s.stats.subtitle} mascot="chart" />
+        <AppHeader onBellPress={() => router.push('/notifications')}>
+          <ScreenIntro title={s.stats.title} subtitle={s.stats.subtitle} mascot="chart" />
+        </AppHeader>
         <PeriodPicker value={period} onChange={setPeriod} />
 
         {state.status === 'loading' ? <LoadingState /> : null}

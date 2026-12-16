@@ -42,7 +42,7 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: bottom, gap: spacing.md }}>
-        <AppHeader centered onBellPress={() => router.push('/notifications')} />
+        <AppHeader onBellPress={() => router.push('/notifications')} />
 
         {state.status === 'loading' ? <LoadingState /> : null}
         {state.status === 'error' ? (

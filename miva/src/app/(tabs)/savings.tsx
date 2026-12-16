@@ -33,8 +33,9 @@ export default function SavingsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: bottom, gap: spacing.md }}>
-        <AppHeader onBellPress={() => router.push('/notifications')} />
-        <ScreenIntro title={s.savings.title} subtitle={s.savings.subtitle} icon={PiggyBank} />
+        <AppHeader onBellPress={() => router.push('/notifications')}>
+          <ScreenIntro title={s.savings.title} subtitle={s.savings.subtitle} icon={PiggyBank} />
+        </AppHeader>
 
         {state.status === 'loading' ? <LoadingState /> : null}
         {state.status === 'error' ? (
