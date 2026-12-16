@@ -1050,12 +1050,14 @@ async function audit(page, label) {
     // Normal (stored) mode seeded through localStorage, so every change is real.
     const now = new Date();
     const iso = (d) => d.toISOString();
+    // Gym membership is dated from yesterday's day of month, so both copies are due at any hour (it failed at 06:55 with today 09:00).
+    const day = new Date(now.getTime() - 86400000);
     const seed = {
       userName: 'Ada',
       memberSince: iso(new Date(now.getFullYear(), now.getMonth() - 3, 1)),
       budget: { monthlyMinor: 200000, currency: 'USD' },
       transactions: [
-        { id: 'r1', kind: 'expense', category: 'health', amountMinor: 4000, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth() - 2, Math.min(now.getDate(), 28), 9)), note: 'Gym membership', recurring: true },
+        { id: 'r1', kind: 'expense', category: 'health', amountMinor: 4000, currency: 'USD', date: iso(new Date(day.getFullYear(), day.getMonth() - 2, Math.min(day.getDate(), 28), 9)), note: 'Gym membership', recurring: true },
         { id: 'x1', kind: 'income', category: 'salary', amountMinor: 300000, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth(), 1, 9)) },
         { id: 'w1', kind: 'expense', category: 'food', amountMinor: 1500, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 20, 9)), note: 'Weekly groceries', recurring: true, repeat: 'weekly' },
         { id: 'y1', kind: 'expense', category: 'personal', amountMinor: 9900, currency: 'USD', date: iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 400, 9)), note: 'Yearly app plan', recurring: true, repeat: 'yearly' },
