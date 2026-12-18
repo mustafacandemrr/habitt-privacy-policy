@@ -15,7 +15,8 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
   const last = useRef({ at: 0, label: '' });
   const press = () => {
     const now = Date.now();
-    if (!repeat && last.current.label === label && now - last.current.at < 500) return;
+    const guard = !repeat && !(globalThis as { __mivaNoTapGuard?: boolean }).__mivaNoTapGuard;
+    if (guard && last.current.label === label && now - last.current.at < 500) return;
     last.current = { at: now, label };
     onPress();
   };

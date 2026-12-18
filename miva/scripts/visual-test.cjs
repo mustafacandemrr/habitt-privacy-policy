@@ -66,6 +66,10 @@ async function audit(page, label) {
   await new Promise((r) => server.listen(0, r));
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
+  // The app's Button ignores a repeat tap within 500 ms (double-tap guard). The test clicks far faster than a
+  // person, so every page gets the web-only switch that turns the guard off.
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => { const c = await newContext(...a); await c.addInitScript(() => { window.__mivaNoTapGuard = true; }); return c; };
 
   async function open(url, { width = 390, height = 844, locale = 'en-US' } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale });
