@@ -507,7 +507,7 @@ export const es: Strings = {
     challengeBody: 'No olvides el registro de hoy: {name}.',
     budgetBody: 'Has usado el {pct} de tu presupuesto mensual.',
     backup: 'Hacer copia de seguridad',
-    backupBody: 'Guarda todo en un archivo que puedes tener en iCloud Drive, Google Drive o enviarte por correo.',
+    backupBody: 'Guarda todo en un archivo que puedes tener en Google Drive o enviarte por correo.',
     backupDone: 'Copia de seguridad lista.',
     restore: 'Restaurar copia',
     restoreBody: 'Sustituye los datos de este teléfono por una copia de seguridad.',

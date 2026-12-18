@@ -507,7 +507,7 @@ export const fr: Strings = {
     challengeBody: 'N’oubliez pas le pointage du jour : {name}.',
     budgetBody: 'Vous avez utilisé {pct} de votre budget mensuel.',
     backup: 'Sauvegarder les données',
-    backupBody: 'Enregistrez tout dans un fichier à garder sur iCloud Drive, Google Drive ou à vous envoyer par e-mail.',
+    backupBody: 'Enregistrez tout dans un fichier à garder sur Google Drive ou à vous envoyer par e-mail.',
     backupDone: 'Fichier de sauvegarde prêt.',
     restore: 'Restaurer une sauvegarde',
     restoreBody: 'Remplacez les données de ce téléphone par un fichier de sauvegarde.',

@@ -9,6 +9,7 @@ import { TextField } from '../components/FormRow';
 import { OptionList, Sheet } from '../components/Sheet';
 import { Text } from '../components/Text';
 import { useFinance } from '../data/FinanceProvider';
+import { dailyLimitOf } from '../data/summary';
 import { fill, LANG_CODES, LANGS, useI18n, type Lang } from '../i18n';
 import { formatMoney, parseAmount } from '../lib/format';
 import { mascots, type MascotKey } from '../theme/mascots';
@@ -58,9 +59,8 @@ export default function OnboardingScreen() {
   const submitName = () => (name.trim() ? next() : setError(o.nameRequired));
   const submitBudget = () => (budgetMinor && budgetMinor > 0 && budgetMinor <= MAX_BUDGET_MINOR ? next() : setError(o.budgetRequired));
 
-  const now = new Date();
-  const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const daily = formatMoney(Math.floor((budgetMinor ?? 0) / days), currency, locale);
+  // Same rule as the Home card (it showed $64.51 here and $64.52 on Home, found on the emulator 2026-12-18).
+  const daily = formatMoney(dailyLimitOf(budgetMinor ?? 0), currency, locale);
 
   const slide = step.startsWith('slide') ? Number(step.slice(5)) : -1;
 

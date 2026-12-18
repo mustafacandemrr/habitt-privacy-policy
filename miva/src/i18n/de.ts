@@ -507,7 +507,7 @@ export const de: Strings = {
     challengeBody: 'Denk an den heutigen Eintrag: {name}.',
     budgetBody: 'Du hast {pct} deines Monatsbudgets verbraucht.',
     backup: 'Daten sichern',
-    backupBody: 'Speichere alles in einer Datei für iCloud Drive, Google Drive oder per E-Mail an dich selbst.',
+    backupBody: 'Speichere alles in einer Datei für Google Drive oder per E-Mail an dich selbst.',
     backupDone: 'Sicherungsdatei bereit.',
     restore: 'Aus Sicherung wiederherstellen',
     restoreBody: 'Ersetze die Daten auf diesem Handy durch eine Sicherungsdatei.',

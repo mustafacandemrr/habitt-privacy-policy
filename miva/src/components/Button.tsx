@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
 import { colors, elevation, fonts, radius, sizes, spacing } from '../theme/tokens';
 import { Text } from './Text';
@@ -7,10 +8,19 @@ type Variant = 'primary' | 'secondary' | 'soft' | 'danger';
 
 /** Pink pill (primary), outlined pill (secondary), raised surface pill (soft, İşlem Detayı "Düzenle"), soft red pill (danger). */
 export function Button({ label, onPress, variant = 'primary', icon: Icon, disabled }: { label: string; onPress: () => void; variant?: Variant; icon?: LucideIcon; disabled?: boolean }) {
+  // A second tap within 500 ms is ignored: on a phone the screen stays tappable while it closes, so a quick
+  // double tap on "Save" saved twice and went back two screens (found on the emulator 2026-12-18).
+  const last = useRef(0);
+  const press = () => {
+    const now = Date.now();
+    if (now - last.current < 500) return;
+    last.current = now;
+    onPress();
+  };
   const fg = variant === 'primary' ? colors.onAccent : variant === 'danger' ? colors.error : variant === 'soft' ? colors.textStrong : colors.accentText;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={press}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}

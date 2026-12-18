@@ -21,6 +21,12 @@ export const byDateDesc = (a: Transaction, b: Transaction) => b.date.localeCompa
  * Only transactions in the budget currency are summed; other currencies are
  * excluded because no conversion rules exist yet.
  */
+/** Daily Limit = monthly budget ÷ days in this month, rounded to the cent (one rule for Home, Daily Limit and onboarding). */
+export function dailyLimitOf(monthlyMinor: number, now = new Date()) {
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  return Math.round(monthlyMinor / daysInMonth);
+}
+
 export function summarize(data: FinanceData, now = new Date()): HomeSummary {
   const { currency, monthlyMinor } = data.budget;
   const same = data.transactions.filter((t) => t.currency === currency);
@@ -28,8 +34,7 @@ export function summarize(data: FinanceData, now = new Date()): HomeSummary {
   const spentThisMonthMinor = spent((d) => sameMonth(d, now));
   const spentTodayMinor = spent((d) => sameDay(d, now));
   const availableMinor = monthlyMinor - spentThisMonthMinor;
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const dailyLimitMinor = Math.round(monthlyMinor / daysInMonth);
+  const dailyLimitMinor = dailyLimitOf(monthlyMinor, now);
   return {
     currency,
     budgetMinor: monthlyMinor,

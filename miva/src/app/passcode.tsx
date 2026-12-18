@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PinPad } from '../components/PinPad';
@@ -27,9 +27,12 @@ export default function PasscodeScreen() {
   const [message, setMessage] = useState<string | undefined>();
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Set once the flow has finished: on a phone the screen stays mounted during the close animation, and without
+  // this the effect ran a second time and went back twice, past Security to Profile (found on the emulator 2026-12-18).
+  const done = useRef(false);
 
   useEffect(() => {
-    if (pin.length !== PASSCODE_LENGTH || busy) return;
+    if (pin.length !== PASSCODE_LENGTH || busy || done.current) return;
     setBusy(true);
     (async () => {
       try {
@@ -39,6 +42,7 @@ export default function PasscodeScreen() {
             setMessage(s.lock.wrongCurrent);
           } else if (mode === 'off') {
             await turnOff();
+            done.current = true;
             router.back();
             return;
           } else {
@@ -51,6 +55,7 @@ export default function PasscodeScreen() {
           setMessage(undefined);
         } else if (pin === first) {
           await turnOn(pin);
+          done.current = true;
           router.back();
           return;
         } else {
@@ -61,7 +66,7 @@ export default function PasscodeScreen() {
         }
         setPin('');
       } finally {
-        setBusy(false);
+        if (!done.current) setBusy(false);
       }
     })();
   }, [pin, busy, step, mode, first, verify, turnOn, turnOff, s]);
