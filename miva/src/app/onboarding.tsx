@@ -141,7 +141,7 @@ export default function OnboardingScreen() {
         <View style={{ paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md }}>
           {step !== 'welcome' && step !== 'done' ? <Dots index={i - 1} total={ORDER.length - 2} label={fill(o.step, { n: String(i), total: String(ORDER.length - 2) })} /> : null}
           {step === 'welcome' ? <Button label={o.start} onPress={next} /> : null}
-          {slide >= 0 ? <Button label={o.next} onPress={next} /> : null}
+          {slide >= 0 ? <Button label={o.next} onPress={next} repeat /> : null}
           {step === 'name' ? <Button label={o.cont} onPress={submitName} /> : null}
           {step === 'budget' ? <Button label={o.cont} onPress={submitBudget} /> : null}
           {step === 'done' ? (
