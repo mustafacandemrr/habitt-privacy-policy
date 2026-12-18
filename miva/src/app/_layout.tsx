@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FinanceProvider } from '../data/FinanceProvider';
 import { PlusProvider } from '../data/plus';
+import { PaywallHost } from '../lib/superwall';
 import { I18nProvider } from '../i18n';
 import { PushSync } from '../lib/PushSync';
 import { AppLockProvider } from '../lock/AppLock';
@@ -26,6 +27,7 @@ export default function RootLayout() {
       <I18nProvider>
       <FinanceProvider>
       <PlusProvider>
+      <PaywallHost>
       <AppLockProvider>
         <StatusBar style="dark" />
         <PushSync />
@@ -36,6 +38,7 @@ export default function RootLayout() {
           </View>
         </View>
       </AppLockProvider>
+      </PaywallHost>
       </PlusProvider>
       </FinanceProvider>
       </I18nProvider>

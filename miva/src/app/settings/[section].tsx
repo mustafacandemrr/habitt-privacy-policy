@@ -20,6 +20,7 @@ import { PLUS_PRICES, usePlus } from '../../data/plus';
 import type { FinanceData } from '../../data/types';
 import { fill, LANG_CODES, useI18n, type Lang } from '../../i18n';
 import { pickTextFile, saveTextFile } from '../../lib/files';
+import { useOpenPaywall } from '../../lib/superwall';
 import { PRIVACY_URL, TERMS_URL } from '../../lib/links';
 import { currencyAffix, formatMoney } from '../../lib/format';
 import { useAppLock } from '../../lock/AppLock';
@@ -99,6 +100,7 @@ function Account({ data }: { data: FinanceData }) {
 function Plan() {
   const { s, locale } = useI18n();
   const plus = usePlus();
+  const openPaywall = useOpenPaywall();
   const p = s.settings.plan;
   const m = (v: number) => formatMoney(v, PLUS_PRICES.currency, locale);
   return (
@@ -125,7 +127,7 @@ function Plan() {
             {`${fill(s.plus.perMonth, { amount: (plus.billing && plus.offers.monthly?.priceString) || m(PLUS_PRICES.monthlyMinor) })} · ${fill(s.plus.perYear, { amount: (plus.billing && plus.offers.yearly?.priceString) || m(PLUS_PRICES.yearlyMinor) })}`}
           </Text>
           <Text variant="caption">{s.plus.trial}</Text>
-          <Button icon={Crown} label={s.plus.seePlus} onPress={() => router.push('/plus')} />
+          <Button icon={Crown} label={s.plus.seePlus} onPress={openPaywall} />
         </Card>
       )}
       {plus.active ? <Button variant="secondary" label={s.plus.title} onPress={() => router.push('/plus')} /> : null}

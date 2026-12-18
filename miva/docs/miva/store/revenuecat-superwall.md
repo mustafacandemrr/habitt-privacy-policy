@@ -1,6 +1,7 @@
 # Miva Plus billing: RevenueCat (+ optional Superwall)
 
-Status 2026-12-15: not connected. The paywall (`src/app/plus.tsx`), limits (`src/data/plusRules.ts`) and the
+Status 2026-12-18: RevenueCat (`react-native-purchases`) and Superwall (`expo-superwall`) are in the app and stay off
+until their public keys are set. Earlier status 2026-12-15: not connected. The paywall (`src/app/plus.tsx`), limits (`src/data/plusRules.ts`) and the
 `usePlus()` hook are built; only the purchase call is missing. Product ids: `miva_plus_monthly`, `miva_plus_yearly`.
 
 ## What each service does
@@ -46,3 +47,16 @@ Status 2026-12-15: not connected. The paywall (`src/app/plus.tsx`), limits (`src
 - RevenueCat: free until a monthly revenue threshold, then a small percentage of revenue.
 - Superwall: free tier, then paid by revenue/usage. Worth it once there is enough traffic to A/B test prices.
 - Stores: 15 % commission on subscriptions for small developers (Google and Apple small business programmes).
+
+## Superwall in the app (added 2026-12-18)
+- Code: `src/lib/superwall.native.tsx` (web stub `superwall.tsx`), mounted as `PaywallHost` in `src/app/_layout.tsx`.
+- Turns on only when BOTH keys are set in eas.json `env`: `EXPO_PUBLIC_RC_ANDROID_KEY` (goog_…) and
+  `EXPO_PUBLIC_SUPERWALL_ANDROID_KEY` (pk_…) — iOS: `EXPO_PUBLIC_RC_IOS_KEY`, `EXPO_PUBLIC_SUPERWALL_IOS_KEY`.
+- "See Plus" buttons (locked screens, Plan settings) register the placement **`plus_open`**: create a campaign with
+  that placement in the Superwall dashboard and put the two products (`miva_plus_monthly`, `miva_plus_yearly`) on
+  the paywall. If Superwall skips (holdout, already subscribed) or fails, Miva's own paywall opens instead.
+- Payments: Superwall calls Miva's purchase controller, which buys and restores through RevenueCat; Superwall is
+  told whether the `plus` entitlement is active. So in the Superwall dashboard do NOT connect a store directly;
+  RevenueCat stays the source of truth.
+- Data safety: Superwall also collects app interactions and device info (analytics). Update the form, the privacy
+  page and the Terms before the key goes live.
