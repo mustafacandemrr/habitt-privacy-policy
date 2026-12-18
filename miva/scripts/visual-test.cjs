@@ -536,6 +536,7 @@ async function audit(page, label) {
     await amt().fill('5000');
     await page.getByRole('button', { name: 'Withdraw from Vault' }).locator('visible=true').last().click();
     if (!(await visible(page, 'You can withdraw up to $1,250.00.'))) fail('vault over-withdraw not refused');
+    await page.waitForTimeout(600); // Button ignores a repeat tap within 500 ms (double-tap guard).
     await amt().fill('250');
     await page.getByRole('button', { name: 'Withdraw from Vault' }).locator('visible=true').last().click();
     if (!(await visible(page, '$1,000.00')) || !(await visible(page, '-$250.00'))) fail('vault withdraw');
@@ -546,6 +547,7 @@ async function audit(page, label) {
     await tap('[aria-label="New Vault"]');
     await page.getByRole('button', { name: 'Create Vault' }).locator('visible=true').last().click();
     if (!(await visible(page, 'Enter a vault name.'))) fail('empty vault name accepted');
+    await page.waitForTimeout(600); // Button ignores a repeat tap within 500 ms (double-tap guard).
     await page.getByLabel('Vault Name', { exact: true }).locator('visible=true').last().fill('Bike');
     await page.getByRole('switch', { name: 'Goal Linked' }).locator('visible=true').last().click();
     await page.getByRole('button', { name: 'Create Vault' }).locator('visible=true').last().click();
@@ -954,11 +956,13 @@ async function audit(page, label) {
     else ok('onboarding: slides, back and skip');
     await page.getByRole('button', { name: 'Continue' }).click();
     if (!(await visible(page, 'Enter your name.'))) fail('onboarding: empty name accepted');
+    await page.waitForTimeout(600); // Button ignores a repeat tap within 500 ms (double-tap guard).
     await page.getByLabel('Your name').fill('  Ayşe  ');
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
     if (!(await visible(page, 'Enter a budget greater than zero.'))) fail('onboarding: empty budget accepted');
     else ok('onboarding: name and budget are required');
+    await page.waitForTimeout(600); // Button ignores a repeat tap within 500 ms (double-tap guard).
     await page.getByLabel('Set a monthly budget').fill('3100');
     await page.getByRole('button', { name: 'Continue' }).click();
     const days = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
