@@ -15,6 +15,7 @@
     },
     "android": {
       "versionCode": 2,
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {
         "backgroundColor": "#FCE7F0",
         "foregroundImage": "./assets/android-icon-foreground.png",
