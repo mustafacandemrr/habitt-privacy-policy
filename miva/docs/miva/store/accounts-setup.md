@@ -16,8 +16,8 @@ Miva Plus feature. Code: `src/lib/supabase.ts`, `src/data/auth.tsx`, `src/data/c
 ## 2. Keys in the build
 In `eas.json` (production and preview `env`), or as environment variables for a local build:
 ```
-EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon public key>
+EXPO_PUBLIC_MIVA_SUPABASE_URL=https://<project-ref>.supabase.co
+EXPO_PUBLIC_MIVA_SUPABASE_ANON_KEY=<anon public key>
 ```
 
 ## 3. Google sign-in (owner, Google Cloud Console)

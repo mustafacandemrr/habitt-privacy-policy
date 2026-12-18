@@ -5,13 +5,14 @@ import { AppState, Platform } from 'react-native';
 
 /**
  * Miva accounts and cloud backup (owner decision 2026-12-18): sign-in is optional; cloud backup and sync are a
- * Miva Plus feature. The project URL and the public anon key come from EXPO_PUBLIC_SUPABASE_URL /
- * EXPO_PUBLIC_SUPABASE_ANON_KEY (eas.json). Without them `supabase` is null and the app looks and works exactly as
+ * Miva Plus feature. The project URL and the public anon key come from EXPO_PUBLIC_MIVA_SUPABASE_URL /
+ * EXPO_PUBLIC_MIVA_SUPABASE_ANON_KEY (eas.json): Miva's own names, because a machine can have the generic
+ * EXPO_PUBLIC_SUPABASE_* set for another app and the build would quietly use that project. Without them `supabase` is null and the app looks and works exactly as
  * before (no account buttons). Row Level Security on the server keeps every row to its owner
  * (docs/miva/store/supabase.sql).
  */
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+const url = process.env.EXPO_PUBLIC_MIVA_SUPABASE_URL;
+const anonKey = process.env.EXPO_PUBLIC_MIVA_SUPABASE_ANON_KEY;
 
 export const supabase: SupabaseClient | null =
   url && anonKey

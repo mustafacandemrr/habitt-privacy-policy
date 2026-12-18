@@ -53,7 +53,7 @@
     "check:i18n": "npx --yes tsx scripts/check-i18n.ts",
     "test": "npx --yes tsx --test tests/*.test.ts",
     "store:graphics": "NODE_PATH=$(npm root -g) node scripts/store-graphics.cjs",
-    "export:web:auth": "EXPO_PUBLIC_SUPABASE_URL=https://mock-miva.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=mock-anon-key expo export -p web --output-dir dist-auth",
+    "export:web:auth": "EXPO_PUBLIC_MIVA_SUPABASE_URL=https://mock-miva.supabase.co EXPO_PUBLIC_MIVA_SUPABASE_ANON_KEY=mock-anon-key expo export -p web --output-dir dist-auth",
     "test:auth": "node scripts/auth-test.cjs"
   },
   "private": true
