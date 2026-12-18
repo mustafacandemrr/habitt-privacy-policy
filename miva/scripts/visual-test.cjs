@@ -681,6 +681,7 @@ async function audit(page, label) {
     await amt.fill('0');
     await page.getByRole('button', { name: 'Save' }).click();
     if (!(await visible(page, 'Enter a budget greater than zero.'))) fail('budget zero not rejected');
+    await page.waitForTimeout(600); // Button ignores a repeat tap within 500 ms (double-tap guard).
     await amt.fill('2500');
     await page.getByRole('button', { name: 'Save' }).click();
     if (!(await visible(page, '$2,500.00')) || !(await visible(page, '$1,740.00'))) fail('monthly budget not updated');
@@ -804,6 +805,7 @@ async function audit(page, label) {
     await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('200');
     await page.getByRole('button', { name: 'Withdraw from Goal' }).click();
     if (!(await visible(page, 'You can withdraw at most $150.00.'))) fail('over-withdraw not rejected');
+    await page.waitForTimeout(600); // Button ignores a repeat tap within 500 ms (double-tap guard).
     await page.getByLabel('Amount', { exact: true }).locator('visible=true').last().fill('25');
     await page.getByRole('button', { name: 'Withdraw from Goal' }).click();
     if (!(await visible(page, '$125.00')) || !(await visible(page, '-$25.00')) || !(await visible(page, '+$100.00'))) fail('withdraw did not update goal/activity');
@@ -859,6 +861,7 @@ async function audit(page, label) {
     await page.getByRole('textbox', { name: 'Name' }).fill('');
     await page.getByRole('button', { name: 'Save' }).click();
     if (!(await visible(page, 'Enter your name.'))) fail('empty name not rejected');
+    await page.waitForTimeout(600); // Button ignores a repeat tap within 500 ms (double-tap guard).
     await page.getByRole('textbox', { name: 'Name' }).fill('Elif');
     await page.getByRole('textbox', { name: 'Bio' }).fill('Budgeting my dreams');
     await page.getByRole('button', { name: 'Save' }).click();
