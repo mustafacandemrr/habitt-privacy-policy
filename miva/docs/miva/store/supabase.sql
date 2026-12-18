@@ -17,6 +17,10 @@ end $$;
 drop trigger if exists miva_data_touch on public.miva_data;
 create trigger miva_data_touch before insert or update on public.miva_data for each row execute function public.miva_touch();
 
+-- Data API access: only signed-in users, never the anonymous key (works with "grant access automatically" off).
+revoke all on table public.miva_data from anon, public;
+grant select, insert, update, delete on table public.miva_data to authenticated;
+
 -- Row Level Security: a signed-in user reads and writes only their own row. Nobody else, not even other users.
 alter table public.miva_data enable row level security;
 drop policy if exists "own row: read" on public.miva_data;
