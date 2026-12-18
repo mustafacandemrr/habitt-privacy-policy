@@ -7,6 +7,7 @@
     "@expo-google-fonts/figtree": "^0.4.1",
     "@expo/metro-runtime": "~58.0.19",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.120.1",
     "expo": "~58.1.2",
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
@@ -24,6 +25,7 @@
     "expo-sharing": "~58.0.24",
     "expo-status-bar": "~58.0.6",
     "expo-superwall": "^1.9.2",
+    "expo-web-browser": "~58.1.0",
     "lucide-react-native": "^1.89.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -32,6 +34,7 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
+    "react-native-url-polyfill": "^4.0.0",
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
@@ -49,7 +52,9 @@
     "check:native": "expo export -p ios -p android --output-dir .native-check && expo-doctor",
     "check:i18n": "npx --yes tsx scripts/check-i18n.ts",
     "test": "npx --yes tsx --test tests/*.test.ts",
-    "store:graphics": "NODE_PATH=$(npm root -g) node scripts/store-graphics.cjs"
+    "store:graphics": "NODE_PATH=$(npm root -g) node scripts/store-graphics.cjs",
+    "export:web:auth": "EXPO_PUBLIC_SUPABASE_URL=https://mock-miva.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=mock-anon-key expo export -p web --output-dir dist-auth",
+    "test:auth": "node scripts/auth-test.cjs"
   },
   "private": true
 }

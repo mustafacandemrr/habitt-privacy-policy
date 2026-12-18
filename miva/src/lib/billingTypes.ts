@@ -15,4 +15,6 @@ export type Billing = {
   /** Plus state after a restore, or null when the store could not be reached. */
   restore: () => Promise<PlusState | null>;
   manageUrl: string;
+  /** Ties purchases to a Miva account (Supabase user id) so Plus follows the account; null goes back to anonymous. */
+  identify: (userId: string | null) => Promise<void>;
 };

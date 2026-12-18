@@ -12,6 +12,8 @@ import type { Billing, PlusOffer, StoreOffers } from './billingTypes';
 const apiKey = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_RC_IOS_KEY : process.env.EXPO_PUBLIC_RC_ANDROID_KEY;
 const ENTITLEMENT = 'plus';
 let configured = false;
+/** Account set before the SDK started (the auth session loads first); applied right after configure. */
+let pendingUser: string | null | undefined;
 const packages: Partial<Record<PlusPlan, PurchasesPackage>> = {};
 
 function plusFrom(info: CustomerInfo): { active: boolean; plan?: PlusPlan } {
@@ -32,6 +34,7 @@ export const billing: Billing = {
     if (!configured) {
       Purchases.configure({ apiKey });
       configured = true;
+      if (pendingUser !== undefined) billing.identify(pendingUser);
     }
     const listener = (info: CustomerInfo) => onChange(plusFrom(info));
     Purchases.addCustomerInfoUpdateListener(listener);
@@ -68,4 +71,16 @@ export const billing: Billing = {
     Platform.OS === 'ios'
       ? 'https://apps.apple.com/account/subscriptions'
       : 'https://play.google.com/store/account/subscriptions?package=com.mivafinance.app',
+  async identify(userId) {
+    if (!configured) {
+      pendingUser = userId;
+      return;
+    }
+    try {
+      if (userId) await Purchases.logIn(userId);
+      else if (!(await Purchases.isAnonymous())) await Purchases.logOut();
+    } catch {
+      // Offline or already in that state: RevenueCat keeps the last user and retries on the next start.
+    }
+  },
 };

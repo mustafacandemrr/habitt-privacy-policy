@@ -117,7 +117,7 @@ async function audit(page, label) {
     ['settings-data', '/settings/data?state=fresh', 'Export as CSV', 'CSV Olarak Dışa Aktar'],
     ['settings-help', '/settings/help?state=fresh', 'About Miva', 'Miva Hakkında'],
     ['settings-plan', '/settings/plan?state=fresh&plus=free', 'Current Plan', 'Mevcut Plan'],
-    ['settings-security', '/settings/security?state=fresh', 'Nothing is sent to a server.', 'Hiçbir veri sunucuya gönderilmez.'],
+    ['settings-security', '/settings/security?state=fresh', 'Without cloud backup, nothing leaves this phone.', 'Bulut yedekleme açık değilse hiçbir veri bu telefondan çıkmaz.'],
     ['settings-account', '/settings/account?state=fresh', 'Member since', 'Kullanım başlangıcı'],
     ['passcode', '/passcode?state=fresh', 'Create Passcode', 'Şifre Oluştur'],
     ['categories', '/categories?state=fresh', 'Food & Drinks', 'Yeme & İçme'],
@@ -905,7 +905,7 @@ async function audit(page, label) {
     const { ctx, page } = await open('/settings/help?state=fresh');
     await visible(page, 'About Miva');
     await page.getByRole('button', { name: 'Where is my data stored?' }).click();
-    if (!(await visible(page, 'Only on this device. Miva has no server and no account.')) || !(await visible(page, 'Version 1.0.0'))) fail('help FAQ / version');
+    if (!(await visible(page, 'On this phone. If you sign in and have Miva Plus, a copy is also kept in your cloud backup.')) || !(await visible(page, 'Version 1.0.0'))) fail('help FAQ / version');
     else ok('help: FAQ expands, version shown');
     await ctx.close();
   }

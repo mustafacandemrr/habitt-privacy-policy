@@ -5,6 +5,8 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from '../data/auth';
+import { CloudProvider } from '../data/cloud';
 import { FinanceProvider } from '../data/FinanceProvider';
 import { PlusProvider } from '../data/plus';
 import { PaywallHost } from '../lib/superwall';
@@ -25,8 +27,10 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <I18nProvider>
+      <AuthProvider>
       <FinanceProvider>
       <PlusProvider>
+      <CloudProvider>
       <PaywallHost>
       <AppLockProvider>
         <StatusBar style="dark" />
@@ -39,8 +43,10 @@ export default function RootLayout() {
         </View>
       </AppLockProvider>
       </PaywallHost>
+      </CloudProvider>
       </PlusProvider>
       </FinanceProvider>
+      </AuthProvider>
       </I18nProvider>
     </SafeAreaProvider>
   );

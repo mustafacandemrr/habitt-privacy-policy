@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArchiveRestore, Bell, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileDown, FileSpreadsheet, FileText, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound } from '../../components/icons';
+import { ArchiveRestore, Bell, Cloud, LogIn, LogOut, Mail, UserRoundX, CalendarDays, Check, ChevronDown, ChevronUp, Coins, Crown, FileDown, FileSpreadsheet, FileText, Fingerprint, Globe, HardDrive, Info, KeyRound, Lock, Palette, ScanFace, ServerOff, ShieldCheck, Trash2, UserRound } from '../../components/icons';
 import type { LucideIcon } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Image, Linking, Pressable, ScrollView, View } from 'react-native';
@@ -14,9 +14,11 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { OptionList, Sheet } from '../../components/Sheet';
 import { ErrorState, LoadingState } from '../../components/States';
 import { Text } from '../../components/Text';
+import { useAuth } from '../../data/auth';
+import { useCloud } from '../../data/cloud';
 import { useFinance } from '../../data/FinanceProvider';
 import { backupFileName, makeBackup, parseBackup } from '../../data/backup';
-import { PLUS_PRICES, usePlus } from '../../data/plus';
+import { PLUS_PRICES, plusFeatures, usePlus } from '../../data/plus';
 import type { FinanceData } from '../../data/types';
 import { fill, LANG_CODES, useI18n, type Lang } from '../../i18n';
 import { pickTextFile, saveTextFile } from '../../lib/files';
@@ -83,6 +85,7 @@ function List({ children }: { children: ReactNode }) {
 function Account({ data }: { data: FinanceData }) {
   const { s, locale } = useI18n();
   const a = s.settings.account;
+  const auth = useAuth();
   return (
     <>
       <Image source={mascots.avatar} accessible={false} style={{ width: 96, height: 96, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.surfaceBorder, alignSelf: 'center' }} />
@@ -91,8 +94,74 @@ function Account({ data }: { data: FinanceData }) {
         <MenuRow icon={CalendarDays} label={a.memberSince} value={new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(data.memberSince))} showDivider />
         <MenuRow icon={HardDrive} label={a.storage} value={a.storageValue} showDivider={false} />
       </List>
-      <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{a.note}</Text>
+      {auth.enabled ? <AccountAuth /> : <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{a.note}</Text>}
       <Button variant="secondary" label={s.profile.editProfile} onPress={() => router.push('/edit-profile')} />
+    </>
+  );
+}
+
+/** Account part of "My Account" (owner 2026-12-18): sign in / out and delete the account (store rules ask for it in the app). */
+function AccountAuth() {
+  const { s } = useI18n();
+  const a = s.settings.account;
+  const auth = useAuth();
+  const [confirm, setConfirm] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; ok: boolean }>();
+  const [busy, setBusy] = useState(false);
+  const user = auth.user;
+  if (!user) {
+    return (
+      <>
+        {msg ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: msg.ok ? colors.positive : colors.error }}>{msg.text}</Text> : null}
+        <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{a.signedOutNote}</Text>
+        <Button label={s.auth.createAccount} onPress={() => router.push('/auth?mode=signup')} />
+        <Button variant="secondary" icon={LogIn} label={s.auth.signIn} onPress={() => router.push('/auth?mode=signin')} />
+      </>
+    );
+  }
+  const remove = async () => {
+    if (busy) return;
+    setBusy(true);
+    const r = await auth.deleteAccount();
+    setBusy(false);
+    setConfirm(false);
+    setMsg(r === 'ok' ? { text: a.deleted, ok: true } : { text: r === 'network' ? s.auth.errors.network : s.auth.errors.error, ok: false });
+  };
+  return (
+    <>
+      <List>
+        {user.email ? <MenuRow icon={Mail} label={a.email} value={user.email} showDivider /> : null}
+        <MenuRow icon={KeyRound} label={a.signedInWith} value={a.providers[user.provider]} showDivider={false} />
+      </List>
+      <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{a.signedInNote}</Text>
+      {msg ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: msg.ok ? colors.positive : colors.error }}>{msg.text}</Text> : null}
+      <Button variant="secondary" icon={LogOut} label={a.signOut} onPress={() => auth.signOut()} />
+      <Button variant="danger" icon={UserRoundX} label={a.deleteAccount} onPress={() => setConfirm(true)} />
+      <Sheet visible={confirm} onClose={() => setConfirm(false)} title={a.deleteTitle}>
+        <View style={{ gap: spacing.md }}>
+          <Text variant="body" style={{ textAlign: 'center' }}>{a.deleteBody}</Text>
+          <Button variant="danger" label={a.deleteAccount} onPress={remove} disabled={busy} />
+          <Button variant="secondary" label={s.common.cancel} onPress={() => setConfirm(false)} />
+        </View>
+      </Sheet>
+    </>
+  );
+}
+
+/** Data & Backup: cloud backup row (Miva Plus + account). */
+function CloudBackup() {
+  const { s, locale } = useI18n();
+  const c = s.cloud;
+  const cloud = useCloud();
+  const openPaywall = useOpenPaywall();
+  const time = cloud.syncedAt ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(cloud.syncedAt)) : '';
+  if (cloud.status === 'signedOut') return <NotificationItem icon={Cloud} tone="violet" title={c.title} body={c.signedOut} onPress={() => router.push('/auth?mode=signin')} />;
+  if (cloud.status === 'needsPlus') return <NotificationItem icon={Cloud} tone="violet" title={c.title} body={c.needsPlus} onPress={openPaywall} />;
+  const body = { off: c.off, syncing: c.syncing, synced: time ? fill(c.synced, { time }) : c.never, error: c.error, conflict: c.error, unavailable: '', signedOut: '', needsPlus: '' }[cloud.status];
+  return (
+    <>
+      <NotificationToggle icon={Cloud} tone="violet" title={c.switchLabel} body={cloud.on ? body : c.off} value={cloud.on} onChange={cloud.setOn} />
+      {cloud.on ? <Button variant="soft" label={c.syncNow} onPress={cloud.syncNow} disabled={cloud.status === 'syncing'} /> : null}
     </>
   );
 }
@@ -113,7 +182,7 @@ function Plan() {
             <Text variant="captionStrong" style={{ color: colors.positive }}>{p.active}</Text>
           </View>
         </View>
-        {(plus.active ? s.plus.features : p.includes).map((line) => (
+        {(plus.active ? plusFeatures(s.plus.features) : p.includes).map((line) => (
           <View key={line} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Check size={18} strokeWidth={2.5} color={colors.accent} />
             <Text variant="body" style={{ color: colors.text, flex: 1 }}>{line}</Text>
@@ -206,6 +275,7 @@ const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` 
 function DataBackup({ data }: { data: FinanceData }) {
   const { s, locale } = useI18n();
   const { resetData, restoreData } = useFinance();
+  const cloud = useCloud();
   const d = s.settings.data;
   const m = s.more;
   const [confirm, setConfirm] = useState(false);
@@ -242,12 +312,13 @@ function DataBackup({ data }: { data: FinanceData }) {
     <>
       <Image source={mascots.sleep} accessible={false} resizeMode="contain" style={{ width: 150, height: 100, alignSelf: 'center' }} />
       <Text variant="bodyStrong" style={{ textAlign: 'center', fontSize: fontSize.title }}>{d.intro}</Text>
+      {cloud.status !== 'unavailable' ? <CloudBackup /> : null}
       <NotificationItem icon={FileDown} tone="violet" title={m.backup} body={m.backupBody} onPress={backup} />
       <NotificationItem icon={ArchiveRestore} tone="orange" title={m.restore} body={m.restoreBody} onPress={pickBackup} />
       <NotificationItem icon={FileSpreadsheet} tone="green" title={d.exportCsv} body={d.exportCsvBody} onPress={exportCsv} />
       <NotificationItem icon={Trash2} tone="pink" title={d.deleteAll} body={d.deleteAllBody} onPress={() => setConfirm(true)} />
       {done ? <Text variant="captionStrong" accessibilityRole="alert" style={{ textAlign: 'center', color: done.ok ? colors.positive : colors.error }}>{done.text}</Text> : null}
-      <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{d.local}</Text>
+      {['unavailable', 'signedOut', 'needsPlus', 'off'].includes(cloud.status) ? <Text variant="caption" style={{ textAlign: 'center', paddingHorizontal: spacing.lg }}>{d.local}</Text> : null}
       <Sheet visible={confirm} onClose={() => setConfirm(false)} title={d.deleteConfirm}>
         <View style={{ gap: spacing.md }}>
           <Text variant="body" style={{ textAlign: 'center' }}>{d.deleteConfirmBody}</Text>
@@ -256,6 +327,8 @@ function DataBackup({ data }: { data: FinanceData }) {
             icon={Trash2}
             label={d.deleteAll}
             onPress={() => {
+              // The cloud copy is kept: sync turns off so the empty phone does not overwrite it (turn it on again to choose).
+              if (cloud.on && cloud.status !== 'unavailable') cloud.setOn(false);
               resetData();
               setConfirm(false);
               setDone({ text: d.deleted, ok: true });

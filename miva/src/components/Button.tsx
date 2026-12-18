@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react-native';
 import { useRef } from 'react';
 import { Pressable, View } from 'react-native';
@@ -7,7 +8,7 @@ import { Text } from './Text';
 type Variant = 'primary' | 'secondary' | 'soft' | 'danger';
 
 /** Pink pill (primary), outlined pill (secondary), raised surface pill (soft, İşlem Detayı "Düzenle"), soft red pill (danger). */
-export function Button({ label, onPress, variant = 'primary', icon: Icon, disabled, repeat }: { label: string; onPress: () => void; variant?: Variant; icon?: LucideIcon; disabled?: boolean; repeat?: boolean }) {
+export function Button({ label, onPress, variant = 'primary', icon: Icon, disabled, repeat, leading }: { label: string; onPress: () => void; variant?: Variant; icon?: LucideIcon; disabled?: boolean; repeat?: boolean; leading?: ReactNode }) {
   // A second tap within 500 ms is ignored: on a phone the screen stays tappable while it closes, so a quick
   // double tap on "Save" could save twice and go back two screens (emulator review 2026-12-18).
   // `repeat` turns this off for buttons meant to be tapped in a row, like onboarding's "Next".
@@ -42,6 +43,7 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
         opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
       }]}
     >
+      {leading}
       {Icon ? <Icon size={sizes.icon} strokeWidth={sizes.iconStroke} color={fg} /> : null}
       <View>
         <Text variant="title" style={{ color: fg, fontFamily: fonts.semibold }}>{label}</Text>

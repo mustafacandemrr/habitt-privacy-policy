@@ -8,4 +8,5 @@ export const billing: Billing = {
   purchase: async () => ({ result: 'error' }),
   restore: async () => null,
   manageUrl: '',
+  identify: async () => {},
 };

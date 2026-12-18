@@ -89,6 +89,8 @@ type Ctx = {
   resetData: () => void;
   /** Last onboarding step: saves the new data and opens the app. */
   finishOnboarding: (o: { name: string; budgetMinor: number; sample: boolean }) => void;
+  /** Onboarding "restore from the cloud": takes the backup as it is and opens the app. */
+  adoptData: (data: FinanceData) => void;
 };
 
 const FinanceCtx = createContext<Ctx | null>(null);
@@ -252,10 +254,17 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     },
     [mode, currency],
   );
+  const adoptData = useCallback(
+    (data: FinanceData) => {
+      if (mode === 'normal') AsyncStorage.setItem(KEY, JSON.stringify(data)).catch(() => {});
+      setState({ status: 'ready', data });
+    },
+    [mode],
+  );
 
   return (
     <FinanceCtx.Provider
-      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, setPushOn, setReminderHour, restoreData, changeCurrency, addGoal, updateGoal, removeGoal, addContribution, addVault, updateVault, removeVault, moveVault, startChallenge, challengeCheckIn, stopChallenge, updateProfile, resetData, finishOnboarding }}
+      value={{ state, retry, addTransaction, updateTransaction, removeTransaction, updateBudget, setNotificationPref, setPushOn, setReminderHour, restoreData, changeCurrency, addGoal, updateGoal, removeGoal, addContribution, addVault, updateVault, removeVault, moveVault, startChallenge, challengeCheckIn, stopChallenge, updateProfile, resetData, finishOnboarding, adoptData }}
     >
       {children}
     </FinanceCtx.Provider>

@@ -52,7 +52,17 @@ export function ToggleRow({ label, value, onChange }: { label: string; value: bo
 }
 
 /** Single-line text input in a pill row (Açıklama). */
-export function TextField({ value, onChange, placeholder, label, maxLength = 80, decimal = false, error = false, prefix }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; maxLength?: number; decimal?: boolean; error?: boolean; prefix?: string }) {
+/** `kind` sets the keyboard, autofill and hiding for account fields (email, new or current password, name). */
+type FieldKind = 'text' | 'email' | 'password' | 'newPassword' | 'name';
+const KIND: Record<FieldKind, object> = {
+  text: {},
+  name: { autoComplete: 'name', textContentType: 'name', autoCapitalize: 'words' },
+  email: { autoComplete: 'email', textContentType: 'emailAddress', keyboardType: 'email-address', inputMode: 'email', autoCapitalize: 'none', autoCorrect: false },
+  password: { autoComplete: 'current-password', textContentType: 'password', secureTextEntry: true, autoCapitalize: 'none', autoCorrect: false },
+  newPassword: { autoComplete: 'new-password', textContentType: 'newPassword', secureTextEntry: true, autoCapitalize: 'none', autoCorrect: false },
+};
+
+export function TextField({ value, onChange, placeholder, label, maxLength = 80, decimal = false, error = false, prefix, kind = 'text' }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; maxLength?: number; decimal?: boolean; error?: boolean; prefix?: string; kind?: FieldKind }) {
   return (
     <View style={[rowStyle, elevation, error ? { borderColor: colors.error } : null]}>
       {prefix ? <Text variant="bodyStrong" numeric>{prefix}</Text> : null}
@@ -66,6 +76,7 @@ export function TextField({ value, onChange, placeholder, label, maxLength = 80,
         keyboardType={decimal ? 'decimal-pad' : 'default'}
         inputMode={decimal ? 'decimal' : 'text'}
         returnKeyType="done"
+        {...KIND[kind]}
         style={{ flex: 1, minHeight: sizes.inputHeight, fontFamily: fonts.regular, fontSize: fontSize.body, color: colors.text, outlineStyle: 'none' } as object}
       />
     </View>

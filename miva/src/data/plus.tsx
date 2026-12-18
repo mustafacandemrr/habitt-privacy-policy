@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Platform } from 'react-native';
 import { demoMode } from './FinanceProvider';
 import { billing } from '../lib/billing';
+import { supabase } from '../lib/supabase';
 import type { PlusState, StoreOffers } from '../lib/billingTypes';
 import type { PlusPlan } from './plusRules';
 
@@ -19,6 +20,8 @@ import type { PlusPlan } from './plusRules';
 export { FREE_LIMITS, PLUS_PRICES, PLUS_PRODUCTS, goalsLocked, openGoals, vaultsLocked, yearlySaving, type PlusPlan } from './plusRules';
 export const storeName = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
 export const manageSubscriptionUrl = billing.manageUrl;
+/** Plus features to list: cloud backup (last item) only when accounts are set up in this build. */
+export const plusFeatures = (features: readonly string[]) => (supabase ? [...features] : features.slice(0, -1));
 export const plusTestAllowed = process.env.EXPO_PUBLIC_PLUS_TEST === '1' || Platform.OS === 'web';
 
 const KEY = 'miva.plus.v1';

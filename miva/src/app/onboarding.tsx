@@ -1,13 +1,17 @@
 import { Redirect, router } from 'expo-router';
-import { ChevronDown, ChevronLeft, Globe, Heart } from '../components/icons';
-import { useState } from 'react';
+import { ChevronDown, ChevronLeft, Globe, Heart, Mail } from '../components/icons';
+import { useEffect, useRef, useState } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AmountInput } from '../components/AmountInput';
+import { AppleMark, GoogleMark } from '../components/BrandIcons';
 import { Button } from '../components/Button';
 import { TextField } from '../components/FormRow';
 import { OptionList, Sheet } from '../components/Sheet';
 import { Text } from '../components/Text';
+import { useAuth, type OAuthProvider } from '../data/auth';
+import { useCloud } from '../data/cloud';
+import type { Remote } from '../data/cloudRules';
 import { useFinance } from '../data/FinanceProvider';
 import { dailyLimitOf } from '../data/summary';
 import { fill, LANG_CODES, LANGS, useI18n, type Lang } from '../i18n';
@@ -21,9 +25,11 @@ const SLIDE_MASCOTS: MascotKey[] = ['shopping', 'saving', 'laptop'];
 const MAX_BUDGET_MINOR = 1_000_000_000_00;
 
 /**
- * First launch. Welcome follows latest/ui-collage.png (logo, "Your finance buddy for a brighter life.", cat, big pink
- * button); Miva has no accounts, so "Create Account / Sign In / Apple / Google / Mail" become one "Get Started" and a
- * language picker. Then three intro slides, name, monthly budget, and "all set" with the Drive mascot set
+ * First launch. Welcome follows latest/ui-collage.png (logo, "Your finance buddy for a brighter life.", cat,
+ * "Create Account", "Sign In" and the Apple / Google / Mail circles; owner 2026-12-18: accounts are optional, so a
+ * "Continue without an account" link stays). A build without account keys shows one "Get Started" instead. After
+ * signing in, a cloud backup (Miva Plus) can be restored right away; otherwise the steps continue with the name filled
+ * in. Then three intro slides, name, monthly budget, and "all set" with the Drive mascot set
  * (welcome, shopping, saving, laptop, celebrate). Shown only while nothing is stored (see FinanceProvider).
  */
 export default function OnboardingScreen() {
@@ -35,9 +41,24 @@ export default function OnboardingScreen() {
   const [budget, setBudget] = useState('');
   const [error, setError] = useState<string | undefined>();
   const [picking, setPicking] = useState(false);
+  const [backup, setBackup] = useState<Remote | null>(null);
+  const auth = useAuth();
+  const cloud = useCloud();
+  const checked = useRef<string | null>(null);
   const o = s.onb;
+  const a = s.auth;
   const currency = LANGS[lang].currency;
   const mascotH = height < 700 ? 150 : 210;
+
+  // Signed in from the welcome page: offer the cloud backup if there is one, else carry on with the name filled in.
+  useEffect(() => {
+    const u = auth.user;
+    if (!u || checked.current === u.id || state.status !== 'onboarding') return;
+    checked.current = u.id;
+    if (u.name && !name) setName(u.name);
+    cloud.fetchBackup().then((r) => (r ? setBackup(r) : setStep((st) => (st === 'welcome' ? 'slide0' : st))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.user?.id, state.status]);
 
   // Opened by hand after onboarding is done: go home.
   if (state.status === 'ready') return <Redirect href="/" />;
@@ -53,6 +74,16 @@ export default function OnboardingScreen() {
 
   const finish = (sample: boolean) => {
     finishOnboarding({ name: name.trim(), budgetMinor: budgetMinor ?? 0, sample });
+    router.replace('/');
+  };
+
+  const oauth = async (p: OAuthProvider) => {
+    const r = await auth.signInWith(p);
+    if (r !== 'ok' && r !== 'cancelled') setError(r === 'network' ? a.errors.network : a.errors.error);
+  };
+  const restore = async () => {
+    if (!backup) return;
+    await cloud.adopt(backup);
     router.replace('/');
   };
 
@@ -100,7 +131,7 @@ export default function OnboardingScreen() {
                 <Heart size={38} strokeWidth={sizes.iconStroke} color={colors.progressFill} />
               </View>
               <Text variant="title" style={{ textAlign: 'center', color: colors.muted, fontFamily: fonts.medium, fontSize: fontSize.title + 2, lineHeight: 26, maxWidth: 280 }}>{o.tagline}</Text>
-              <Mascot k="welcome" h={mascotH + 30} />
+              <Mascot k="welcome" h={auth.enabled && !auth.user ? mascotH - 10 : mascotH + 30} />
             </View>
           ) : null}
 
@@ -140,7 +171,21 @@ export default function OnboardingScreen() {
         {/* Bottom: progress dots and the main button. */}
         <View style={{ paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md }}>
           {step !== 'welcome' && step !== 'done' ? <Dots index={i - 1} total={ORDER.length - 2} label={fill(o.step, { n: String(i), total: String(ORDER.length - 2) })} /> : null}
-          {step === 'welcome' ? <Button label={o.start} onPress={next} /> : null}
+          {step === 'welcome' && auth.enabled && !auth.user ? (
+            <>
+              <Button label={a.createAccount} onPress={() => router.push('/auth?mode=signup')} />
+              <Button variant="secondary" label={a.signIn} onPress={() => router.push('/auth?mode=signin')} />
+              <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.lg }}>
+                {auth.providers.apple ? <Circle label={a.apple} onPress={() => oauth('apple')}><AppleMark size={22} color={colors.textStrong} /></Circle> : null}
+                {auth.providers.google ? <Circle label={a.google} onPress={() => oauth('google')}><GoogleMark size={22} /></Circle> : null}
+                <Circle label={a.email} onPress={() => router.push('/auth?mode=signup')}><Mail size={22} strokeWidth={sizes.iconStroke} color={colors.accentText} /></Circle>
+              </View>
+              {error ? <Text variant="caption" accessibilityRole="alert" style={{ color: colors.error, textAlign: 'center' }}>{error}</Text> : null}
+              <Pressable onPress={next} accessibilityRole="button" accessibilityLabel={a.withoutAccount} style={{ minHeight: sizes.minTouch, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: spacing.md }}>
+                <Text variant="bodyStrong" style={{ color: colors.accentText }}>{a.withoutAccount}</Text>
+              </Pressable>
+            </>
+          ) : step === 'welcome' ? <Button label={o.start} onPress={next} /> : null}
           {slide >= 0 ? <Button label={o.next} onPress={next} repeat /> : null}
           {step === 'name' ? <Button label={o.cont} onPress={submitName} /> : null}
           {step === 'budget' ? <Button label={o.cont} onPress={submitBudget} /> : null}
@@ -154,6 +199,14 @@ export default function OnboardingScreen() {
         </View>
       </KeyboardAvoidingView>
 
+      <Sheet visible={!!backup} onClose={() => { setBackup(null); go('slide0'); }} title={a.restoreTitle}>
+        <View style={{ gap: spacing.md }}>
+          <Text variant="body" style={{ textAlign: 'center' }}>{backup ? fill(a.restoreBody, { date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(backup.at)) }) : ''}</Text>
+          <Button label={a.restore} onPress={restore} />
+          <Button variant="secondary" label={a.startFresh} onPress={() => { setBackup(null); go('slide0'); }} />
+        </View>
+      </Sheet>
+
       <Sheet visible={picking} onClose={() => setPicking(false)} title={o.language}>
         <OptionList<Lang>
           options={LANG_CODES.map((l) => ({ value: l, label: s.settings.prefs.languages[l] }))}
@@ -165,6 +218,14 @@ export default function OnboardingScreen() {
         />
       </Sheet>
     </SafeAreaView>
+  );
+}
+
+function Circle({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => ({ width: 52, height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.surfaceBorder, opacity: pressed ? 0.85 : 1 })}>
+      {children}
+    </Pressable>
   );
 }
 

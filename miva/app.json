@@ -15,7 +15,9 @@
     },
     "android": {
       "versionCode": 2,
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#FCE7F0",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -70,7 +72,8 @@
             "extraProguardRules": "# Room databases (WorkManager, used by the billing SDKs) are created by reflection: keep their generated classes.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n-keep class * extends androidx.work.ListenableWorker { <init>(...); }\n-keep class * extends androidx.work.InputMerger { <init>(); }"
           }
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "scheme": "miva",
     "owner": "mustafa.can388",

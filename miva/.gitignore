@@ -45,3 +45,4 @@ visual-output/
 .native-check/
 build/
 release-out/
+dist-auth/

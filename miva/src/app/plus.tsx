@@ -5,7 +5,7 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { DetailScreen } from '../components/DetailScreen';
 import { Text } from '../components/Text';
-import { manageSubscriptionUrl, PLUS_PRICES, plusTestAllowed, storeName, usePlus, yearlySaving, type PlusPlan } from '../data/plus';
+import { manageSubscriptionUrl, PLUS_PRICES, plusFeatures, plusTestAllowed, storeName, usePlus, yearlySaving, type PlusPlan } from '../data/plus';
 import { fill, useI18n } from '../i18n';
 import { formatMoney, formatPercent } from '../lib/format';
 import { PRIVACY_URL, TERMS_URL } from '../lib/links';
@@ -59,7 +59,7 @@ function Body() {
           {plus.plan ? <Text variant="body" style={{ color: colors.text }}>{fill(p.activePlan, { plan: planName(plus.plan) })}</Text> : null}
           <Text variant="caption" style={{ textAlign: 'center' }}>{fill(p.manage, { store: storeName })}</Text>
         </Card>
-        <Features items={p.features} />
+        <Features items={plusFeatures(p.features)} />
         {plus.billing ? <Button variant="secondary" label={p.manageButton} onPress={() => Linking.openURL(manageSubscriptionUrl).catch(() => {})} /> : null}
         {plusTestAllowed ? <Button variant="secondary" label={p.testOff} onPress={() => plus.setTestPlus(null)} /> : null}
       </>
@@ -82,7 +82,7 @@ function Body() {
         <Text variant="heading" accessibilityRole="header" style={{ textAlign: 'center' }}>{p.title}</Text>
         <Text variant="body" style={{ textAlign: 'center', color: colors.text }}>{p.tagline}</Text>
       </View>
-      <Features items={p.features} />
+      <Features items={plusFeatures(p.features)} />
       <View style={{ gap: spacing.sm }} accessibilityRole="radiogroup">
         {options.map((o) => {
           const on = plan === o.key;
