@@ -11,11 +11,12 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, disabl
   // A second tap within 500 ms is ignored: on a phone the screen stays tappable while it closes, so a quick
   // double tap on "Save" could save twice and go back two screens (emulator review 2026-12-18).
   // `repeat` turns this off for buttons meant to be tapped in a row, like onboarding's "Next".
-  const last = useRef(0);
+  // Keyed by label: a button that turns into another one in place (Start Challenge → Add Savings) is a new action.
+  const last = useRef({ at: 0, label: '' });
   const press = () => {
     const now = Date.now();
-    if (!repeat && now - last.current < 500) return;
-    last.current = now;
+    if (!repeat && last.current.label === label && now - last.current.at < 500) return;
+    last.current = { at: now, label };
     onPress();
   };
   const fg = variant === 'primary' ? colors.onAccent : variant === 'danger' ? colors.error : variant === 'soft' ? colors.textStrong : colors.accentText;
