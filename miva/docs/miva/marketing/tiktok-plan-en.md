@@ -52,11 +52,12 @@ Text style: lowercase, short, 1 or 2 emoji at most.
 
 ### 2. Low salary, specific number
 **Slide 1:** where my $2,400 salary actually goes 💸
-Same structure: rent with roommates ($850), groceries, transport pass, phone, a "small treats" slide, savings ($150).
-**Last slide:** Miva budget screen: "$12 a day. tight, but it works"
+**Slides:** rent with 2 roommates $850, utilities $120, groceries $260, transit pass $90, phone + internet $95, student loan $250, health insurance $90, small treats $70 ("non-negotiable"), savings $150 → left for the month: $425
+**Last slide:** Miva budget screen: "$14 a day. tight, but it works"
 **Caption:** low salary budgeting, no shame 💗 do you think I can cut anything? #lowincomebudget #budgetwithme #moneytok
 
 ### 3. Me vs my boyfriend (Flowfy's third best, 379K)
+*(Designed slides add a coffee slide: me $60 / him $85, "he said he doesn't drink coffee".)*
 **Slide 1:** my monthly expenses vs my boyfriend's 💞
 **Slides:** side by side on each slide: "groceries: me $280 / him $95 (he eats at his mom's)", "clothes: me $120 / him $0", "video games: me $0 / him $70", "savings: me $300 / him ???"
 **Last slide:** two Miva screens side by side + the cat looking unimpressed: "we both use Miva now. he's learning 🐱"
@@ -116,3 +117,9 @@ Brand: #miva (start using it now)
 - Song: pick from TikTok's Commercial Music Library (a brand account can't legally use every trending song).
 - Schedule: Flowfy posted daily for a month. Try one post a day for 3 weeks, then double down on whichever hook gets the most comments.
 - Posting time: test 7 to 9 pm local time in the target country.
+
+## Designed slides (posts 1 to 3)
+`tiktok-slides/` holds the first three posts as 1080×1920 PNGs (ready to post), editable PPTX and PDF.
+`build.py` rebuilds them; `shots.cjs` takes the app screenshots from the web build.
+Before posting, replace the phone screenshot on the last slide with your own Miva screen showing the same numbers
+(the demo data shows other amounts), and swap in your own photos as slide backgrounds if you like.
