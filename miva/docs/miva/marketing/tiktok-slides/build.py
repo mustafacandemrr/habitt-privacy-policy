@@ -178,6 +178,61 @@ def end(p, n, total, shot, line, cat):
     return s
 
 
+def rows(p, n, total, title, items, cat, tone="pink", footer=None, notes=None):
+    """A card with a title and up to 4 'label .... amount' rows."""
+    fg, bgc = TONES[tone]
+    s = base(p, n, total, notes or "Swap in your own photo as the background. Keep the white card on top.")
+    shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 110, 420, 860, 1000, SURFACE, line=WHITE, radius=0.09)
+    shape(s, MSO_SHAPE.OVAL, 410, 460, 260, 260, bgc)
+    image(s, mascot(cat), 432, 492, w=216)
+    text(s, 150, 740, 780, 100, title, 54, PLUM, bold=True)
+    y = 860
+    for label, amount in items:
+        shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 160, y, 760, 104, WHITE, radius=0.5)
+        text(s, 200, y, 470, 104, label, 38, PLUM, align=PP_ALIGN.LEFT)
+        text(s, 660, y, 220, 104, amount, 42, fg, bold=True, align=PP_ALIGN.RIGHT)
+        y += 124
+    if footer:
+        text(s, 150, max(y + 10, 1330), 780, 70, footer, 36, MUTED, bold=True)
+    return s
+
+
+def tip(p, n, total, num, title, body, cat, tone="pink"):
+    fg, bgc = TONES[tone]
+    s = base(p, n, total)
+    shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 110, 420, 860, 1000, SURFACE, line=WHITE, radius=0.09)
+    shape(s, MSO_SHAPE.OVAL, 440, 480, 200, 200, fg)
+    text(s, 440, 480, 200, 200, str(num), 110, WHITE, bold=True)
+    text(s, 160, 730, 760, 220, title, 64, PLUM, bold=True)
+    text(s, 170, 960, 740, 200, body, 40, MUTED)
+    image(s, mascot(cat), 420, 1150, w=240)
+    return s
+
+
+def swap(p, n, total, said, change, saved, cat, tone="green"):
+    """A follower's tip (speech bubble) and what changed."""
+    fg, bgc = TONES[tone]
+    s = base(p, n, total, "Use a REAL comment from your earlier post here (screenshot it or quote it). Never invent comments.")
+    shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 150, 400, 780, 300, WHITE, radius=0.2)
+    shape(s, MSO_SHAPE.ISOSCELES_TRIANGLE, 220, 690, 70, 50, WHITE).rotation = 180
+    text(s, 200, 420, 680, 70, "your tip 💬", 32, MUTED, bold=True, align=PP_ALIGN.LEFT)
+    text(s, 200, 490, 680, 190, said, 44, PLUM, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP)
+    shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 110, 790, 860, 620, SURFACE, line=WHITE, radius=0.12)
+    shape(s, MSO_SHAPE.OVAL, 420, 820, 240, 240, bgc)
+    image(s, mascot(cat), 440, 850, w=200)
+    text(s, 150, 1080, 780, 110, change, 50, PLUM, bold=True)
+    text(s, 150, 1200, 780, 160, saved, 120, fg, bold=True)
+    return s
+
+
+def question(p, n, total, line, sub, cat):
+    s = base(p, n, total, "Pin a comment answering the best replies, then make a follow-up post from them.")
+    text(s, 110, 460, 860, 560, line, 84, PLUM, bold=True)
+    text(s, 110, 1030, 860, 90, sub, 44, ACCENT, bold=True)
+    image(s, mascot(cat), 300, 1150, w=480)
+    return s
+
+
 # ---------- Post 1: Chicago ----------
 p = new_deck()
 T = 10
@@ -221,3 +276,98 @@ compare(p, 6, T, "savings", "$300", "???")
 end(p, 7, T, f"{SHOTS}/home.png", "we both use Miva now.\nhe's learning 🐱", "laptop")
 p.save(f"{OUT}/miva-tiktok-3-me-vs-him.pptx")
 print("ok")
+
+# ---------- Post 4: city series (Austin) ----------
+p = new_deck()
+T = 9
+hook(p, T, "what $3,800 a month looks like living alone in Austin", "city series · part 1", "welcome")
+expense(p, 2, T, "rent · 1-bedroom", "$1,450", "sleep", "pink", note="no roommates 🙃")
+double(p, 3, T, [("utilities", "$140"), ("phone + internet", "$115")], "laptop", "violet")
+expense(p, 4, T, "groceries", "$330", "shopping", "green")
+double(p, 5, T, [("car payment + insurance", "$420"), ("gas", "$120")], "plane", "orange")
+double(p, 6, T, [("health insurance", "$150"), ("subscriptions", "$35")], "heart", "pink")
+expense(p, 7, T, "tacos + eating out 🌮", "$200", "celebrate", "yellow", note="it's Austin. obviously.")
+expense(p, 8, T, "savings", "$500", "jar", "green", note="left for the month: $340")
+end(p, 9, T, f"{SHOTS}/home.png", "$11 a day for fun.\nwhich city next? 👇", "welcome")
+p.save(f"{OUT}/miva-tiktok-4-austin.pptx")
+
+# ---------- Post 5: you found $310 ----------
+p = new_deck()
+T = 10
+hook(p, T, "I asked you to roast my spending. you found $310 😭", "part 2 of my Chicago budget", "megaphone")
+swap(p, 2, T, "get your nails done every 3 weeks, not 2", "nails, less often", "$40", "heart", "pink")
+swap(p, 3, T, "do you really watch all of those?", "cancelled 2 subscriptions", "$24", "laptop", "violet")
+swap(p, 4, T, "meal prep on Sunday. trust me", "meal prep Sundays", "$90", "shopping", "green")
+swap(p, 5, T, "make coffee at home on weekdays", "weekday coffee at home", "$56", "celebrate", "yellow")
+swap(p, 6, T, "it's a 15 minute walk. walk it", "walk, don't rideshare", "$50", "plane", "orange")
+swap(p, 7, T, "the library exists 📚", "library, not new books", "$30", "chart", "violet")
+swap(p, 8, T, "sell the clothes with tags still on", "sold 3 things I never wore", "$20", "shopping", "pink")
+big(p, 9, T, "you found me", "$310", "coins", "every month")
+end(p, 10, T, f"{SHOTS}/goal.png", "it all goes to my\nJapan goal now ✈️", "plane")
+p.save(f"{OUT}/miva-tiktok-5-roast.pptx")
+
+# ---------- Post 6: end of month ----------
+p = new_deck()
+T = 7
+hook(p, T, "day 26. $41 left until payday 🫠", "end of month edition", "sleep")
+rows(p, 2, T, "what I'm eating this week", [("pasta + spinach", "$1.80"), ("rice & bean bowl", "$1.20"), ("eggs on toast", "$0.90"), ("big pot of soup", "$1.50")], "shopping", "green", footer="price per serving")
+rows(p, 3, T, "free things this weekend", [("picnic in the park", "$0"), ("library movie night", "$0"), ("sunset walk", "$0"), ("call my mom", "$0")], "heart", "pink")
+expense(p, 4, T, "the one thing I still bought anyway", "$5.50", "celebrate", "yellow", note="iced latte. no regrets")
+rows(p, 5, T, "the plan", [("money left", "$41"), ("days until payday", "5"), ("per day", "$8.20")], "chart", "violet")
+big(p, 6, T, "we survive on", "$8", "coins", "a day")
+end(p, 7, T, f"{SHOTS}/daily.png", "Miva tells me what's\nleft for today 🐱", "sleep")
+p.save(f"{OUT}/miva-tiktok-6-end-of-month.pptx")
+
+# ---------- Post 7: romanticize a Monday ----------
+p = new_deck()
+T = 9
+hook(p, T, "romanticizing a Monday on a budget ☕", "a soft day, every dollar counted", "welcome")
+expense(p, 2, T, "coffee at home", "$0.40", "celebrate", "yellow", note="7:30 am")
+expense(p, 3, T, "walk to work", "$0", "plane", "orange", note="podcast on")
+expense(p, 4, T, "library book for lunch break", "$0", "chart", "violet")
+expense(p, 5, T, "lunch", "$6", "shopping", "green", note="leftovers + one fresh thing")
+expense(p, 6, T, "the matcha I allowed myself 🍵", "$4", "heart", "pink")
+expense(p, 7, T, "logging it all at night", "2 min", "laptop", "violet", note="with my cat (the app one)")
+big(p, 8, T, "the whole day cost", "$10.40", "coins")
+end(p, 9, T, f"{SHOTS}/history.png", "small days add up 💗", "heart")
+p.save(f"{OUT}/miva-tiktok-7-monday.pptx")
+
+# ---------- Post 8: savings goal tricks ----------
+p = new_deck()
+T = 7
+hook(p, T, "5 savings goal tricks that actually work for me", "save this for payday 📌", "jar")
+tip(p, 2, T, 1, "give the goal a name and a photo", "\"Japan 2027\" works better than \"savings\". you'll want to look at it.", "plane", "orange")
+tip(p, 3, T, 2, "save on payday, not at the end", "whatever is \"left over\" at the end of the month is usually $0.", "coins", "green")
+tip(p, 4, T, 3, "round the goal down", "a smaller goal you finish beats a big one you quit.", "chart", "violet")
+tip(p, 5, T, 4, "put small wins in a vault", "refunds, birthday money, the $5 you didn't spend. straight in.", "jar", "yellow")
+tip(p, 6, T, 5, "check your daily limit, not your total", "\"$16 today\" is easier to follow than \"$493 this month\".", "sleep", "pink")
+end(p, 7, T, f"{SHOTS}/goals.png", "all my goals live in Miva.\nit's free 🐱", "jar")
+p.save(f"{OUT}/miva-tiktok-8-goal-tricks.pptx")
+
+# ---------- Post 9: $4,200 salary + question ----------
+p = new_deck()
+T = 9
+hook(p, T, "my $4,200 salary in detail 👀", "where do I overspend?", "chart")
+double(p, 2, T, [("rent", "$1,600"), ("utilities", "$150")], "sleep", "pink")
+double(p, 3, T, [("groceries", "$380"), ("eating out", "$320")], "shopping", "green")
+double(p, 4, T, [("car + insurance", "$450"), ("gas", "$110")], "plane", "orange")
+double(p, 5, T, [("phone + internet", "$110"), ("gym", "$60")], "laptop", "violet")
+double(p, 6, T, [("shopping", "$200"), ("subscriptions", "$45")], "heart", "yellow")
+expense(p, 7, T, "savings + 401(k)", "$600", "jar", "green", note="left over: $175")
+question(p, 8, T, "where do I overspend, and where do I not spend enough?", "tell me 👇", "megaphone")
+end(p, 9, T, f"{SHOTS}/balance.png", "I'll read every comment.\nit's all tracked in Miva 🐱", "chart")
+p.save(f"{OUT}/miva-tiktok-9-4200.pptx")
+
+# ---------- Post 10: things I stopped buying ----------
+p = new_deck()
+T = 8
+hook(p, T, "things I stopped buying this year and didn't miss 🤍", "yearly amounts", "shopping")
+expense(p, 2, T, "bottled water", "$260", "celebrate", "violet", note="a year. got a filter jug")
+expense(p, 3, T, "fast fashion hauls", "$900", "shopping", "pink", note="a year")
+expense(p, 4, T, "delivery fees", "$340", "laptop", "orange", note="a year. I pick it up now")
+expense(p, 5, T, "the gym I never went to", "$240", "sleep", "yellow", note="a year. I run outside")
+expense(p, 6, T, "impulse beauty buys", "$100", "heart", "pink", note="a year")
+big(p, 7, T, "that's", "$1,840", "coins", "back in my pocket this year")
+end(p, 8, T, f"{SHOTS}/stats.png", "Miva showed me where\nit was going 🐱", "chart")
+p.save(f"{OUT}/miva-tiktok-10-stopped-buying.pptx")
+print("ok all")

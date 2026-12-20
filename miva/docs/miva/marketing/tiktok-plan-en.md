@@ -118,8 +118,17 @@ Brand: #miva (start using it now)
 - Schedule: Flowfy posted daily for a month. Try one post a day for 3 weeks, then double down on whichever hook gets the most comments.
 - Posting time: test 7 to 9 pm local time in the target country.
 
-## Designed slides (posts 1 to 3)
-`tiktok-slides/` holds the first three posts as 1080×1920 PNGs (ready to post), editable PPTX and PDF.
-`build.py` rebuilds them; `shots.cjs` takes the app screenshots from the web build.
-Before posting, replace the phone screenshot on the last slide with your own Miva screen showing the same numbers
+## Designed slides (all 10 posts)
+`tiktok-slides/<n>-<name>/slide-N.png` are 1080×1920 PNGs, ready to post. `miva-tiktok-*.pptx` are editable versions.
+`build.py` rebuilds them (PPTX; convert to PDF/PNG with LibreOffice + pdftoppm) and `shots.cjs` takes the app screenshots from the web build.
+
+Numbers used in the designs (each adds up):
+- 4 Austin, $3,800: rent $1,450, utilities $140, phone + internet $115, groceries $330, car + insurance $420, gas $120, health insurance $150, subscriptions $35, eating out $200, savings $500 → $340 left, about $11 a day. Check rent against a real listing that month before posting.
+- 5 Roast: nails $40 + subscriptions $24 + meal prep $90 + coffee $56 + walking $50 + library $30 + selling clothes $20 = $310. **Post only after post 1 has real comments, and use real comments in the bubbles. Never invent comments.**
+- 6 End of month: day 26, $41 left, 5 days to payday → $8.20 a day.
+- 7 Monday: $0.40 + $0 + $0 + $6 + $4 = $10.40.
+- 9 $4,200: rent $1,600, utilities $150, groceries $380, eating out $320, car + insurance $450, gas $110, phone + internet $110, gym $60, shopping $200, subscriptions $45, savings + 401(k) $600 → $175 left.
+- 10 Stopped buying: $260 + $900 + $340 + $240 + $100 = $1,840 a year.
+
+Before posting any of them: replace the phone screenshot on the last slide with your own Miva screen showing the same numbers
 (the demo data shows other amounts), and swap in your own photos as slide backgrounds if you like.
