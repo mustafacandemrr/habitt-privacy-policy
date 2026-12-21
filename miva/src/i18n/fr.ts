@@ -620,6 +620,7 @@ export const fr: Strings = {
     resetBody: 'Nous vous enverrons un lien pour choisir un nouveau mot de passe.',
     sendLink: 'Envoyer le lien',
     resetSent: 'Consultez vos e-mails pour trouver le lien.',
+    resendEmail: 'Renvoyer l’e-mail',
     newPasswordTitle: 'Choisissez un nouveau mot de passe',
     savePassword: 'Enregistrer',
     passwordSaved: 'Votre mot de passe a été modifié.',

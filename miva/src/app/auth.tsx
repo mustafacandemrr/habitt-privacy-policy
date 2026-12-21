@@ -32,12 +32,18 @@ export default function AuthScreen() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<{ text: string; ok?: boolean }>();
   const [busy, setBusy] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState(false);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const say = (r: AuthResult) => {
     const e = a.errors;
     const text: Partial<Record<AuthResult, string>> = { invalid: e.invalid, exists: e.exists, weak: e.weak, notConfirmed: e.notConfirmed, rateLimit: e.rateLimit, network: e.network, error: e.error };
     setMessage(text[r] ? { text: text[r]! } : undefined);
+    if (r === 'notConfirmed') setUnconfirmed(true);
+  };
+  const resend = () => {
+    if (!checkEmail()) return;
+    run(() => auth.resendConfirm(email), () => setMessage({ text: a.resetSent, ok: true }));
   };
   const run = async (job: () => Promise<AuthResult>, onOk: (r: AuthResult) => void) => {
     if (busy) return;
@@ -127,6 +133,7 @@ export default function AuthScreen() {
             />
           )}
 
+          {mode === 'confirm' || (mode === 'signin' && unconfirmed) ? <Link label={a.resendEmail} onPress={resend} /> : null}
           {mode === 'signin' ? <Link label={a.forgot} onPress={() => switchTo('reset')} /> : null}
           {mode === 'signup' ? <Link label={a.haveAccount} onPress={() => switchTo('signin')} /> : null}
           {mode === 'signin' || mode === 'reset' ? <Link label={mode === 'reset' ? a.signIn : a.noAccount} onPress={() => switchTo(mode === 'reset' ? 'signin' : 'signup')} /> : null}

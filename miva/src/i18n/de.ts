@@ -620,6 +620,7 @@ export const de: Strings = {
     resetBody: 'Wir schicken dir einen Link, mit dem du ein neues Passwort wählst.',
     sendLink: 'Link senden',
     resetSent: 'Sieh in deinen E-Mails nach dem Link.',
+    resendEmail: 'E-Mail erneut senden',
     newPasswordTitle: 'Neues Passwort wählen',
     savePassword: 'Passwort speichern',
     passwordSaved: 'Dein Passwort wurde geändert.',

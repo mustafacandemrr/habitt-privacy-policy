@@ -620,6 +620,7 @@ export const pt: Strings = {
     resetBody: 'Vamos enviar um link por e-mail para você escolher uma nova senha.',
     sendLink: 'Enviar link',
     resetSent: 'Confira seu e-mail para ver o link.',
+    resendEmail: 'Reenviar o e-mail',
     newPasswordTitle: 'Escolha uma nova senha',
     savePassword: 'Salvar senha',
     passwordSaved: 'Sua senha foi alterada.',

@@ -620,6 +620,7 @@ export const es: Strings = {
     resetBody: 'Te enviaremos un enlace para elegir una contraseña nueva.',
     sendLink: 'Enviar enlace',
     resetSent: 'Revisa tu correo para ver el enlace.',
+    resendEmail: 'Reenviar el correo',
     newPasswordTitle: 'Elige una contraseña nueva',
     savePassword: 'Guardar contraseña',
     passwordSaved: 'Tu contraseña se ha cambiado.',

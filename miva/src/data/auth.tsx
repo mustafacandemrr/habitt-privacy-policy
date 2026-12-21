@@ -27,6 +27,8 @@ type Ctx = {
   signUpEmail: (name: string, email: string, password: string) => Promise<AuthResult>;
   signInEmail: (email: string, password: string) => Promise<AuthResult>;
   sendReset: (email: string) => Promise<AuthResult>;
+  /** Sends the sign-up confirmation email again (the first link expired or was opened elsewhere). */
+  resendConfirm: (email: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
   /** Email link or OAuth redirect: turns the one-time code into a session. */
   exchangeCode: (code: string) => Promise<AuthResult>;
@@ -136,6 +138,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error ? problemOf(error) : 'ok';
   }, []);
 
+  const resendConfirm = useCallback(async (email: string): Promise<AuthResult> => {
+    if (!supabase) return 'error';
+    const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: redirectUrl() } });
+    return error ? problemOf(error) : 'ok';
+  }, []);
+
   const updatePassword = useCallback(async (password: string): Promise<AuthResult> => {
     if (!supabase) return 'error';
     const { error } = await supabase.auth.updateUser({ password });
@@ -157,7 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthCtx.Provider value={{ enabled: !!supabase, ready, user, providers, signInWith, signUpEmail, signInEmail, sendReset, updatePassword, exchangeCode, signOut, deleteAccount }}>
+    <AuthCtx.Provider value={{ enabled: !!supabase, ready, user, providers, signInWith, signUpEmail, signInEmail, sendReset, resendConfirm, updatePassword, exchangeCode, signOut, deleteAccount }}>
       {children}
     </AuthCtx.Provider>
   );
