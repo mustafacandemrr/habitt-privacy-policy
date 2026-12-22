@@ -70,7 +70,7 @@ export const billing: Billing = {
   manageUrl:
     Platform.OS === 'ios'
       ? 'https://apps.apple.com/account/subscriptions'
-      : 'https://play.google.com/store/account/subscriptions?package=com.mivafinance.app',
+      : 'https://play.google.com/store/account/subscriptions?package=com.mivafinance.appp',
   async identify(userId) {
     if (!configured) {
       pendingUser = userId;

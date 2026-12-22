@@ -12,13 +12,13 @@ until their public keys are set. Earlier status 2026-12-15: not connected. The p
   release (`expo-superwall`). It does not take payments itself; with RevenueCat it hands the purchase to RevenueCat.
 
 ## Owner steps (accounts, cannot be done from code)
-1. Google Play Console: create the app `com.mivafinance.app`, upload the AAB to Internal testing (subscriptions can
+1. Google Play Console: create the app `com.mivafinance.appp`, upload the AAB to Internal testing (subscriptions can
    only be created after a build with billing is uploaded).
 2. Play Console → Monetize → Subscriptions: `miva_plus_monthly` (base plan monthly, auto-renew, $3.99) and
    `miva_plus_yearly` (base plan yearly, $29.99, offer: 7-day free trial for new customers).
 3. Google Cloud: service account with access to the Play Console (Users and permissions → financial data,
    manage orders). Download its JSON key and upload it **only to RevenueCat**, never to chat or the repository.
-4. RevenueCat: new project → Android app `com.mivafinance.app` → upload the JSON → import the two products →
+4. RevenueCat: new project → Android app `com.mivafinance.appp` → upload the JSON → import the two products →
    entitlement `plus` with both products → offering `default` with packages Monthly and Annual.
 5. Copy the public Android SDK key (starts with `goog_`) and give it to Claude. It is public and goes into the app.
 6. Later for iOS: Apple Developer account, the same products in App Store Connect, App Store Connect API key into
