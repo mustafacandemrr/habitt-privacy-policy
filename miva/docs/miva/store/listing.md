@@ -35,8 +35,8 @@ SEE THE BIG PICTURE
 • Spending by category, income vs expenses, monthly report as PDF
 
 PRIVATE BY DESIGN
-• No account, no bank login, no ads, no tracking
-• Your data stays on your phone; back it up to a file whenever you like
+• No bank login, no ads; an account is optional
+• Your data stays on your phone; back it up to a file, or turn on cloud backup with Miva Plus
 • App passcode with fingerprint or Face ID
 • Reminders are set on your phone, not sent from a server
 

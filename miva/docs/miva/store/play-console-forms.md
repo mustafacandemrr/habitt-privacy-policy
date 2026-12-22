@@ -32,6 +32,34 @@ Notes:
 | Health apps | No. |
 | Data deletion | In-app deletion only (no account); see above. |
 
+
+## Update 2026-12-22: accounts, cloud backup, RevenueCat and Superwall (use these answers now)
+
+The answers above were for the first version without accounts. The app now has optional sign-in (Supabase),
+cloud backup for Plus, RevenueCat purchases and Superwall paywalls, so:
+
+**Data safety**
+- Collects or shares required data: **Yes**. Encrypted in transit: **Yes**. Users can request deletion: **Yes**
+  (in-app Delete Account, and the URL `https://mustafacandemrr.github.io/habitt-privacy-policy/miva-delete-account.html`).
+- Account creation: **Yes**, email + password and OAuth (Google, Apple). Account is optional.
+- Data types (all **collected, not shared**; processed by service providers, which is not "sharing"):
+  | Type | Optional? | Purposes |
+  |---|---|---|
+  | Personal info → Email address | Optional (only with an account) | App functionality, Account management |
+  | Personal info → Name | Optional | App functionality, Account management |
+  | Personal info → User IDs | Optional | App functionality, Account management |
+  | Financial info → Other financial info (cloud backup of the user's own entries) | Optional (Plus, turned on by the user) | App functionality |
+  | Financial info → Purchase history (RevenueCat) | Required for purchases | App functionality |
+  | App activity → App interactions (Superwall paywall views) | Required while Superwall is on | Analytics, App functionality |
+  | Device or other IDs (RevenueCat / Superwall app user ID) | Required while billing is on | App functionality, Analytics |
+
+**App access**: some features need sign-in (cloud backup). Give reviewers a test email and password of an account
+made for review (no real data), with the note "Sign-in is optional; it is only needed for cloud backup".
+
+**Content rating**: as above, but answer **Yes** to "purchases of digital goods" (subscriptions).
+
+**Package name**: `com.mivafinance.appp` (`com.mivafinance.app` was taken on Google Play).
+
 ## Store settings
 
 | Field | Value |
