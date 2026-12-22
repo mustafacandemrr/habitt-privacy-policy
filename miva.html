@@ -118,8 +118,16 @@
     .doodle { width: 46px; height: 46px; }
     .visual { position: relative; display: grid; place-items: center; min-height: 520px; }
     .visual .blob { position: absolute; width: 112%; max-width: 520px; height: auto; }
-    .frame { position: relative; width: 260px; border-radius: 40px; padding: 8px; background: #fff; box-shadow: 0 24px 60px rgba(122, 31, 79, .18); }
-    .frame img { display: block; width: 100%; border-radius: 32px; }
+    .frame { position: relative; width: 270px; border-radius: 48px; padding: 10px; background: #24131F; box-shadow: 0 0 0 2px #3a2432 inset, 0 28px 60px rgba(74, 18, 56, .28); }
+    .frame::before, .frame::after { content: ''; position: absolute; width: 3px; background: #24131F; border-radius: 2px; }
+    .frame::before { left: -3px; top: 110px; height: 56px; box-shadow: 0 72px 0 #24131F; }
+    .frame::after { right: -3px; top: 150px; height: 80px; }
+    .screen { position: relative; border-radius: 39px; overflow: hidden; background: #FCE7F0; }
+    .screen .status { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px 0 26px; font: 600 12.5px Figtree, sans-serif; color: #24131F; }
+    .screen .status svg { width: 46px; height: 12px; }
+    .screen .island { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 76px; height: 22px; background: #000; border-radius: 999px; }
+    .screen img { display: block; width: 100%; height: auto; }
+    .screen .home-bar { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 92px; height: 4px; border-radius: 2px; background: rgba(36, 19, 31, .55); }
     .visual .sticker { position: absolute; width: 110px; right: 4%; bottom: 6%; filter: drop-shadow(0 8px 14px rgba(122, 31, 79, .15)); }
     .btn.dark { background: var(--strong); }
 
@@ -200,7 +208,7 @@
       </div>
       <div class="visual">
         <svg class="blob" viewBox="0 0 500 500" aria-hidden="true"><path fill="#FBD5E6" d="M421 116c45 58 54 151 17 222s-118 117-196 121-152-34-190-99S23 202 64 139 182 33 259 34s117 24 162 82z"/><path fill="none" stroke="#F3679A" stroke-width="16" stroke-linecap="round" opacity=".35" d="M70 300c60-40 120 30 190-10s110-120 180-90"/></svg>
-        <div class="frame"><img data-scr="home" src="miva-assets/screens/en-home.jpg" width="600" height="1298" alt="Miva home screen with the available balance and recent transactions"></div>
+        <div class="frame"><div class="screen"><span class="island"></span><div class="status"><span>9:41</span><svg viewBox="0 0 46 12" aria-hidden="true"><g fill="#24131F"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/><path d="M26 3.5a8 8 0 0 1 10 0l-1.4 1.6a5.8 5.8 0 0 0-7.2 0zM28.2 6.2a4.6 4.6 0 0 1 5.6 0L31 9.6z"/><rect x="38.5" y="2" width="6.5" height="8" rx="2" fill="none" stroke="#24131F" stroke-width="1.2"/><rect x="39.8" y="3.3" width="3.8" height="5.4" rx="1"/></g></svg></div><img data-scr="home" src="miva-assets/screens/en-home.jpg" width="600" height="1298" alt="Miva home screen with the available balance and recent transactions"><span class="home-bar"></span></div></div>
         <img class="sticker" src="miva-assets/cat-heart.png" alt="">
       </div>
     </div>
@@ -215,7 +223,7 @@
         </div>
         <div class="visual">
           <svg class="blob" viewBox="0 0 500 500" aria-hidden="true"><path fill="#FDE8D9" d="M398 92c52 46 79 132 55 205s-98 136-180 150-171-22-206-90 3-171 61-229S346 46 398 92z"/><path fill="none" stroke="#F3B23A" stroke-width="18" stroke-linecap="round" opacity=".5" d="M60 160c80 10 90 110 180 100s120-90 200-60"/></svg>
-          <div class="frame"><img data-scr="add" src="miva-assets/screens/en-add.jpg" width="600" height="1298" loading="lazy" alt="Add Expense screen with categories"></div>
+          <div class="frame"><div class="screen"><span class="island"></span><div class="status"><span>9:41</span><svg viewBox="0 0 46 12" aria-hidden="true"><g fill="#24131F"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/><path d="M26 3.5a8 8 0 0 1 10 0l-1.4 1.6a5.8 5.8 0 0 0-7.2 0zM28.2 6.2a4.6 4.6 0 0 1 5.6 0L31 9.6z"/><rect x="38.5" y="2" width="6.5" height="8" rx="2" fill="none" stroke="#24131F" stroke-width="1.2"/><rect x="39.8" y="3.3" width="3.8" height="5.4" rx="1"/></g></svg></div><img data-scr="add" src="miva-assets/screens/en-add.jpg" width="600" height="1298" loading="lazy" alt="Add Expense screen with categories"><span class="home-bar"></span></div></div>
           <img class="sticker" src="miva-assets/cat-celebrate.png" alt="" loading="lazy">
         </div>
       </section>
@@ -229,7 +237,7 @@
         </div>
         <div class="visual">
           <svg class="blob" viewBox="0 0 500 500" aria-hidden="true"><path fill="#E3F1E4" d="M430 160c33 70 12 160-46 214s-150 74-226 44S36 312 40 230s70-160 150-186 207 46 240 116z"/><path fill="none" stroke="#8BC79A" stroke-width="18" stroke-linecap="round" opacity=".6" d="M90 90c40 90 140 60 170 160s120 120 170 100"/></svg>
-          <div class="frame"><img data-scr="budgets" src="miva-assets/screens/en-budgets.jpg" width="600" height="1298" loading="lazy" alt="Monthly Budget screen with category budgets"></div>
+          <div class="frame"><div class="screen"><span class="island"></span><div class="status"><span>9:41</span><svg viewBox="0 0 46 12" aria-hidden="true"><g fill="#24131F"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/><path d="M26 3.5a8 8 0 0 1 10 0l-1.4 1.6a5.8 5.8 0 0 0-7.2 0zM28.2 6.2a4.6 4.6 0 0 1 5.6 0L31 9.6z"/><rect x="38.5" y="2" width="6.5" height="8" rx="2" fill="none" stroke="#24131F" stroke-width="1.2"/><rect x="39.8" y="3.3" width="3.8" height="5.4" rx="1"/></g></svg></div><img data-scr="budgets" src="miva-assets/screens/en-budgets.jpg" width="600" height="1298" loading="lazy" alt="Monthly Budget screen with category budgets"><span class="home-bar"></span></div></div>
           <img class="sticker" src="miva-assets/cat-coins.png" alt="" loading="lazy">
         </div>
       </section>
@@ -243,7 +251,7 @@
         </div>
         <div class="visual">
           <svg class="blob" viewBox="0 0 500 500" aria-hidden="true"><path fill="#ECE6FB" d="M380 70c62 34 96 116 80 192s-80 150-160 176S124 430 78 364 26 200 70 138 318 36 380 70z"/><path fill="none" stroke="#B9A6F0" stroke-width="18" stroke-linecap="round" opacity=".6" d="M70 380c40-80 120-40 160-120s120-140 200-110"/></svg>
-          <div class="frame"><img data-scr="goals" src="miva-assets/screens/en-goals.jpg" width="600" height="1298" loading="lazy" alt="My Goals screen with three savings goals"></div>
+          <div class="frame"><div class="screen"><span class="island"></span><div class="status"><span>9:41</span><svg viewBox="0 0 46 12" aria-hidden="true"><g fill="#24131F"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/><path d="M26 3.5a8 8 0 0 1 10 0l-1.4 1.6a5.8 5.8 0 0 0-7.2 0zM28.2 6.2a4.6 4.6 0 0 1 5.6 0L31 9.6z"/><rect x="38.5" y="2" width="6.5" height="8" rx="2" fill="none" stroke="#24131F" stroke-width="1.2"/><rect x="39.8" y="3.3" width="3.8" height="5.4" rx="1"/></g></svg></div><img data-scr="goals" src="miva-assets/screens/en-goals.jpg" width="600" height="1298" loading="lazy" alt="My Goals screen with three savings goals"><span class="home-bar"></span></div></div>
           <img class="sticker" src="miva-assets/cat-jar.png" alt="" loading="lazy">
         </div>
       </section>
@@ -257,7 +265,7 @@
         </div>
         <div class="visual">
           <svg class="blob" viewBox="0 0 500 500" aria-hidden="true"><path fill="#FBD5E6" d="M410 120c48 60 52 160 4 226s-140 110-220 96S40 360 36 270 76 92 160 56s202 4 250 64z"/><path fill="none" stroke="#E85A90" stroke-width="16" stroke-linecap="round" opacity=".3" d="M60 220c70-60 140 40 210-10s100-120 180-80"/></svg>
-          <div class="frame"><img data-scr="stats" src="miva-assets/screens/en-stats.jpg" width="600" height="1298" loading="lazy" alt="Statistics screen with the spending breakdown"></div>
+          <div class="frame"><div class="screen"><span class="island"></span><div class="status"><span>9:41</span><svg viewBox="0 0 46 12" aria-hidden="true"><g fill="#24131F"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/><path d="M26 3.5a8 8 0 0 1 10 0l-1.4 1.6a5.8 5.8 0 0 0-7.2 0zM28.2 6.2a4.6 4.6 0 0 1 5.6 0L31 9.6z"/><rect x="38.5" y="2" width="6.5" height="8" rx="2" fill="none" stroke="#24131F" stroke-width="1.2"/><rect x="39.8" y="3.3" width="3.8" height="5.4" rx="1"/></g></svg></div><img data-scr="stats" src="miva-assets/screens/en-stats.jpg" width="600" height="1298" loading="lazy" alt="Statistics screen with the spending breakdown"><span class="home-bar"></span></div></div>
           <img class="sticker" src="miva-assets/cat-welcome.png" alt="" loading="lazy">
         </div>
       </section>
@@ -271,7 +279,7 @@
         </div>
         <div class="visual">
           <svg class="blob" viewBox="0 0 500 500" aria-hidden="true"><path fill="#FDF3D3" d="M400 100c50 50 70 140 40 210s-110 130-190 130S90 400 56 330 40 160 100 110 350 50 400 100z"/><path fill="none" stroke="#F3B23A" stroke-width="18" stroke-linecap="round" opacity=".45" d="M80 120c60 60 20 140 110 170s140-40 230 10"/></svg>
-          <div class="frame"><img data-scr="challenges" src="miva-assets/screens/en-challenges.jpg" width="600" height="1298" loading="lazy" alt="Challenges screen"></div>
+          <div class="frame"><div class="screen"><span class="island"></span><div class="status"><span>9:41</span><svg viewBox="0 0 46 12" aria-hidden="true"><g fill="#24131F"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/><path d="M26 3.5a8 8 0 0 1 10 0l-1.4 1.6a5.8 5.8 0 0 0-7.2 0zM28.2 6.2a4.6 4.6 0 0 1 5.6 0L31 9.6z"/><rect x="38.5" y="2" width="6.5" height="8" rx="2" fill="none" stroke="#24131F" stroke-width="1.2"/><rect x="39.8" y="3.3" width="3.8" height="5.4" rx="1"/></g></svg></div><img data-scr="challenges" src="miva-assets/screens/en-challenges.jpg" width="600" height="1298" loading="lazy" alt="Challenges screen"><span class="home-bar"></span></div></div>
           <img class="sticker" src="miva-assets/cat-sleep.png" alt="" loading="lazy">
         </div>
       </section>
