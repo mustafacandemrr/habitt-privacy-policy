@@ -160,6 +160,16 @@
       .visual { min-height: 480px; }
       .feature .btn { width: 100%; justify-content: center; }
     }
+    .wl { display: flex; gap: 10px; width: 100%; max-width: 480px; margin-top: 8px; }
+    .wl input { flex: 1; min-width: 0; min-height: 52px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--border); background: #fff; color: var(--strong); font: 500 16px Figtree, sans-serif; }
+    .wl input:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .wl .btn { border: 0; cursor: pointer; font-family: inherit; justify-content: center; }
+    .wl .btn[disabled] { opacity: .6; cursor: wait; }
+    .wl-msg { min-height: 24px; margin: 0; font-weight: 600; }
+    .wl-msg:empty { display: none; }
+    .wl-msg.ok { color: var(--positive); } .wl-msg.err { color: var(--accent-text); }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 560px) { .wl { flex-direction: column; } }
 </style>
 </head>
 <body>
@@ -349,8 +359,14 @@
       <div class="band">
         <img src="miva-assets/cat-heart.png" alt="">
         <h2><span data-l="en">Start your money diary, <em>today</em></span><span data-l="tr">Para günlüğüne <em>bugün</em> başla</span></h2>
-        <p class="sub" style="margin:0"><span data-l="en">Miva is coming soon to Google Play.</span><span data-l="tr">Miva yakında Google Play'de.</span></p>
-        <span class="btn soon" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2E7D3E" d="M4 3.5v17l9-8.5z"/><path fill="#E85A90" d="M4 3.5l12 6.8-3 2.2z"/><path fill="#F3B23A" d="M16 10.3l3.6 2-3.6 2-3-1.8z"/><path fill="#6B4BC2" d="M4 20.5l9-8 3 1.8z"/></svg><span data-l="en">Coming soon to Google Play</span><span data-l="tr">Yakında Google Play'de</span></span>
+        <p class="sub" style="margin:0"><span data-l="en">Miva is coming soon to Google Play. Leave your email and we'll tell you the day it's out.</span><span data-l="tr">Miva yakında Google Play'de. E-postanı bırak, çıktığı gün haber verelim.</span></p>
+        <form class="wl" id="waitlist" novalidate>
+          <label for="wl-email" class="vh"><span data-l="en">Email address</span><span data-l="tr">E-posta adresi</span></label>
+          <input id="wl-email" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@example.com">
+          <button class="btn" type="submit"><span data-l="en">Join the waitlist</span><span data-l="tr">Listeye katıl</span></button>
+        </form>
+        <p class="wl-msg" id="wl-msg" role="status" aria-live="polite"></p>
+        <p class="note" style="margin:0"><span data-l="en">One email when Miva launches, nothing else. </span><span data-l="tr">Miva çıktığında tek bir e-posta, başka bir şey değil. </span><a href="miva-privacy.html#waitlist"><span data-l="en">Privacy</span><span data-l="tr">Gizlilik</span></a></p>
       </div>
     </section>
   </main>
@@ -381,6 +397,23 @@
     try { saved = localStorage.getItem('miva.lang'); } catch (e) {}
     set(saved || (/^tr/i.test(navigator.language || '') ? 'tr' : 'en'));
     document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.set); }); });
+    var form = document.getElementById('waitlist'), msg = document.getElementById('wl-msg');
+    var T = { en: { ok: "You're on the list! We'll email you when Miva is out.", bad: 'Please enter a valid email address.', err: 'Something went wrong. Please try again.' },
+              tr: { ok: 'Listedesin! Miva çıkınca sana e-posta atacağız.', bad: 'Lütfen geçerli bir e-posta adresi yaz.', err: 'Bir şeyler ters gitti. Lütfen tekrar dene.' } };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var l = root.lang === 'tr' ? 'tr' : 'en', email = form.email.value.trim().toLowerCase(), btn = form.querySelector('button');
+      function show(k) { msg.textContent = T[l][k]; msg.className = 'wl-msg ' + (k === 'ok' ? 'ok' : 'err'); }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) { show('bad'); form.email.focus(); return; }
+      btn.disabled = true;
+      fetch('https://sanaystvkiwmdehvgrva.supabase.co/rest/v1/miva_waitlist', {
+        method: 'POST',
+        headers: { apikey: 'sb_publishable_wHo3iJTPVUGp13okKSNdDA_zBlbOXsW', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ email: email, lang: l })
+      }).then(function (r) {
+        if (r.ok || r.status === 409) { show('ok'); form.reset(); } else { show('err'); }
+      }).catch(function () { show('err'); }).then(function () { btn.disabled = false; });
+    });
     var menu = document.getElementById('menu'), openBtn = document.querySelector('header .menu-btn');
     function toggle(open) { menu.classList.toggle('open', open); openBtn.setAttribute('aria-expanded', String(open)); document.body.style.overflow = open ? 'hidden' : ''; }
     openBtn.addEventListener('click', function () { toggle(true); });
